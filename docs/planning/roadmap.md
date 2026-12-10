@@ -32,3 +32,7 @@ Platform feasibility research (#65/#66) and benchmark protocol planning (#70) ma
 ## Flowchart alignment
 
 Use [flowchart.md](flowchart.md) as the visual guide. Update it alongside any change to stages, dependencies, data flow or approval gates; keep native GitHub relationships and backlog.json consistent. The diagram cannot waive required approvals.
+
+## Contribution workflow
+
+Every change is tracked in an issue and published on a branch through a linked PR, verification, review and explicit owner merge authorization. Follow [CONTRIBUTING.md](../../CONTRIBUTING.md) and the corresponding flowchart. These contribution rules do not waive the existing stage approvals. Repository settings changes also require issue/PR evidence.

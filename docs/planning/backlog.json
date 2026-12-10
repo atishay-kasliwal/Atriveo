@@ -724,13 +724,21 @@
       "criteria": [
         "Use approved stack and both OS runners; define dependency review, license audit, build provenance and protected release secrets.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Plan automated checks for linked issues, issue/PR completeness, branch naming, approved commit identity, forbidden attribution trailers, chart alignment and appropriate platform tests.",
+        "Add required status-check contexts only after real checks exist and have passed. No CI check is currently configured; manual evidence is required and must not be described as an automated pass.",
+        "Repository policy automation may be planned before app development; application build/test pipelines remain subject to the existing readiness gate."
       ],
       "github_number": 34,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/34",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSA2A",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7k0"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7k0",
+      "contribution_governance": [
+        "Plan automated checks for linked issues, issue/PR completeness, branch naming, approved commit identity, forbidden attribution trailers, chart alignment and appropriate platform tests.",
+        "Add required status-check contexts only after real checks exist and have passed. No CI check is currently configured; manual evidence is required and must not be described as an automated pass.",
+        "Repository policy automation may be planned before app development; application build/test pipelines remain subject to the existing readiness gate."
+      ]
     },
     {
       "id": "M03-03",
@@ -2652,13 +2660,19 @@
       "criteria": [
         "Document local setup after stack approval, synthetic fixtures, contribution workflow, ADR index and maintainer review expectations.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Publish CONTRIBUTING.md with issue completeness, contribution scope, branch/PR/review/merge lifecycle and plan-change examples.",
+        "Use the planned-work issue form for documentation, research, governance and configuration as well as application changes; preserve required approval gates."
       ],
       "github_number": 99,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/99",
       "github_node_id": "I_kwDOWO0owc8AAAABnTUkyQ",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_ME"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_ME",
+      "contribution_governance": [
+        "Publish CONTRIBUTING.md with issue completeness, contribution scope, branch/PR/review/merge lifecycle and plan-change examples.",
+        "Use the planned-work issue form for documentation, research, governance and configuration as well as application changes; preserve required approval gates."
+      ]
     },
     {
       "id": "M15-02",
@@ -2674,13 +2688,25 @@
       "criteria": [
         "Choose maintainers and enforcement contact; publish roadmap/gates and checklist-based PR review; do not invent contact addresses.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Require a linked issue before every change, including documentation, diagrams, research, configuration, dependencies, releases and repository administration.",
+        "Define branch naming, draft/ready PR criteria, review/revision cycles, final owner merge authorization, squash integration, issue closure and post-merge verification.",
+        "Protect main with PR-only changes, resolved conversations, administrator enforcement, no force pushes or deletion, and linear history; disable automatic merging.",
+        "Use recorded owner review in the solo-maintainer phase; require an independent GitHub approval once an eligible reviewer is appointed. Do not pretend that a PR author can approve their own PR.",
+        "Keep chart/PRD/issues/inventories aligned and preserve the exact required commit identity; leave this broader issue open until code of conduct, contacts and remaining roadmap work are complete."
       ],
       "github_number": 100,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/100",
       "github_node_id": "I_kwDOWO0owc8AAAABnTUmqw",
-      "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_N4"
+      "project_status": "In review",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_N4",
+      "contribution_governance": [
+        "Require a linked issue before every change, including documentation, diagrams, research, configuration, dependencies, releases and repository administration.",
+        "Define branch naming, draft/ready PR criteria, review/revision cycles, final owner merge authorization, squash integration, issue closure and post-merge verification.",
+        "Protect main with PR-only changes, resolved conversations, administrator enforcement, no force pushes or deletion, and linear history; disable automatic merging.",
+        "Use recorded owner review in the solo-maintainer phase; require an independent GitHub approval once an eligible reviewer is appointed. Do not pretend that a PR author can approve their own PR.",
+        "Keep chart/PRD/issues/inventories aligned and preserve the exact required commit identity; leave this broader issue open until code of conduct, contacts and remaining roadmap work are complete."
+      ]
     },
     {
       "id": "M15-03",

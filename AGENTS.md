@@ -29,3 +29,13 @@
 - Clearly distinguish proposed choices from approved decisions. A chart edit never grants design, stack, security or development approval.
 - If no chart change is needed, record that it was reviewed and explain why in the pull request or relevant issue.
 - Resolve inconsistencies between chart, approved requirements and issues before dependent implementation. Obtain required owner approval and keep decisions out of chat-only history.
+
+## Issue-first PR workflow
+
+- Follow CONTRIBUTING.md for every change, including documentation, diagrams, research, repository settings, dependencies and releases.
+- Find or create the tracking issue before work. Check scope, acceptance criteria, blockers, milestone, priority and required approval gates. Do not create duplicates.
+- Use a branch named `<type>/<issue-number>-<short-description>` and a linked PR for every file change. Never commit or push directly to main; do not merge a PR without explicit owner merge authorization.
+- Keep PRs focused, use the PR template, record exact verification evidence, review changes and resolve feedback through revisions and renewed review. Use Refs for partial progress and Closes only for fully completed issues.
+- All plan changes must follow the chart-maintenance rule. Repository settings changes need issue/PR tracking and before/after evidence even when applied through the API.
+- Solo-maintainer review is recorded explicitly; never invent self-approval. Require independent review when appointed or when the security gate requires it. Do not add nonexistent required CI checks.
+- After an authorized merge, verify main, update the issue/Project, and close the issue only when its full definition of done is met. Do not bypass protections or rewrite published history.

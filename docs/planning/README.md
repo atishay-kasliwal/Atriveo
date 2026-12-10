@@ -20,3 +20,5 @@ Stable IDs such as M05-04 identify planning work packages. Actual GitHub numbers
 Required sequence: product approval → UI exploration → design approval → stack evaluation/approval → architecture/security → backlog refinement → explicit development readiness approval → implementation. No next-stage approval is implied by publication.
 
 Start with the [plain-language flowcharts and change rule](flowchart.md).
+
+All changes follow the [issue, branch, PR, review and merge rules](../../CONTRIBUTING.md).
