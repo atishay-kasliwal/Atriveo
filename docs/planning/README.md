@@ -1,0 +1,20 @@
+# Atriveo planning package
+
+Published to [atishay-kasliwal/Atriveo](https://github.com/atishay-kasliwal/Atriveo). Planning only; owner approval for UI exploration is pending.
+
+- [Product requirements](prd.md)
+- [Competitor research and primary sources](competitor-research.md)
+- [Feature inventory](feature-inventory.csv)
+- [Atomic requirement traceability](requirements-traceability.csv)
+- [Complete issue specifications](issue-drafts.md)
+- [Machine-readable backlog and dependencies](backlog.json)
+- [Roadmap and approval gates](roadmap.md)
+- [Decisions and risk register](decisions-and-risks.md)
+- [License options](license-evaluation.md)
+- [Verified creation report and all 104 issue links](operation-report.md)
+- [Public Project board](https://github.com/users/atishay-kasliwal/projects/1)
+- [Main-site retirement summary](retirement-evidence/README.md)
+
+Stable IDs such as M05-04 identify planning work packages. Actual GitHub numbers/URLs are recorded separately. Native parents and blockers have been verified against the manifest. Future changes must reconcile existing open/closed issues to avoid duplicates.
+
+Required sequence: product approval → UI exploration → design approval → stack evaluation/approval → architecture/security → backlog refinement → explicit development readiness approval → implementation. No next-stage approval is implied by publication.

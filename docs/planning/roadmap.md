@@ -1,0 +1,30 @@
+# Atriveo roadmap and approval gates
+
+Status: proposed, no dates committed. M00 is the only active stage; the GitHub backlog is published and product approval is pending.
+
+| Milestone | Dependency | Exit evidence |
+|---|---|---|
+| M00: Product research and planning | None | Explicit product approval before M01 |
+| M01: UI and UX design | M00 | Explicit final design approval before stack evaluation |
+| M02: Technical architecture and security | M00, M01 | Stack approval, architecture/security review, refined backlog and explicit development readiness approval |
+| M03: Application foundation | M02 | Verified child acceptance evidence |
+| M04: Clipboard monitoring and storage | M03, M08, M09 | Verified child acceptance evidence |
+| M05: Content classification and categories | M04 | Verified child acceptance evidence |
+| M06: Customizable workspace | M05 | Verified child acceptance evidence |
+| M07: Search and productivity tools | M04, M06, M09 | Verified child acceptance evidence |
+| M08: Privacy and security controls | M02, M03 | Verified child acceptance evidence |
+| M09: Platform integration | M02, M03 | Verified child acceptance evidence |
+| M10: Testing and performance | M04, M05, M06, M07, M08, M09 | Verified child acceptance evidence |
+| M11: Public beta | M10 | Verified child acceptance evidence |
+| M12: Version 1.0 release | M11 | Verified child acceptance evidence |
+| M13: Secure credential vault | M02 | Independent vault reviews before implementation; never blocks v1 |
+| M14: Synchronization and advanced integrations | M02 | Verified child acceptance evidence |
+| M15: Community ecosystem | M00 | Verified child acceptance evidence |
+
+The mandated sequence is product research → GitHub backlog → UI exploration → design approval → stack evaluation → architecture/security → backlog refinement → explicit development readiness approval → application development → validation and launch. Milestones organize delivery, not permission to bypass this sequence.
+
+M03–M09 implementation can be scheduled in parallel only after the M02 gate; the dependency graph in backlog.json sequences security/platform foundations before capture. Security research and platform feasibility precede capture. M10 benchmark/test design is planned before implementation, execution follows implemented features. M11 requires both platform validations; M12 requires beta evidence and closure of critical issues. M13–M15 are separate future tracks, not prerequisites for M12. Product/UX research for those tracks does not authorize code.
+
+Proposed Project board: Backlog, Needs decision, Ready, In progress, In review, Done. Fields: Milestone, Priority, Platform, Type, Gate, Parent, Dependencies. Initially all implementation cards are Backlog/blocked; planning cards may be In progress. Use native sub-issues and blocking links if supported, with body links as portable fallback. Do not invent milestone dependency API relationships: document them in milestone descriptions and this roadmap.
+
+Platform feasibility research (#65/#66) and benchmark protocol planning (#70) may run after design approval and before development readiness. Production integration and benchmark execution remain behind that approval gate. Actual Project fields are Status, Priority, native Milestone, Labels, Repository, Parent issue and Sub-issues progress; labels carry platform/type and native blockers carry dependencies. Additional custom fields remain optional.

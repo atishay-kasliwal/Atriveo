@@ -1,0 +1,2693 @@
+{
+  "product": "Atriveo",
+  "repository": "atishay-kasliwal/Atriveo",
+  "status": "Published; 104 issues, 88 native parent links and 148 native blocking links verified. Owner approval pending.",
+  "milestones": [
+    {
+      "id": "M00",
+      "title": "M00: Product research and planning",
+      "depends_on": [],
+      "release_blocking": true
+    },
+    {
+      "id": "M01",
+      "title": "M01: UI and UX design",
+      "depends_on": [
+        "M00"
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "M02",
+      "title": "M02: Technical architecture and security",
+      "depends_on": [
+        "M00",
+        "M01"
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "M03",
+      "title": "M03: Application foundation",
+      "depends_on": [
+        "M02"
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "M04",
+      "title": "M04: Clipboard monitoring and storage",
+      "depends_on": [
+        "M03",
+        "M08",
+        "M09"
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "M05",
+      "title": "M05: Content classification and categories",
+      "depends_on": [
+        "M04"
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "M06",
+      "title": "M06: Customizable workspace",
+      "depends_on": [
+        "M05"
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "M07",
+      "title": "M07: Search and productivity tools",
+      "depends_on": [
+        "M04",
+        "M06",
+        "M09"
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "M08",
+      "title": "M08: Privacy and security controls",
+      "depends_on": [
+        "M02",
+        "M03"
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "M09",
+      "title": "M09: Platform integration",
+      "depends_on": [
+        "M02",
+        "M03"
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "M10",
+      "title": "M10: Testing and performance",
+      "depends_on": [
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09"
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "M11",
+      "title": "M11: Public beta",
+      "depends_on": [
+        "M10"
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "M12",
+      "title": "M12: Version 1.0 release",
+      "depends_on": [
+        "M11"
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "M13",
+      "title": "M13: Secure credential vault",
+      "depends_on": [
+        "M02"
+      ],
+      "release_blocking": false
+    },
+    {
+      "id": "M14",
+      "title": "M14: Synchronization and advanced integrations",
+      "depends_on": [
+        "M02"
+      ],
+      "release_blocking": false
+    },
+    {
+      "id": "M15",
+      "title": "M15: Community ecosystem",
+      "depends_on": [
+        "M00"
+      ],
+      "release_blocking": false
+    }
+  ],
+  "labels": [
+    "feature",
+    "enhancement",
+    "bug",
+    "security",
+    "privacy",
+    "design",
+    "accessibility",
+    "performance",
+    "documentation",
+    "research",
+    "architecture",
+    "testing",
+    "infrastructure",
+    "distribution",
+    "macOS",
+    "Windows",
+    "community",
+    "good first issue",
+    "help wanted",
+    "blocked",
+    "priority: critical",
+    "priority: high",
+    "priority: medium",
+    "priority: low",
+    "epic"
+  ],
+  "issues": [
+    {
+      "id": "E00",
+      "title": "[Epic] M00: Product research and planning",
+      "milestone": "M00",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [],
+      "parent": null,
+      "scope": "Coordinate product research and planning and review the linked child outcomes.",
+      "criteria": [
+        "All required M00 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 1,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/1",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQEgw",
+      "project_status": "In review",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY6pY"
+    },
+    {
+      "id": "M00-01",
+      "title": "Validate personas, workflows and competitive hypotheses",
+      "milestone": "M00",
+      "priority": "high",
+      "labels": [
+        "research"
+      ],
+      "depends_on": [],
+      "parent": "E00",
+      "scope": "Interview developers, designers, students and general users; compare retrieval speed, layout control and privacy comprehension using a documented protocol.",
+      "criteria": [
+        "Interview developers, designers, students and general users; compare retrieval speed, layout control and privacy comprehension using a documented protocol.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 17,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/17",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTRc_g",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY6yA"
+    },
+    {
+      "id": "M00-02",
+      "title": "Approve PRD, feature inventory and release boundaries",
+      "milestone": "M00",
+      "priority": "critical",
+      "labels": [
+        "documentation"
+      ],
+      "depends_on": [],
+      "parent": "E00",
+      "scope": "Review every requirement, resolve launch scope and record explicit product approval; keep the vault and advanced integrations outside v1.",
+      "criteria": [
+        "Review every requirement, resolve launch scope and record explicit product approval; keep the vault and advanced integrations outside v1.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 18,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/18",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTRe_Q",
+      "project_status": "Needs decision",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY60s"
+    },
+    {
+      "id": "M00-03",
+      "title": "Evaluate open source licenses and dependency compatibility",
+      "milestone": "M00",
+      "priority": "high",
+      "labels": [
+        "research"
+      ],
+      "depends_on": [],
+      "parent": "E00",
+      "scope": "Compare MIT, Apache-2.0 and GPL-3.0 using authoritative texts; document patent, attribution and redistribution tradeoffs before owner selection.",
+      "criteria": [
+        "Compare MIT, Apache-2.0 and GPL-3.0 using authoritative texts; document patent, attribution and redistribution tradeoffs before owner selection.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 19,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/19",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTRg7g",
+      "project_status": "Needs decision",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY63E"
+    },
+    {
+      "id": "M00-04",
+      "title": "Confirm Atriveo repository identity and retire the main website",
+      "milestone": "M00",
+      "priority": "high",
+      "labels": [
+        "infrastructure"
+      ],
+      "depends_on": [],
+      "parent": "E00",
+      "scope": "Establish Atriveo as the clipboard repository; preserve the legacy Tracker repository as atriveo-tracker and validate its links/integrations. Retire only atriveo.com and its www alias; preserve all other subdomains and rollback evidence.",
+      "criteria": [
+        "Establish Atriveo as the clipboard repository; preserve the legacy Tracker repository as atriveo-tracker and validate its links/integrations. Retire only atriveo.com and its www alias; preserve all other subdomains and rollback evidence.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 20,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/20",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTRi5Q",
+      "project_status": "In review",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY65Q"
+    },
+    {
+      "id": "M00-05",
+      "title": "Audit existing GitHub resources and publish the planning backlog",
+      "milestone": "M00",
+      "priority": "high",
+      "labels": [
+        "documentation"
+      ],
+      "depends_on": [],
+      "parent": "E00",
+      "scope": "Inspect all existing issues including closed items, labels, milestones, templates and docs; reconcile matches before creation; verify every returned issue URL.",
+      "criteria": [
+        "Inspect all existing issues including closed items, labels, milestones, templates and docs; reconcile matches before creation; verify every returned issue URL.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 21,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/21",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTRlHA",
+      "project_status": "In review",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY67w"
+    },
+    {
+      "id": "E01",
+      "title": "[Epic] M01: UI and UX design",
+      "milestone": "M01",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E00"
+      ],
+      "parent": null,
+      "scope": "Coordinate ui and ux design and review the linked child outcomes.",
+      "criteria": [
+        "All required M01 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 2,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/2",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQGRw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY6-Q"
+    },
+    {
+      "id": "M01-01",
+      "title": "Explore multiple horizontal workspace concepts",
+      "milestone": "M01",
+      "priority": "high",
+      "labels": [
+        "design"
+      ],
+      "depends_on": [
+        "M00-02"
+      ],
+      "parent": "E01",
+      "scope": "Produce at least three original concepts with one through eight column states, persistent bottom dock, independent vertical scrolling and narrow-window horizontal navigation.",
+      "criteria": [
+        "Produce at least three original concepts with one through eight column states, persistent bottom dock, independent vertical scrolling and narrow-window horizontal navigation.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 22,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/22",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTRnCg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7AY"
+    },
+    {
+      "id": "M01-02",
+      "title": "Design content cards, details and management flows",
+      "milestone": "M01",
+      "priority": "high",
+      "labels": [
+        "design"
+      ],
+      "depends_on": [
+        "M00-02"
+      ],
+      "parent": "E01",
+      "scope": "Cover seven launch categories, empty/loading/error states, editing, context menus, bulk actions, search, settings and history management.",
+      "criteria": [
+        "Cover seven launch categories, empty/loading/error states, editing, context menus, bulk actions, search, settings and history management.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 23,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/23",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTRpFw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7C8"
+    },
+    {
+      "id": "M01-03",
+      "title": "Design themes, typography and native platform adaptations",
+      "milestone": "M01",
+      "priority": "high",
+      "labels": [
+        "design"
+      ],
+      "depends_on": [
+        "M00-02"
+      ],
+      "parent": "E01",
+      "scope": "Use neutral colors, compact readable density and original assets; include light/dark/system, small windows and large monitors on both platforms.",
+      "criteria": [
+        "Use neutral colors, compact readable density and original assets; include light/dark/system, small windows and large monitors on both platforms.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 24,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/24",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTRrNg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7FI"
+    },
+    {
+      "id": "M01-04",
+      "title": "Design keyboard, screen-reader and internationalized flows",
+      "milestone": "M01",
+      "priority": "high",
+      "labels": [
+        "accessibility"
+      ],
+      "depends_on": [
+        "M00-02"
+      ],
+      "parent": "E01",
+      "scope": "Document focus order, shortcuts, visible focus, zoom, contrast, reduced motion, localization and RTL behavior; no drag-only controls.",
+      "criteria": [
+        "Document focus order, shortcuts, visible focus, zoom, contrast, reduced motion, localization and RTL behavior; no drag-only controls.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 25,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/25",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTRtSg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7Ho"
+    },
+    {
+      "id": "M01-05",
+      "title": "Explore workspace presets and locked vault roadmap states",
+      "milestone": "M01",
+      "priority": "medium",
+      "labels": [
+        "design"
+      ],
+      "depends_on": [
+        "M00-02"
+      ],
+      "parent": "E01",
+      "scope": "Explore developer/designer/student/general presets; clearly label vault as unavailable in v1 with no credential entry; layout never implies unlocked access.",
+      "criteria": [
+        "Explore developer/designer/student/general presets; clearly label vault as unavailable in v1 with no credential entry; layout never implies unlocked access.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 26,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/26",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTRvMw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7KU"
+    },
+    {
+      "id": "M01-06",
+      "title": "Record final design approval",
+      "milestone": "M01",
+      "priority": "critical",
+      "labels": [
+        "design"
+      ],
+      "depends_on": [
+        "M00-02",
+        "M01-01",
+        "M01-02",
+        "M01-03",
+        "M01-04",
+        "M01-05"
+      ],
+      "parent": "E01",
+      "scope": "Review concepts and complete interaction specifications; obtain explicit owner approval before any production UI.",
+      "criteria": [
+        "Review concepts and complete interaction specifications; obtain explicit owner approval before any production UI.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 27,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/27",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTRxRQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7M4"
+    },
+    {
+      "id": "E02",
+      "title": "[Epic] M02: Technical architecture and security",
+      "milestone": "M02",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E00",
+        "E01"
+      ],
+      "parent": null,
+      "scope": "Coordinate technical architecture and security and review the linked child outcomes.",
+      "criteria": [
+        "All required M02 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 3,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/3",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQIHg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7QE"
+    },
+    {
+      "id": "M02-01",
+      "title": "Compare desktop technology candidates after product and design approval",
+      "milestone": "M02",
+      "priority": "critical",
+      "labels": [
+        "architecture"
+      ],
+      "depends_on": [
+        "M00-02",
+        "M01-06",
+        "M09-01",
+        "M09-02"
+      ],
+      "parent": "E02",
+      "scope": "Compare Tauri/Rust/React/TypeScript, Electron, Qt and native options across size, memory, clipboard, accessibility, packaging, maintenance, security, licensing and extensibility; request stack approval.",
+      "criteria": [
+        "Compare Tauri/Rust/React/TypeScript, Electron, Qt and native options across size, memory, clipboard, accessibility, packaging, maintenance, security, licensing and extensibility; request stack approval.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 28,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/28",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTRzPA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7So"
+    },
+    {
+      "id": "M02-02",
+      "title": "Plan architecture and record approved decisions",
+      "milestone": "M02",
+      "priority": "high",
+      "labels": [
+        "architecture"
+      ],
+      "depends_on": [
+        "M02-01",
+        "M02-03",
+        "M02-04"
+      ],
+      "parent": "E02",
+      "scope": "Define platform boundaries, content lifecycle, background work, persistence contracts, migrations, parser isolation and ADRs without committing to a candidate early.",
+      "criteria": [
+        "Define platform boundaries, content lifecycle, background work, persistence contracts, migrations, parser isolation and ADRs without committing to a candidate early.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 29,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/29",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTR1XQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7VA"
+    },
+    {
+      "id": "M02-03",
+      "title": "Threat-model clipboard capture, previews and local storage",
+      "milestone": "M02",
+      "priority": "critical",
+      "labels": [
+        "security",
+        "privacy"
+      ],
+      "depends_on": [
+        "M00-02",
+        "M01-06"
+      ],
+      "parent": "E02",
+      "scope": "Map assets, trust boundaries and attackers; address hostile HTML/images, oversized payloads, local account access, OS clipboard exposure, optional network requests and update supply chain.",
+      "criteria": [
+        "Map assets, trust boundaries and attackers; address hostile HTML/images, oversized payloads, local account access, OS clipboard exposure, optional network requests and update supply chain.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 30,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/30",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTR3UQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7Xg"
+    },
+    {
+      "id": "M02-04",
+      "title": "Evaluate secure storage and OS key management",
+      "milestone": "M02",
+      "priority": "high",
+      "labels": [
+        "security",
+        "privacy"
+      ],
+      "depends_on": [
+        "M02-03"
+      ],
+      "parent": "E02",
+      "scope": "Compare ordinary history encryption choices, OS credential stores and biometric constraints separately on macOS/Windows; state backup and deletion limitations.",
+      "criteria": [
+        "Compare ordinary history encryption choices, OS credential stores and biometric constraints separately on macOS/Windows; state backup and deletion limitations.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 31,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/31",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTR5vw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7bA"
+    },
+    {
+      "id": "M02-05",
+      "title": "Refine backlog and obtain development readiness approval",
+      "milestone": "M02",
+      "priority": "critical",
+      "labels": [
+        "architecture"
+      ],
+      "depends_on": [
+        "M02-01",
+        "M02-02",
+        "M02-03",
+        "M02-04",
+        "M10-01"
+      ],
+      "parent": "E02",
+      "scope": "Split approved implementation scope, reconcile dependencies and estimates, attach approved design/stack/security ADRs and test plans; obtain explicit development authorization.",
+      "criteria": [
+        "Split approved implementation scope, reconcile dependencies and estimates, attach approved design/stack/security ADRs and test plans; obtain explicit development authorization.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 32,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/32",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTR8Cw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7dk"
+    },
+    {
+      "id": "E03",
+      "title": "[Epic] M03: Application foundation",
+      "milestone": "M03",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E02"
+      ],
+      "parent": null,
+      "scope": "Coordinate application foundation and review the linked child outcomes.",
+      "criteria": [
+        "All required M03 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 4,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/4",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQJuQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7fU"
+    },
+    {
+      "id": "M03-01",
+      "title": "Create approved application foundation and lifecycle",
+      "milestone": "M03",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E03",
+      "scope": "Only after readiness approval, establish application lifecycle, configuration, local data directories, background/foreground behavior and offline first run.",
+      "criteria": [
+        "Only after readiness approval, establish application lifecycle, configuration, local data directories, background/foreground behavior and offline first run.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 33,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/33",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTR-Jw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7ic"
+    },
+    {
+      "id": "M03-02",
+      "title": "Establish CI, dependency policy and reproducible builds",
+      "milestone": "M03",
+      "priority": "high",
+      "labels": [
+        "infrastructure"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E03",
+      "scope": "Use approved stack and both OS runners; define dependency review, license audit, build provenance and protected release secrets.",
+      "criteria": [
+        "Use approved stack and both OS runners; define dependency review, license audit, build provenance and protected release secrets.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 34,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/34",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSA2A",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7k0"
+    },
+    {
+      "id": "M03-03",
+      "title": "Implement crash recovery and safe migrations",
+      "milestone": "M03",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E03",
+      "scope": "Recover interrupted writes and configuration; detect corrupted stores, preserve recoverable data and prevent silent destructive resets.",
+      "criteria": [
+        "Recover interrupted writes and configuration; detect corrupted stores, preserve recoverable data and prevent silent destructive resets.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 35,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/35",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSDbw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7no"
+    },
+    {
+      "id": "E04",
+      "title": "[Epic] M04: Clipboard monitoring and storage",
+      "milestone": "M04",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E03",
+        "E08",
+        "E09"
+      ],
+      "parent": null,
+      "scope": "Coordinate clipboard monitoring and storage and review the linked child outcomes.",
+      "criteria": [
+        "All required M04 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 5,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/5",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQLkA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7qQ"
+    },
+    {
+      "id": "M04-01",
+      "title": "Implement global clipboard monitoring and capture queue",
+      "milestone": "M04",
+      "priority": "critical",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M02-03",
+        "M03-01",
+        "M08-01",
+        "M09-01",
+        "M09-02"
+      ],
+      "parent": "E04",
+      "scope": "Capture supported clipboard representations with bounded queues, ordering, rapid-copy handling, retries and protection against self-copy feedback; exclusions run before persistence.",
+      "criteria": [
+        "Capture supported clipboard representations with bounded queues, ordering, rapid-copy handling, retries and protection against self-copy feedback; exclusions run before persistence.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 36,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/36",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSFiA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7t8"
+    },
+    {
+      "id": "M04-02",
+      "title": "Implement local history persistence and retrieval",
+      "milestone": "M04",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M02-04",
+        "M03-03"
+      ],
+      "parent": "E04",
+      "scope": "Persist payloads and metadata offline with atomic updates, attachment lifecycle, schema versioning and bounded resource use.",
+      "criteria": [
+        "Persist payloads and metadata offline with atomic updates, attachment lifecycle, schema versioning and bounded resource use.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 37,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/37",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSH5A",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY73U"
+    },
+    {
+      "id": "M04-03",
+      "title": "Implement duplicate detection policies",
+      "milestone": "M04",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M04-02"
+      ],
+      "parent": "E04",
+      "scope": "Define exact versus normalized duplicates, category precedence, rich representations, timestamps and pin preservation; never silently collapse distinct meaningful payloads.",
+      "criteria": [
+        "Define exact versus normalized duplicates, category precedence, rich representations, timestamps and pin preservation; never silently collapse distinct meaningful payloads.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 38,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/38",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSKBg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY75c"
+    },
+    {
+      "id": "M04-04",
+      "title": "Implement retention, expiration and configurable limits",
+      "milestone": "M04",
+      "priority": "high",
+      "labels": [
+        "privacy"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M04-02"
+      ],
+      "parent": "E04",
+      "scope": "Expose time/item/byte limits and oversized-item rules; define pin/collection exceptions, storage accounting and deletion of derived artifacts.",
+      "criteria": [
+        "Expose time/item/byte limits and oversized-item rules; define pin/collection exceptions, storage accounting and deletion of derived artifacts.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 39,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/39",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSMVw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY77k"
+    },
+    {
+      "id": "E05",
+      "title": "[Epic] M05: Content classification and categories",
+      "milestone": "M05",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E04"
+      ],
+      "parent": null,
+      "scope": "Coordinate content classification and categories and review the linked child outcomes.",
+      "criteria": [
+        "All required M05 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 6,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/6",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQNxQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY79U"
+    },
+    {
+      "id": "M05-01",
+      "title": "Implement classification and manual correction",
+      "milestone": "M05",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M04-01",
+        "M04-02"
+      ],
+      "parent": "E05",
+      "scope": "Classify text/code/links/images/colors/files deterministically where possible; preserve original representations, confidence and correction without destructive conversion.",
+      "criteria": [
+        "Classify text/code/links/images/colors/files deterministically where possible; preserve original representations, confidence and correction without destructive conversion.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 40,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/40",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSOhg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8BQ"
+    },
+    {
+      "id": "M05-02",
+      "title": "Implement text capture and reusable editing",
+      "milestone": "M05",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E05",
+      "scope": "Support plain/rich text previews, editing, formatting removal and recopy; sanitize rich rendering without executing active content.",
+      "criteria": [
+        "Support plain/rich text previews, editing, formatting removal and recopy; sanitize rich rendering without executing active content.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 41,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/41",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSYHw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8FY"
+    },
+    {
+      "id": "M05-03",
+      "title": "Implement code detection and developer content tools",
+      "milestone": "M05",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E05",
+      "scope": "Provide language detection, syntax highlighting, previews, formatting and JSON validation with errors; never execute copied code; route suspected secrets through privacy policy.",
+      "criteria": [
+        "Provide language detection, syntax highlighting, previews, formatting and JSON validation with errors; never execute copied code; route suspected secrets through privacy policy.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 42,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/42",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSaew",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8HU"
+    },
+    {
+      "id": "M05-04",
+      "title": "Implement links, bookmarks and optional metadata",
+      "milestone": "M05",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E05",
+      "scope": "Recognize URLs, titles, domains, grouping, bookmarks and duplicate handling; optional metadata defaults off; tracking cleanup preserves original and previews changes.",
+      "criteria": [
+        "Recognize URLs, titles, domains, grouping, bookmarks and duplicate handling; optional metadata defaults off; tracking cleanup preserves original and previews changes.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 43,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/43",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSc_w",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8JM"
+    },
+    {
+      "id": "M05-05",
+      "title": "Implement images, screenshots and local OCR",
+      "milestone": "M05",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E05",
+      "scope": "Preserve original bytes, provide thumbnails/full-resolution/copy/save; OCR runs locally and extracted text follows parent retention and exclusions.",
+      "criteria": [
+        "Preserve original bytes, provide thumbnails/full-resolution/copy/save; OCR runs locally and extracted text follows parent retention and exclusions.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 44,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/44",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSfHQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8Mc"
+    },
+    {
+      "id": "M05-06",
+      "title": "Implement colors, conversions and saved palettes",
+      "milestone": "M05",
+      "priority": "medium",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E05",
+      "scope": "Recognize HEX/RGB/HSL, preview/convert/save palettes; evaluate other formats, gamut handling and precision without implying identical color spaces.",
+      "criteria": [
+        "Recognize HEX/RGB/HSL, preview/convert/save palettes; evaluate other formats, gamut handling and precision without implying identical color spaces.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 45,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/45",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTShfA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8Qw"
+    },
+    {
+      "id": "M05-07",
+      "title": "Implement file references and unavailable-file states",
+      "milestone": "M05",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E05",
+      "scope": "Display names/types/sizes/previews for single and grouped references; handle moved/deleted/inaccessible files; no execution or implicit file copying.",
+      "criteria": [
+        "Display names/types/sizes/previews for single and grouped references; handle moved/deleted/inaccessible files; no execution or implicit file copying.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 46,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/46",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSjzw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8Tc"
+    },
+    {
+      "id": "M05-08",
+      "title": "Evaluate optional managed copies of referenced files",
+      "milestone": "M05",
+      "priority": "medium",
+      "labels": [
+        "research"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E05",
+      "scope": "Compare reference-only versus opt-in preserved copies, quotas, consent, access rights and cleanup; approve policy before implementation.",
+      "criteria": [
+        "Compare reference-only versus opt-in preserved copies, quotas, consent, access rights and cleanup; approve policy before implementation.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 47,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/47",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSmFw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8VA"
+    },
+    {
+      "id": "M05-09",
+      "title": "Implement permanent snippets and collections",
+      "milestone": "M05",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E05",
+      "scope": "Save templates, commands, prompts, addresses and responses; support named collections and explicit permanence separate from expiring history.",
+      "criteria": [
+        "Save templates, commands, prompts, addresses and responses; support named collections and explicit permanence separate from expiring history.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 48,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/48",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSohg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8XE"
+    },
+    {
+      "id": "E06",
+      "title": "[Epic] M06: Customizable workspace",
+      "milestone": "M06",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E05"
+      ],
+      "parent": null,
+      "scope": "Coordinate customizable workspace and review the linked child outcomes.",
+      "criteria": [
+        "All required M06 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 7,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/7",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQP-g",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8YE"
+    },
+    {
+      "id": "M06-01",
+      "title": "Implement single-row workspace and minimized dock",
+      "milestone": "M06",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M05-01"
+      ],
+      "parent": "E06",
+      "scope": "One through seven functional v1 columns share one horizontal row; future eighth vault slot remains unavailable; every hidden category appears in persistent dock; restore/minimize instantly redistributes space.",
+      "criteria": [
+        "One through seven functional v1 columns share one horizontal row; future eighth vault slot remains unavailable; every hidden category appears in persistent dock; restore/minimize instantly redistributes space.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 49,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/49",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSqsw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8cI"
+    },
+    {
+      "id": "M06-02",
+      "title": "Implement column order, resizing and layout restoration",
+      "milestone": "M06",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M06-01"
+      ],
+      "parent": "E06",
+      "scope": "Support reorder and accessible resize controls, per-column vertical scroll, persisted widths/order/visibility and safe restore after monitor or window changes.",
+      "criteria": [
+        "Support reorder and accessible resize controls, per-column vertical scroll, persisted widths/order/visibility and safe restore after monitor or window changes.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 50,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/50",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTStIw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8fY"
+    },
+    {
+      "id": "M06-03",
+      "title": "Implement narrow-window behavior and workspace presets",
+      "milestone": "M06",
+      "priority": "medium",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M06-02"
+      ],
+      "parent": "E06",
+      "scope": "Use approved horizontal scrolling/compact design without second row; save user configurations and presets without losing category access.",
+      "criteria": [
+        "Use approved horizontal scrolling/compact design without second row; save user configurations and presets without losing category access.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 51,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/51",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSvYA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8hc"
+    },
+    {
+      "id": "M06-04",
+      "title": "Implement approved themes and content details",
+      "milestone": "M06",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E06",
+      "scope": "Deliver light/dark/system appearance, settings/history surfaces and full previews consistent with approved designs.",
+      "criteria": [
+        "Deliver light/dark/system appearance, settings/history surfaces and full previews consistent with approved designs.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 52,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/52",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSxVg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8kU"
+    },
+    {
+      "id": "E07",
+      "title": "[Epic] M07: Search and productivity tools",
+      "milestone": "M07",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E04",
+        "E06",
+        "E09"
+      ],
+      "parent": null,
+      "scope": "Coordinate search and productivity tools and review the linked child outcomes.",
+      "criteria": [
+        "All required M07 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 8,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/8",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQSFw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8mk"
+    },
+    {
+      "id": "M07-01",
+      "title": "Implement universal and category search",
+      "milestone": "M07",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M04-02",
+        "M05-01"
+      ],
+      "parent": "E07",
+      "scope": "Search history, collections, category metadata and OCR with scope/filter controls; exclude vault content and return bounded, cancellable results.",
+      "criteria": [
+        "Search history, collections, category metadata and OCR with scope/filter controls; exclude vault content and return bounded, cancellable results.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 53,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/53",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTSzlQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8pE"
+    },
+    {
+      "id": "M07-02",
+      "title": "Implement pinning, favorites and collection organization",
+      "milestone": "M07",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E07",
+      "scope": "Define independent pin/favorite/permanent states; support moves and persistence with clear retention effects.",
+      "criteria": [
+        "Define independent pin/favorite/permanent states; support moves and persistence with clear retention effects.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 54,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/54",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTS1og",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8qc"
+    },
+    {
+      "id": "M07-03",
+      "title": "Implement copy, paste and sequential pasting",
+      "milestone": "M07",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M09-01",
+        "M09-02"
+      ],
+      "parent": "E07",
+      "scope": "Distinguish copy from direct paste, preserve focus, offer plain-text paste and queue order/cancel/advance; never silently paste into a different target.",
+      "criteria": [
+        "Distinguish copy from direct paste, preserve focus, offer plain-text paste and queue order/cancel/advance; never silently paste into a different target.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 55,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/55",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTS3kA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8sY"
+    },
+    {
+      "id": "M07-04",
+      "title": "Implement global shortcuts and keyboard navigation",
+      "milestone": "M07",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E07",
+      "scope": "Provide remappable summon/search/paste/pause and category/item navigation; detect conflicts and preserve accessibility without mandatory elevated rights.",
+      "criteria": [
+        "Provide remappable summon/search/paste/pause and category/item navigation; detect conflicts and preserve accessibility without mandatory elevated rights.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 56,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/56",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTS5nw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8t8"
+    },
+    {
+      "id": "M07-05",
+      "title": "Implement drag and drop and context menus",
+      "milestone": "M07",
+      "priority": "medium",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E07",
+      "scope": "Support safe import/export gestures and category-appropriate actions with equivalent keyboard commands; reject unsupported payloads cleanly.",
+      "criteria": [
+        "Support safe import/export gestures and category-appropriate actions with equivalent keyboard commands; reject unsupported payloads cleanly.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 57,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/57",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTS7tg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8xY"
+    },
+    {
+      "id": "M07-06",
+      "title": "Implement bulk selection, deletion, undo and recovery",
+      "milestone": "M07",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E07",
+      "scope": "Provide selection, count-aware deletion and bounded recovery; permanent privacy erasure bypasses undo and states consequences clearly.",
+      "criteria": [
+        "Provide selection, count-aware deletion and bounded recovery; permanent privacy erasure bypasses undo and states consequences clearly.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 58,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/58",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTS-Gw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY80M"
+    },
+    {
+      "id": "M07-07",
+      "title": "Implement import/export, backup and restoration",
+      "milestone": "M07",
+      "priority": "high",
+      "labels": [
+        "feature"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E07",
+      "scope": "Provide versioned validated formats, collision policy and selective scopes; warn about sensitive plaintext exports and reject malicious archives; vault excluded.",
+      "criteria": [
+        "Provide versioned validated formats, collision policy and selective scopes; warn about sensitive plaintext exports and reject malicious archives; vault excluded.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 59,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/59",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTATw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY89g"
+    },
+    {
+      "id": "E08",
+      "title": "[Epic] M08: Privacy and security controls",
+      "milestone": "M08",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E02",
+        "E03"
+      ],
+      "parent": null,
+      "scope": "Coordinate privacy and security controls and review the linked child outcomes.",
+      "criteria": [
+        "All required M08 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 9,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/9",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQUDQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9AY"
+    },
+    {
+      "id": "M08-01",
+      "title": "Implement pre-storage secret signals and sensitive-content safeguards",
+      "milestone": "M08",
+      "priority": "critical",
+      "labels": [
+        "security",
+        "privacy"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E08",
+      "scope": "Honor OS concealed/transient signals where available, password-manager exclusions and configurable heuristics; discard recognized secrets before DB, OCR, indexes, logs or thumbnails; document unavoidable false negatives.",
+      "criteria": [
+        "Honor OS concealed/transient signals where available, password-manager exclusions and configurable heuristics; discard recognized secrets before DB, OCR, indexes, logs or thumbnails; document unavoidable false negatives.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 60,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/60",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTCLg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9Ew"
+    },
+    {
+      "id": "M08-02",
+      "title": "Implement application exclusions, pause and private sessions",
+      "milestone": "M08",
+      "priority": "high",
+      "labels": [
+        "privacy"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E08",
+      "scope": "Expose persistent exclusion controls and visible pause/private states; private-session content remains transient and is cleared on exit/crash policy; document source-attribution races.",
+      "criteria": [
+        "Expose persistent exclusion controls and visible pause/private states; private-session content remains transient and is cleared on exit/crash policy; document source-attribution races.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 61,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/61",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTECA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9HU"
+    },
+    {
+      "id": "M08-03",
+      "title": "Implement local data deletion and privacy-safe diagnostics",
+      "milestone": "M08",
+      "priority": "high",
+      "labels": [
+        "privacy"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E08",
+      "scope": "Delete history, attachments, OCR, indexes, caches and recovery data; describe SSD/backup limits; diagnostics exclude payloads, URLs, filenames, queries and secrets.",
+      "criteria": [
+        "Delete history, attachments, OCR, indexes, caches and recovery data; describe SSD/backup limits; diagnostics exclude payloads, URLs, filenames, queries and secrets.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 62,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/62",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTGJw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9KQ"
+    },
+    {
+      "id": "M08-04",
+      "title": "Enforce offline operation and external-processing consent",
+      "milestone": "M08",
+      "priority": "critical",
+      "labels": [
+        "privacy"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E08",
+      "scope": "Core works disconnected; no accounts/cloud/AI requirement; metadata off by default; consent describes recipients and selected content; network allowlists and revocation are testable.",
+      "criteria": [
+        "Core works disconnected; no accounts/cloud/AI requirement; metadata off by default; consent describes recipients and selected content; network allowlists and revocation are testable.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 63,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/63",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTIMA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9NM"
+    },
+    {
+      "id": "M08-05",
+      "title": "Prepare responsible vulnerability disclosure process",
+      "milestone": "M08",
+      "priority": "high",
+      "labels": [
+        "security",
+        "privacy"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E08",
+      "scope": "Publish SECURITY.md with supported versions, private contact/reporting route, triage ownership and response targets; verify contact before publication.",
+      "criteria": [
+        "Publish SECURITY.md with supported versions, private contact/reporting route, triage ownership and response targets; verify contact before publication.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 64,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/64",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTKVw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9P8"
+    },
+    {
+      "id": "E09",
+      "title": "[Epic] M09: Platform integration",
+      "milestone": "M09",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E02",
+        "E03"
+      ],
+      "parent": null,
+      "scope": "Coordinate platform integration and review the linked child outcomes.",
+      "criteria": [
+        "All required M09 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 10,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/10",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQV_g",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9S4"
+    },
+    {
+      "id": "M09-01",
+      "title": "Validate macOS clipboard and integration compatibility",
+      "milestone": "M09",
+      "priority": "high",
+      "labels": [
+        "macOS",
+        "research"
+      ],
+      "depends_on": [
+        "M00-02",
+        "M01-06"
+      ],
+      "parent": "E09",
+      "scope": "Independently investigate pasteboard types, change observation, file references/bookmarks, permissions, Accessibility direct paste, shortcuts, startup, notifications, menu bar and secure storage.",
+      "criteria": [
+        "Independently investigate pasteboard types, change observation, file references/bookmarks, permissions, Accessibility direct paste, shortcuts, startup, notifications, menu bar and secure storage.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 65,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/65",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTVUQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9WA"
+    },
+    {
+      "id": "M09-02",
+      "title": "Validate Windows clipboard and integration compatibility",
+      "milestone": "M09",
+      "priority": "high",
+      "labels": [
+        "Windows",
+        "research"
+      ],
+      "depends_on": [
+        "M00-02",
+        "M01-06"
+      ],
+      "parent": "E09",
+      "scope": "Independently investigate formats, delayed rendering, clipboard locks/events, file lists, integrity boundaries, global hotkeys, startup, notifications, tray and secure storage.",
+      "criteria": [
+        "Independently investigate formats, delayed rendering, clipboard locks/events, file lists, integrity boundaries, global hotkeys, startup, notifications, tray and secure storage.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 66,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/66",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTXZA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9X8"
+    },
+    {
+      "id": "M09-03",
+      "title": "Implement macOS menu bar, startup and permission guidance",
+      "milestone": "M09",
+      "priority": "high",
+      "labels": [
+        "macOS"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E09",
+      "scope": "Use approved platform findings; handle denied/revoked permissions and wake/sleep; startup opt-in is reversible.",
+      "criteria": [
+        "Use approved platform findings; handle denied/revoked permissions and wake/sleep; startup opt-in is reversible.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 67,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/67",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTZrg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9aA"
+    },
+    {
+      "id": "M09-04",
+      "title": "Implement Windows tray, startup and permission guidance",
+      "milestone": "M09",
+      "priority": "high",
+      "labels": [
+        "Windows"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E09",
+      "scope": "Use approved findings; handle multiple monitors, DPI, elevation differences and session lock/wake; startup is reversible.",
+      "criteria": [
+        "Use approved findings; handle multiple monitors, DPI, elevation differences and session lock/wake; startup is reversible.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 68,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/68",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTb_g",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9bw"
+    },
+    {
+      "id": "M09-05",
+      "title": "Implement secure application update workflow",
+      "milestone": "M09",
+      "priority": "high",
+      "labels": [
+        "distribution"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E09",
+      "scope": "Define signed update verification, explicit check policy, offline failure, rollback and data compatibility; never execute unverified updates.",
+      "criteria": [
+        "Define signed update verification, explicit check policy, offline failure, rollback and data compatibility; never execute unverified updates.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 69,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/69",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTeNw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9eA"
+    },
+    {
+      "id": "E10",
+      "title": "[Epic] M10: Testing and performance",
+      "milestone": "M10",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09"
+      ],
+      "parent": null,
+      "scope": "Coordinate testing and performance and review the linked child outcomes.",
+      "criteria": [
+        "All required M10 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 11,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/11",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQYLA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9gk"
+    },
+    {
+      "id": "M10-01",
+      "title": "Define benchmark protocol and ratify performance budgets",
+      "milestone": "M10",
+      "priority": "high",
+      "labels": [
+        "performance"
+      ],
+      "depends_on": [
+        "M00-02",
+        "M01-06"
+      ],
+      "parent": "E10",
+      "scope": "Propose cold start p95 <=1.5s, warm summon <=100ms, text capture <=100ms, search <=100ms at 100k items, idle CPU <=0.5% of one core, memory <=150MiB and installer <=60MiB; measure on named hardware per OS and approve achievable budgets.",
+      "criteria": [
+        "Propose cold start p95 <=1.5s, warm summon <=100ms, text capture <=100ms, search <=100ms at 100k items, idle CPU <=0.5% of one core, memory <=150MiB and installer <=60MiB; measure on named hardware per OS and approve achievable budgets.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 70,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/70",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTgHA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9io"
+    },
+    {
+      "id": "M10-02",
+      "title": "Build unit verification for content and policy logic",
+      "milestone": "M10",
+      "priority": "high",
+      "labels": [
+        "testing"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E10",
+      "scope": "Cover classification, duplicates, conversions, JSON errors, retention and exclusions with deterministic synthetic cases and malformed-input boundaries.",
+      "criteria": [
+        "Cover classification, duplicates, conversions, JSON errors, retention and exclusions with deterministic synthetic cases and malformed-input boundaries.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 71,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/71",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTh-Q",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9lU"
+    },
+    {
+      "id": "M10-03",
+      "title": "Build integration verification for capture and persistence",
+      "milestone": "M10",
+      "priority": "high",
+      "labels": [
+        "testing"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E10",
+      "scope": "Cover OS adapter contracts, queue ordering, self-copy loops, attachment/index cleanup, migration, permissions, locking and interrupted writes.",
+      "criteria": [
+        "Cover OS adapter contracts, queue ordering, self-copy loops, attachment/index cleanup, migration, permissions, locking and interrupted writes.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 72,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/72",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTkKA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9no"
+    },
+    {
+      "id": "M10-04",
+      "title": "Build application workflow verification",
+      "milestone": "M10",
+      "priority": "high",
+      "labels": [
+        "testing"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E10",
+      "scope": "Cover workspace restoration, search, keyboard focus, pin/favorite/collections, sequential paste, undo and import/export across restarts.",
+      "criteria": [
+        "Cover workspace restoration, search, keyboard focus, pin/favorite/collections, sequential paste, undo and import/export across restarts.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 73,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/73",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTmAg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9ps"
+    },
+    {
+      "id": "M10-05",
+      "title": "Validate corruption and unexpected termination recovery",
+      "milestone": "M10",
+      "priority": "high",
+      "labels": [
+        "testing"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E10",
+      "scope": "Inject corrupt DB/attachments and kill during capture/migrate/export; ensure actionable recovery, no silent data loss and privacy-safe error reporting.",
+      "criteria": [
+        "Inject corrupt DB/attachments and kill during capture/migrate/export; ensure actionable recovery, no silent data loss and privacy-safe error reporting.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 74,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/74",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTn8Q",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9tI"
+    },
+    {
+      "id": "M10-06",
+      "title": "Benchmark large histories and background battery impact",
+      "milestone": "M10",
+      "priority": "high",
+      "labels": [
+        "performance"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M10-01"
+      ],
+      "parent": "E10",
+      "scope": "Test 10k/100k/1m synthetic items and mixed large images/files; measure p50/p95 CPU/RSS/latency/startup/size; evaluate lazy loading, virtualization and bounded background work.",
+      "criteria": [
+        "Test 10k/100k/1m synthetic items and mixed large images/files; measure p50/p95 CPU/RSS/latency/startup/size; evaluate lazy loading, virtualization and bounded background work.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 75,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/75",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTqBg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9xc"
+    },
+    {
+      "id": "M10-07",
+      "title": "Build security regression and hostile-payload validation",
+      "milestone": "M10",
+      "priority": "critical",
+      "labels": [
+        "security",
+        "privacy"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E10",
+      "scope": "Use synthetic credentials only; verify no sensitive writes/logs/network calls, injection-safe previews, safe URLs, zip traversal protection and exclusion behavior.",
+      "criteria": [
+        "Use synthetic credentials only; verify no sensitive writes/logs/network calls, injection-safe previews, safe URLs, zip traversal protection and exclusion behavior.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 76,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/76",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTsFw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9zc"
+    },
+    {
+      "id": "M10-08",
+      "title": "Validate accessibility and localization",
+      "milestone": "M10",
+      "priority": "high",
+      "labels": [
+        "accessibility"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E10",
+      "scope": "Manual VoiceOver/NVDA, keyboard-only, focus, contrast, zoom, reduced motion, long strings, RTL and supported locale checks on both OSes.",
+      "criteria": [
+        "Manual VoiceOver/NVDA, keyboard-only, focus, contrast, zoom, reduced motion, long strings, RTL and supported locale checks on both OSes.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 77,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/77",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTuQQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY93A"
+    },
+    {
+      "id": "M10-09",
+      "title": "Perform manual macOS release validation",
+      "milestone": "M10",
+      "priority": "high",
+      "labels": [
+        "macOS"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E10",
+      "scope": "Use real supported Intel/Apple Silicon targets as agreed; validate clipboard formats, permissions, signatures, notarization, updates, uninstall, offline and recovery paths.",
+      "criteria": [
+        "Use real supported Intel/Apple Silicon targets as agreed; validate clipboard formats, permissions, signatures, notarization, updates, uninstall, offline and recovery paths.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 78,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/78",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTwQA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY95c"
+    },
+    {
+      "id": "M10-10",
+      "title": "Perform manual Windows release validation",
+      "milestone": "M10",
+      "priority": "high",
+      "labels": [
+        "Windows"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E10",
+      "scope": "Use supported Windows versions/architectures as agreed; validate formats, DPI, target apps, installer/signature, update/uninstall, offline and recovery paths.",
+      "criteria": [
+        "Use supported Windows versions/architectures as agreed; validate formats, DPI, target apps, installer/signature, update/uninstall, offline and recovery paths.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 79,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/79",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTTx-A",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY98k"
+    },
+    {
+      "id": "E11",
+      "title": "[Epic] M11: Public beta",
+      "milestone": "M11",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E10"
+      ],
+      "parent": null,
+      "scope": "Coordinate public beta and review the linked child outcomes.",
+      "criteria": [
+        "All required M11 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 12,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/12",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQaKw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9_w"
+    },
+    {
+      "id": "M11-01",
+      "title": "Package and sign macOS beta installer",
+      "milestone": "M11",
+      "priority": "high",
+      "labels": [
+        "distribution"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M10-07",
+        "M10-09"
+      ],
+      "parent": "E11",
+      "scope": "Plan signing identity, hardened runtime, notarization, entitlements, installer and clean-device Gatekeeper verification; protect release credentials.",
+      "criteria": [
+        "Plan signing identity, hardened runtime, notarization, entitlements, installer and clean-device Gatekeeper verification; protect release credentials.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 80,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/80",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTT0AQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-L0"
+    },
+    {
+      "id": "M11-02",
+      "title": "Package and sign Windows beta installer",
+      "milestone": "M11",
+      "priority": "high",
+      "labels": [
+        "distribution"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M10-07",
+        "M10-10"
+      ],
+      "parent": "E11",
+      "scope": "Evaluate installer formats and signing identity; verify clean install/update/uninstall, SmartScreen behavior and integrity on supported targets.",
+      "criteria": [
+        "Evaluate installer formats and signing identity; verify clean install/update/uninstall, SmartScreen behavior and integrity on supported targets.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 81,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/81",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTT13g",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-QQ"
+    },
+    {
+      "id": "M11-03",
+      "title": "Establish public beta feedback and triage",
+      "milestone": "M11",
+      "priority": "medium",
+      "labels": [
+        "community"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E11",
+      "scope": "Publish known limitations and privacy-safe feedback templates, reproduction guidance and triage cadence without compulsory accounts in the app.",
+      "criteria": [
+        "Publish known limitations and privacy-safe feedback templates, reproduction guidance and triage cadence without compulsory accounts in the app.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 82,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/82",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTT35g",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-Tg"
+    },
+    {
+      "id": "M11-04",
+      "title": "Publish beta installation and recovery documentation",
+      "milestone": "M11",
+      "priority": "high",
+      "labels": [
+        "documentation"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E11",
+      "scope": "Document OS support, permissions, privacy defaults, shortcuts, storage, backup, migration and removal; label roadmap vault clearly unavailable.",
+      "criteria": [
+        "Document OS support, permissions, privacy defaults, shortcuts, storage, backup, migration and removal; label roadmap vault clearly unavailable.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 83,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/83",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTT6Ig",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-WA"
+    },
+    {
+      "id": "E12",
+      "title": "[Epic] M12: Version 1.0 release",
+      "milestone": "M12",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E11"
+      ],
+      "parent": null,
+      "scope": "Coordinate version 1.0 release and review the linked child outcomes.",
+      "criteria": [
+        "All required M12 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 13,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/13",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQcWA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-Xk"
+    },
+    {
+      "id": "M12-01",
+      "title": "Verify v1 release readiness and feature coverage",
+      "milestone": "M12",
+      "priority": "critical",
+      "labels": [
+        "testing"
+      ],
+      "depends_on": [
+        "M02-05",
+        "E10",
+        "E11"
+      ],
+      "parent": "E12",
+      "scope": "Require seven categories, horizontal workspace/dock, offline capture/search, privacy controls, themes and two installers; resolve critical security/data-loss failures and record release decision.",
+      "criteria": [
+        "Require seven categories, horizontal workspace/dock, offline capture/search, privacy controls, themes and two installers; resolve critical security/data-loss failures and record release decision.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 84,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/84",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTT8LQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-bs"
+    },
+    {
+      "id": "M12-02",
+      "title": "Automate signed releases and changelog publication",
+      "milestone": "M12",
+      "priority": "high",
+      "labels": [
+        "distribution"
+      ],
+      "depends_on": [
+        "M02-05",
+        "M12-01",
+        "M11-01",
+        "M11-02"
+      ],
+      "parent": "E12",
+      "scope": "Build/test/sign/notarize artifacts on approved runners, verify provenance/checksums and publish versioned changelog with migration/rollback notes.",
+      "criteria": [
+        "Build/test/sign/notarize artifacts on approved runners, verify provenance/checksums and publish versioned changelog with migration/rollback notes.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 85,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/85",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTT-vQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-fY"
+    },
+    {
+      "id": "M12-03",
+      "title": "Prepare professional README, screenshots and animated demo",
+      "milestone": "M12",
+      "priority": "high",
+      "labels": [
+        "documentation"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E12",
+      "scope": "Explain concrete use cases, free/open-source/offline promise and limitations; use original assets and synthetic sample content only.",
+      "criteria": [
+        "Explain concrete use cases, free/open-source/offline promise and limitations; use original assets and synthetic sample content only.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 86,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/86",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUBBg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-lk"
+    },
+    {
+      "id": "M12-04",
+      "title": "Plan Homebrew distribution",
+      "milestone": "M12",
+      "priority": "medium",
+      "labels": [
+        "distribution"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E12",
+      "scope": "Select tap/cask path, licensing and signing expectations, upgrade checks and maintainer ownership; verify on clean macOS.",
+      "criteria": [
+        "Select tap/cask path, licensing and signing expectations, upgrade checks and maintainer ownership; verify on clean macOS.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 87,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/87",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUDMA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-pk"
+    },
+    {
+      "id": "M12-05",
+      "title": "Plan Windows package manager distribution",
+      "milestone": "M12",
+      "priority": "medium",
+      "labels": [
+        "distribution"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E12",
+      "scope": "Evaluate winget/Scoop/Chocolatey submission requirements, checksums and update ownership; prioritize one approved channel.",
+      "criteria": [
+        "Evaluate winget/Scoop/Chocolatey submission requirements, checksums and update ownership; prioritize one approved channel.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 88,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/88",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUFXQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-tU"
+    },
+    {
+      "id": "M12-06",
+      "title": "Plan ethical public launch and repository discoverability",
+      "milestone": "M12",
+      "priority": "medium",
+      "labels": [
+        "community"
+      ],
+      "depends_on": [
+        "M02-05"
+      ],
+      "parent": "E12",
+      "scope": "Prepare repository topics, description, Product Hunt, Show HN, relevant Reddit/community outreach and curated lists; follow community rules, no artificial stars or star gating.",
+      "criteria": [
+        "Prepare repository topics, description, Product Hunt, Show HN, relevant Reddit/community outreach and curated lists; follow community rules, no artificial stars or star gating.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 89,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/89",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUOwA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-vk"
+    },
+    {
+      "id": "E13",
+      "title": "[Epic] M13: Secure credential vault",
+      "milestone": "M13",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E02"
+      ],
+      "parent": null,
+      "scope": "Coordinate secure credential vault and review the linked child outcomes.",
+      "criteria": [
+        "All required M13 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 14,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/14",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQemg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-xY"
+    },
+    {
+      "id": "M13-01",
+      "title": "Independently review vault threat model and security requirements",
+      "milestone": "M13",
+      "priority": "critical",
+      "labels": [
+        "security",
+        "privacy"
+      ],
+      "depends_on": [
+        "M02-03",
+        "M02-04"
+      ],
+      "parent": "E13",
+      "scope": "Define vault assets/adversaries, unlock/recovery/lock policies, local attacker limits and credential clipboard exposure; obtain qualified independent review before implementation.",
+      "criteria": [
+        "Define vault assets/adversaries, unlock/recovery/lock policies, local attacker limits and credential clipboard exposure; obtain qualified independent review before implementation.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 90,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/90",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTURSQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-zM"
+    },
+    {
+      "id": "M13-02",
+      "title": "Review vault encryption and key lifecycle architecture",
+      "milestone": "M13",
+      "priority": "critical",
+      "labels": [
+        "security",
+        "privacy"
+      ],
+      "depends_on": [
+        "M13-01"
+      ],
+      "parent": "E13",
+      "scope": "Use established libraries; review authenticated encryption, key derivation, OS wrapping, biometric unlock, auto-lock, memory handling, migrations and backup/recovery; no custom crypto.",
+      "criteria": [
+        "Use established libraries; review authenticated encryption, key derivation, OS wrapping, biometric unlock, auto-lock, memory handling, migrations and backup/recovery; no custom crypto.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 91,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/91",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUTww",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-18"
+    },
+    {
+      "id": "M13-03",
+      "title": "Implement isolated encrypted credential vault after review",
+      "milestone": "M13",
+      "priority": "high",
+      "labels": [
+        "security",
+        "privacy"
+      ],
+      "depends_on": [
+        "M13-01",
+        "M13-02",
+        "M02-05"
+      ],
+      "parent": "E13",
+      "scope": "Separate DB/index/keys/lifecycle from ordinary history; implement credentials, secure notes, API keys and password generator only after reviews and explicit scope approval.",
+      "criteria": [
+        "Separate DB/index/keys/lifecycle from ordinary history; implement credentials, secure notes, API keys and password generator only after reviews and explicit scope approval.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 92,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/92",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUV9g",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-5M"
+    },
+    {
+      "id": "M13-04",
+      "title": "Validate vault import/export, recovery and security regression",
+      "milestone": "M13",
+      "priority": "high",
+      "labels": [
+        "testing"
+      ],
+      "depends_on": [
+        "M13-03"
+      ],
+      "parent": "E13",
+      "scope": "Use synthetic credentials, verify encrypted exports, lock transitions, failure/rate-limit handling, malicious imports and independent assessment; never claim perfect memory erasure.",
+      "criteria": [
+        "Use synthetic credentials, verify encrypted exports, lock transitions, failure/rate-limit handling, malicious imports and independent assessment; never claim perfect memory erasure.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 93,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/93",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUYAg",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-7c"
+    },
+    {
+      "id": "E14",
+      "title": "[Epic] M14: Synchronization and advanced integrations",
+      "milestone": "M14",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E02"
+      ],
+      "parent": null,
+      "scope": "Coordinate synchronization and advanced integrations and review the linked child outcomes.",
+      "criteria": [
+        "All required M14 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 15,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/15",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQgkQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-9U"
+    },
+    {
+      "id": "M14-01",
+      "title": "Research optional encrypted synchronization",
+      "milestone": "M14",
+      "priority": "low",
+      "labels": [
+        "research"
+      ],
+      "depends_on": [],
+      "parent": "E14",
+      "scope": "Threat-model endpoints, key recovery, conflict resolution, metadata leakage and deletion propagation; no compulsory server or account; vault sync requires separate review.",
+      "criteria": [
+        "Threat-model endpoints, key recovery, conflict resolution, metadata leakage and deletion propagation; no compulsory server or account; vault sync requires separate review.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 94,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/94",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUaHw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_AY"
+    },
+    {
+      "id": "M14-02",
+      "title": "Research local semantic search and optional local AI",
+      "milestone": "M14",
+      "priority": "low",
+      "labels": [
+        "research"
+      ],
+      "depends_on": [],
+      "parent": "E14",
+      "scope": "Evaluate opt-in model size, latency, licensing and retention; embeddings inherit exclusions/deletion; natural-language search works only on authorized scope.",
+      "criteria": [
+        "Evaluate opt-in model size, latency, licensing and retention; embeddings inherit exclusions/deletion; natural-language search works only on authorized scope.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 95,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/95",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUcIA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_DI"
+    },
+    {
+      "id": "M14-03",
+      "title": "Plan browser extensions and password autofill",
+      "milestone": "M14",
+      "priority": "low",
+      "labels": [
+        "research"
+      ],
+      "depends_on": [],
+      "parent": "E14",
+      "scope": "Assess browser permissions, signed origin binding and vault authorization; never expose general history to websites.",
+      "criteria": [
+        "Assess browser permissions, signed origin binding and vault authorization; never expose general history to websites.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 96,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/96",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUd_A",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_FA"
+    },
+    {
+      "id": "M14-04",
+      "title": "Plan authorized selected-content MCP integration",
+      "milestone": "M14",
+      "priority": "low",
+      "labels": [
+        "security",
+        "privacy"
+      ],
+      "depends_on": [],
+      "parent": "E14",
+      "scope": "Define explicit per-item grants, expiry/revocation, client identity and audit metadata; no blanket clipboard or vault access; external AI requires separate consent.",
+      "criteria": [
+        "Define explicit per-item grants, expiry/revocation, client identity and audit metadata; no blanket clipboard or vault access; external AI requires separate consent.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 97,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/97",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUgZw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_GU"
+    },
+    {
+      "id": "M14-05",
+      "title": "Evaluate mobile companion and Linux support",
+      "milestone": "M14",
+      "priority": "low",
+      "labels": [
+        "research"
+      ],
+      "depends_on": [],
+      "parent": "E14",
+      "scope": "Research OS background/clipboard restrictions, privacy and distribution separately; do not promise desktop parity.",
+      "criteria": [
+        "Research OS background/clipboard restrictions, privacy and distribution separately; do not promise desktop parity.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 98,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/98",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUimw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_H8"
+    },
+    {
+      "id": "E15",
+      "title": "[Epic] M15: Community ecosystem",
+      "milestone": "M15",
+      "priority": "high",
+      "labels": [
+        "epic"
+      ],
+      "depends_on": [
+        "E00"
+      ],
+      "parent": null,
+      "scope": "Coordinate community ecosystem and review the linked child outcomes.",
+      "criteria": [
+        "All required M15 children are verified or explicitly deferred with approval.",
+        "Dependencies and gate evidence are recorded; no scope is silently promoted into v1."
+      ],
+      "github_number": 16,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/16",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTQikA",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_Kw"
+    },
+    {
+      "id": "M15-01",
+      "title": "Publish contributor guide, onboarding and architecture docs",
+      "milestone": "M15",
+      "priority": "medium",
+      "labels": [
+        "documentation"
+      ],
+      "depends_on": [],
+      "parent": "E15",
+      "scope": "Document local setup after stack approval, synthetic fixtures, contribution workflow, ADR index and maintainer review expectations.",
+      "criteria": [
+        "Document local setup after stack approval, synthetic fixtures, contribution workflow, ADR index and maintainer review expectations.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 99,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/99",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUkyQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_ME"
+    },
+    {
+      "id": "M15-02",
+      "title": "Establish code of conduct, PR template and community roadmap",
+      "milestone": "M15",
+      "priority": "medium",
+      "labels": [
+        "community"
+      ],
+      "depends_on": [],
+      "parent": "E15",
+      "scope": "Choose maintainers and enforcement contact; publish roadmap/gates and checklist-based PR review; do not invent contact addresses.",
+      "criteria": [
+        "Choose maintainers and enforcement contact; publish roadmap/gates and checklist-based PR review; do not invent contact addresses.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 100,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/100",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUmqw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_N4"
+    },
+    {
+      "id": "M15-03",
+      "title": "Design community extension boundaries and example extensions",
+      "milestone": "M15",
+      "priority": "low",
+      "labels": [
+        "architecture"
+      ],
+      "depends_on": [],
+      "parent": "E15",
+      "scope": "Threat-model permissions, isolation, signing and API versioning before examples; extensions have no implicit secrets/history/network access.",
+      "criteria": [
+        "Threat-model permissions, isolation, signing and API versioning before examples; extensions have no implicit secrets/history/network access.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 101,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/101",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUozQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_Pk"
+    },
+    {
+      "id": "M15-04",
+      "title": "Plan custom categories, transformations and developer utilities",
+      "milestone": "M15",
+      "priority": "low",
+      "labels": [
+        "enhancement"
+      ],
+      "depends_on": [],
+      "parent": "E15",
+      "scope": "Define safe user-controlled transformations, language utilities and category rules without executing pasted code implicitly.",
+      "criteria": [
+        "Define safe user-controlled transformations, language utilities and category rules without executing pasted code implicitly.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 102,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/102",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUqjQ",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_Q0"
+    },
+    {
+      "id": "M15-05",
+      "title": "Plan advanced text expansion, placeholders and variables",
+      "milestone": "M15",
+      "priority": "low",
+      "labels": [
+        "enhancement"
+      ],
+      "depends_on": [],
+      "parent": "E15",
+      "scope": "Specify trigger conflicts, app exclusions, escaped variables and confirmation for sensitive substitutions; preserve basic snippets in v1.",
+      "criteria": [
+        "Specify trigger conflicts, app exclusions, escaped variables and confirmation for sensitive substitutions; preserve basic snippets in v1.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 103,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/103",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUs7A",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_S8"
+    },
+    {
+      "id": "M15-06",
+      "title": "Curate verified good-first-issue and help-wanted opportunities",
+      "milestone": "M15",
+      "priority": "low",
+      "labels": [
+        "community"
+      ],
+      "depends_on": [],
+      "parent": "E15",
+      "scope": "Apply contributor labels only to scoped, unblocked tasks with setup guidance; do not label security-critical work as beginner tasks.",
+      "criteria": [
+        "Apply contributor labels only to scoped, unblocked tasks with setup guidance; do not label security-critical work as beginner tasks.",
+        "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
+        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+      ],
+      "github_number": 104,
+      "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/104",
+      "github_node_id": "I_kwDOWO0owc8AAAABnTUvDw",
+      "project_status": "Backlog",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_U8"
+    }
+  ],
+  "project_url": "https://github.com/users/atishay-kasliwal/projects/1"
+}

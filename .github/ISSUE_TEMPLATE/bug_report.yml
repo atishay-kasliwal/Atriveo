@@ -1,0 +1,31 @@
+name: Bug report
+description: Report a reproducible defect using synthetic data only.
+title: '[Bug] '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 'Do not paste clipboard history, credentials, private URLs, exports or logs containing personal data. Report security vulnerabilities privately using the verified security policy when available.'
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps with synthetic content
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: App version, OS version and CPU architecture
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence and workaround
+      description: Review attachments for private content before submission.

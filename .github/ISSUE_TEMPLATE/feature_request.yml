@@ -1,0 +1,26 @@
+name: Feature request
+description: Describe a user problem and a measurable outcome.
+title: '[Feature] '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem and motivation
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Proposed behavior and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and scope boundaries
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Platform, accessibility, privacy and offline considerations
+      description: Use synthetic examples; include dependencies and test expectations if known.
