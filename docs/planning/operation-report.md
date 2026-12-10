@@ -151,3 +151,5 @@ Added flowchart.md with everyday workflow, local storage, approval gates and pla
 ## Issue-first contribution policy
 
 Governance work is tracked under existing #100, #99 and #34; no new issues were created. CONTRIBUTING.md, a planned-work issue form, CODEOWNERS and the expanded PR checklist are proposed through an issue-numbered branch and linked PR. The chart, instructions and inventories are updated together. The PR records verified branch-protection/settings evidence and remains open for owner review; it does not close the broader conduct/onboarding/CI issues. Current required CI checks remain empty because no workflow exists. The solo-maintainer phase uses recorded owner review and zero required independent approvals; add an independent approval requirement when an eligible reviewer is appointed.
+
+Policy changes are proposed in [governance PR #105](https://github.com/atishay-kasliwal/Atriveo/pull/105). See [verified settings and review status](contribution-policy-status.md). Main remains unchanged; the PR is intentionally unmerged pending owner authorization.

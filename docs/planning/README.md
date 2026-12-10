@@ -22,3 +22,5 @@ Required sequence: product approval → UI exploration → design approval → s
 Start with the [plain-language flowcharts and change rule](flowchart.md).
 
 All changes follow the [issue, branch, PR, review and merge rules](../../CONTRIBUTING.md).
+
+[Contribution policy settings and review status](contribution-policy-status.md) records the live protections and pending policy PR.
