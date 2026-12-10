@@ -1,0 +1,23 @@
+# Atriveo repository instructions
+
+## GitHub authorship
+
+- Every future commit must use author **Atishay Kasliwal <katishay@gmail.com>** and committer **Atishay Kasliwal <katishay@gmail.com>**.
+- Set both identities explicitly when creating commits through an API. For Git commands, use repository-local identity configuration when the workspace permits it; do not change global identity settings.
+- Do not add assistant, model, vendor or tool attribution, co-author trailers, generated-by footers, or bot signatures to commits, pull requests, issues or published project documentation.
+- Use the authorized GitHub account for repository operations. GitHub displays account identity for issues and pull requests; commit email does not change that display identity.
+- Do not rewrite existing published history unless the owner explicitly requests it.
+
+## Approval gates
+
+- Product planning is published; subsequent stages still require the approvals specified in docs/planning/prd.md and roadmap.md.
+- Discussion or a preliminary recommendation is not final design, technology-stack or development approval.
+- No production UI before final design approval. Evaluate and approve the final stack after product/design approval, then complete architecture/security and backlog refinement before explicit development readiness authorization.
+- The credential vault requires independent threat-model and encryption review before implementation; vault and advanced integrations must not block the initial clipboard release.
+
+## Product and privacy constraints
+
+- Core functionality remains free, open source and offline, with no compulsory account, subscription, AI service or cloud infrastructure.
+- Treat macOS and Windows as first-class platforms and document differences.
+- Never commit private clipboard content, real credentials, authentication files or raw local account snapshots. Use synthetic data in testing and public evidence.
+- Preserve existing user work and unrelated Atriveo products and subdomains.
