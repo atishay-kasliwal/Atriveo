@@ -47,3 +47,7 @@ License descriptions above are evaluation questions, not legal advice or a licen
 | Missing GitHub/Cloudflare access blocks publication | Observed / high | Restore authenticated access; report local drafts honestly; verify each mutation | Maintainer / M00-05 |
 
 No risk above is filed as an existing bug. No defects in the unbuilt clipboard app are asserted.
+
+## Storage candidates and diagram governance update
+
+The proposed local-storage flow is documented in [flowchart.md](flowchart.md). SQLite/FTS5, app-managed attachments and SQLCipher Community remain evaluation candidates. Database/attachment consistency, full-set backups, derived-data cleanup and transient private sessions now have explicit issue acceptance criteria. The chart and related requirements/issues must change together whenever the plan changes; a chart cannot waive approval gates.

@@ -28,3 +28,7 @@ M03–M09 implementation can be scheduled in parallel only after the M02 gate; t
 Proposed Project board: Backlog, Needs decision, Ready, In progress, In review, Done. Fields: Milestone, Priority, Platform, Type, Gate, Parent, Dependencies. Initially all implementation cards are Backlog/blocked; planning cards may be In progress. Use native sub-issues and blocking links if supported, with body links as portable fallback. Do not invent milestone dependency API relationships: document them in milestone descriptions and this roadmap.
 
 Platform feasibility research (#65/#66) and benchmark protocol planning (#70) may run after design approval and before development readiness. Production integration and benchmark execution remain behind that approval gate. Actual Project fields are Status, Priority, native Milestone, Labels, Repository, Parent issue and Sub-issues progress; labels carry platform/type and native blockers carry dependencies. Additional custom fields remain optional.
+
+## Flowchart alignment
+
+Use [flowchart.md](flowchart.md) as the visual guide. Update it alongside any change to stages, dependencies, data flow or approval gates; keep native GitHub relationships and backlog.json consistent. The diagram cannot waive required approvals.

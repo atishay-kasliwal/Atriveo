@@ -11,3 +11,4 @@ Provide relevant evidence on macOS and Windows, or explain platform scope.
 - [ ] Tests and documentation appropriate to the change completed
 - [ ] Only synthetic clipboard data and credentials used in evidence
 - [ ] Privacy, accessibility and performance implications reviewed
+- [ ] Flowcharts reviewed; affected charts, requirements and issues updated with this plan change, or the reason no chart update is needed is stated

@@ -62,3 +62,7 @@ Secure vault credentials, secure notes, API keys, password generation, import/ex
 ## Approval and traceability
 
 No production UI before design approval; stack evaluation follows product/design approval; final stack choice requires explicit approval. Architecture/security and refined backlog precede explicit development readiness authorization. This assignment stops after planning. Every feature group maps to a stable draft ID in feature-inventory.csv, with complete issue bodies in issue-drafts.md and machine-readable dependencies in backlog.json. These IDs are not GitHub issue numbers. Planning gate approval is pending and must be recorded with date and evidence.
+
+## Visual plan and change control
+
+[flowchart.md](flowchart.md) explains the proposed user flow, storage boundaries, approval sequence and change process. Follow the approved flow; update affected diagrams and linked requirements/issues whenever the plan changes. Rust/TypeScript/Tauri, SQLite/FTS5 and encryption choices discussed so far remain candidates pending the existing approval gates. No technology or production implementation is approved by this document update.

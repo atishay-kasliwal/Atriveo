@@ -143,3 +143,7 @@ The planning package and published backlog are ready for owner review and approv
 | M15-04 | [#102 — Plan custom categories, transformations and developer utilities](https://github.com/atishay-kasliwal/Atriveo/issues/102) | M15 | low | #16 |
 | M15-05 | [#103 — Plan advanced text expansion, placeholders and variables](https://github.com/atishay-kasliwal/Atriveo/issues/103) | M15 | low | #16 |
 | M15-06 | [#104 — Curate verified good-first-issue and help-wanted opportunities](https://github.com/atishay-kasliwal/Atriveo/issues/104) | M15 | low | #16 |
+
+## Storage and flowchart planning update
+
+Added flowchart.md with everyday workflow, local storage, approval gates and plan-change diagrams. Updated 13 existing issues with concrete storage/governance acceptance criteria; no duplicate issues, milestones or labels were created. AGENTS.md and the PR template require chart review and coordinated updates whenever the plan changes. The requirement inventory now maps 309 requirements. Concrete storage and language choices remain candidates. This update does not approve application development.

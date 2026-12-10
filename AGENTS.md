@@ -21,3 +21,11 @@
 - Treat macOS and Windows as first-class platforms and document differences.
 - Never commit private clipboard content, real credentials, authentication files or raw local account snapshots. Use synthetic data in testing and public evidence.
 - Preserve existing user work and unrelated Atriveo products and subdomains.
+
+## Follow and maintain the flowchart
+
+- Read docs/planning/flowchart.md before starting project work. Follow its current approved flows and approval gates.
+- Whenever a plan changes behavior, storage, privacy/security boundaries, scope, milestones or dependencies, update the affected Mermaid chart and its explanation in the same documentation change. Update the related PRD, roadmap, ADR when applicable, existing issues, feature inventory and dependency manifest as part of that change.
+- Clearly distinguish proposed choices from approved decisions. A chart edit never grants design, stack, security or development approval.
+- If no chart change is needed, record that it was reviewed and explain why in the pull request or relevant issue.
+- Resolve inconsistencies between chart, approved requirements and issues before dependent implementation. Obtain required owner approval and keep decisions out of chat-only history.

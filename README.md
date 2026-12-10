@@ -11,3 +11,5 @@ Start with the [planning index](docs/planning/README.md), [product requirements]
 No production development is authorized until the required design, technology, architecture/security and final development readiness approvals are recorded.
 
 [Roadmap Project](https://github.com/users/atishay-kasliwal/projects/1) · [All issue links and verified planning report](docs/planning/operation-report.md)
+
+Start with the [plain-language flowcharts and change rule](docs/planning/flowchart.md).

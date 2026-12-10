@@ -227,13 +227,19 @@
       "criteria": [
         "Review every requirement, resolve launch scope and record explicit product approval; keep the vault and advanced integrations outside v1.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Review the everyday workflow, storage boundaries and approval sequence in flowchart.md as part of product approval.",
+        "Confirm seven functional launch categories and the separate future vault; diagrams must not imply stack or development approval."
       ],
       "github_number": 18,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/18",
       "github_node_id": "I_kwDOWO0owc8AAAABnTRe_Q",
       "project_status": "Needs decision",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY60s"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY60s",
+      "planning_refinement": [
+        "Review the everyday workflow, storage boundaries and approval sequence in flowchart.md as part of product approval.",
+        "Confirm seven functional launch categories and the separate future vault; diagrams must not imply stack or development approval."
+      ]
     },
     {
       "id": "M00-03",
@@ -516,13 +522,19 @@
       "criteria": [
         "Compare Tauri/Rust/React/TypeScript, Electron, Qt and native options across size, memory, clipboard, accessibility, packaging, maintenance, security, licensing and extensibility; request stack approval.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Evaluate Rust plus TypeScript/Tauri alongside the existing alternatives after product/design approval; record the tradeoffs and explicit stack approval.",
+        "Evaluate SQLite/FTS5, attachment storage and encryption options for footprint, search quality, backup consistency, licenses and platform integration; these remain candidates."
       ],
       "github_number": 28,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/28",
       "github_node_id": "I_kwDOWO0owc8AAAABnTRzPA",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7So"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7So",
+      "planning_refinement": [
+        "Evaluate Rust plus TypeScript/Tauri alongside the existing alternatives after product/design approval; record the tradeoffs and explicit stack approval.",
+        "Evaluate SQLite/FTS5, attachment storage and encryption options for footprint, search quality, backup consistency, licenses and platform integration; these remain candidates."
+      ]
     },
     {
       "id": "M02-02",
@@ -542,13 +554,21 @@
       "criteria": [
         "Define platform boundaries, content lifecycle, background work, persistence contracts, migrations, parser isolation and ADRs without committing to a candidate early.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Maintain flowchart.md as the visual guide to approved behavior, data ownership and stage gates.",
+        "Every plan change updates affected diagrams/explanations and the related PRD, roadmap, applicable ADRs, issues, inventory and manifest; record a reviewed-no-change reason when diagrams are unaffected.",
+        "Resolve chart/document/backlog conflicts before dependent implementation; chart edits do not grant approval."
       ],
       "github_number": 29,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/29",
       "github_node_id": "I_kwDOWO0owc8AAAABnTR1XQ",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7VA"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7VA",
+      "planning_refinement": [
+        "Maintain flowchart.md as the visual guide to approved behavior, data ownership and stage gates.",
+        "Every plan change updates affected diagrams/explanations and the related PRD, roadmap, applicable ADRs, issues, inventory and manifest; record a reviewed-no-change reason when diagrams are unaffected.",
+        "Resolve chart/document/backlog conflicts before dependent implementation; chart edits do not grant approval."
+      ]
     },
     {
       "id": "M02-03",
@@ -593,13 +613,19 @@
       "criteria": [
         "Compare ordinary history encryption choices, OS credential stores and biometric constraints separately on macOS/Windows; state backup and deletion limitations.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Evaluate encryption for database, external attachments, thumbnails, OCR, indexes, journals, temporary files and backups together; database encryption alone is insufficient for separate files.",
+        "Compare SQLCipher Community and established attachment-encryption libraries; document key storage, OS unlock behavior, recovery, performance and licensing without custom cryptography or premature selection."
       ],
       "github_number": 31,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/31",
       "github_node_id": "I_kwDOWO0owc8AAAABnTR5vw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7bA"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7bA",
+      "planning_refinement": [
+        "Evaluate encryption for database, external attachments, thumbnails, OCR, indexes, journals, temporary files and backups together; database encryption alone is insufficient for separate files.",
+        "Compare SQLCipher Community and established attachment-encryption libraries; document key storage, OS unlock behavior, recovery, performance and licensing without custom cryptography or premature selection."
+      ]
     },
     {
       "id": "M02-05",
@@ -621,13 +647,19 @@
       "criteria": [
         "Split approved implementation scope, reconcile dependencies and estimates, attach approved design/stack/security ADRs and test plans; obtain explicit development authorization.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Read back the flowcharts against approved product/design/stack/security decisions and native GitHub dependencies before requesting readiness approval.",
+        "Require the chart-maintenance check in change review; record explicit owner authorization before application development."
       ],
       "github_number": 32,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/32",
       "github_node_id": "I_kwDOWO0owc8AAAABnTR8Cw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7dk"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7dk",
+      "planning_refinement": [
+        "Read back the flowcharts against approved product/design/stack/security decisions and native GitHub dependencies before requesting readiness approval.",
+        "Require the chart-maintenance check in change review; record explicit owner authorization before application development."
+      ]
     },
     {
       "id": "E03",
@@ -716,13 +748,19 @@
       "criteria": [
         "Recover interrupted writes and configuration; detect corrupted stores, preserve recoverable data and prevent silent destructive resets.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Define and validate recovery for interrupted database/attachment writes, missing payloads and orphaned files without silently discarding recoverable user data.",
+        "Use synthetic fixtures to interrupt capture and backup and verify that recovery respects exclusions and privacy purge."
       ],
       "github_number": 35,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/35",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSDbw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7no"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7no",
+      "planning_refinement": [
+        "Define and validate recovery for interrupted database/attachment writes, missing payloads and orphaned files without silently discarding recoverable user data.",
+        "Use synthetic fixtures to interrupt capture and backup and verify that recovery respects exclusions and privacy purge."
+      ]
     },
     {
       "id": "E04",
@@ -796,13 +834,21 @@
       "criteria": [
         "Persist payloads and metadata offline with atomic updates, attachment lifecycle, schema versioning and bounded resource use.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Treat database records and app-owned attachments as one logical dataset; define a recoverable commit/cleanup protocol so crashes cannot silently leave valid cards pointing at incomplete payloads.",
+        "Evaluate SQLite for records/settings and app-managed files for large images/payloads after stack approval; preserve original clipboard representations.",
+        "Test interrupted writes, quota failures, missing attachments, restart and recovery on both operating systems."
       ],
       "github_number": 37,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/37",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSH5A",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY73U"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY73U",
+      "planning_refinement": [
+        "Treat database records and app-owned attachments as one logical dataset; define a recoverable commit/cleanup protocol so crashes cannot silently leave valid cards pointing at incomplete payloads.",
+        "Evaluate SQLite for records/settings and app-managed files for large images/payloads after stack approval; preserve original clipboard representations.",
+        "Test interrupted writes, quota failures, missing attachments, restart and recovery on both operating systems."
+      ]
     },
     {
       "id": "M04-03",
@@ -846,13 +892,19 @@
       "criteria": [
         "Expose time/item/byte limits and oversized-item rules; define pin/collection exceptions, storage accounting and deletion of derived artifacts.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Account for records, attachments and derived caches when enforcing storage budgets; state whether permanent collections and pins have separate quotas.",
+        "Expiration removes owned attachments, thumbnails, OCR and search entries without deleting external originals or accidentally removing permanent saved content."
       ],
       "github_number": 39,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/39",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSMVw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY77k"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY77k",
+      "planning_refinement": [
+        "Account for records, attachments and derived caches when enforcing storage budgets; state whether permanent collections and pins have separate quotas.",
+        "Expiration removes owned attachments, thumbnails, OCR and search entries without deleting external originals or accidentally removing permanent saved content."
+      ]
     },
     {
       "id": "E05",
@@ -1260,13 +1312,19 @@
       "criteria": [
         "Search history, collections, category metadata and OCR with scope/filter controls; exclude vault content and return bounded, cancellable results.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Evaluate SQLite FTS5 for eligible local text and OCR; validate code/URL tokenization, multilingual matching, ranking and substring expectations before adopting it.",
+        "Search indexes follow source exclusions/deletion and never index private-session content on disk or future vault content."
       ],
       "github_number": 53,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/53",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSzlQ",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8pE"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8pE",
+      "planning_refinement": [
+        "Evaluate SQLite FTS5 for eligible local text and OCR; validate code/URL tokenization, multilingual matching, ranking and substring expectations before adopting it.",
+        "Search indexes follow source exclusions/deletion and never index private-session content on disk or future vault content."
+      ]
     },
     {
       "id": "M07-02",
@@ -1406,13 +1464,19 @@
       "criteria": [
         "Provide versioned validated formats, collision policy and selective scopes; warn about sensitive plaintext exports and reject malicious archives; vault excluded.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Back up and restore a consistent set of database records, referenced app-owned attachments and settings; a database-only snapshot is not a complete backup.",
+        "Validate version, checksums, interrupted backup/restore, missing attachments and restored quotas using synthetic fixtures; keep future vault backups separate."
       ],
       "github_number": 59,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/59",
       "github_node_id": "I_kwDOWO0owc8AAAABnTTATw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY89g"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY89g",
+      "planning_refinement": [
+        "Back up and restore a consistent set of database records, referenced app-owned attachments and settings; a database-only snapshot is not a complete backup.",
+        "Validate version, checksums, interrupted backup/restore, missing attachments and restored quotas using synthetic fixtures; keep future vault backups separate."
+      ]
     },
     {
       "id": "E08",
@@ -1479,13 +1543,19 @@
       "criteria": [
         "Expose persistent exclusion controls and visible pause/private states; private-session content remains transient and is cleared on exit/crash policy; document source-attribution races.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Private-session payloads remain transient and must not be written to application databases, attachments, indexes, thumbnails, caches, diagnostic logs or recovery queues.",
+        "Specify session-end/crash cleanup, exclusions and observable state; document OS swap/crash-dump exposure and avoid claims of guaranteed physical memory erasure."
       ],
       "github_number": 61,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/61",
       "github_node_id": "I_kwDOWO0owc8AAAABnTTECA",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9HU"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9HU",
+      "planning_refinement": [
+        "Private-session payloads remain transient and must not be written to application databases, attachments, indexes, thumbnails, caches, diagnostic logs or recovery queues.",
+        "Specify session-end/crash cleanup, exclusions and observable state; document OS swap/crash-dump exposure and avoid claims of guaranteed physical memory erasure."
+      ]
     },
     {
       "id": "M08-03",
@@ -1503,13 +1573,19 @@
       "criteria": [
         "Delete history, attachments, OCR, indexes, caches and recovery data; describe SSD/backup limits; diagnostics exclude payloads, URLs, filenames, queries and secrets.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Privacy purge removes selected records and related app-owned attachments, OCR, thumbnails, indexes, recovery entries and caches; it bypasses ordinary undo.",
+        "Deleting a reference never deletes the user-owned original file. Explain residual exported copies, OS backups and SSD erasure limits; validate with synthetic content."
       ],
       "github_number": 62,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/62",
       "github_node_id": "I_kwDOWO0owc8AAAABnTTGJw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9KQ"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9KQ",
+      "planning_refinement": [
+        "Privacy purge removes selected records and related app-owned attachments, OCR, thumbnails, indexes, recovery entries and caches; it bypasses ordinary undo.",
+        "Deleting a reference never deletes the user-owned original file. Explain residual exported copies, OS backups and SSD erasure limits; validate with synthetic content."
+      ]
     },
     {
       "id": "M08-04",
@@ -2340,13 +2416,19 @@
       "criteria": [
         "Use established libraries; review authenticated encryption, key derivation, OS wrapping, biometric unlock, auto-lock, memory handling, migrations and backup/recovery; no custom crypto.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Keep vault storage, key material, search and backups independent from ordinary clipboard history and attachments; there is no automatic capture-to-vault path.",
+        "Independently review every stored representation and key lifecycle before implementation. Ordinary history encryption decisions do not approve the vault architecture."
       ],
       "github_number": 91,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/91",
       "github_node_id": "I_kwDOWO0owc8AAAABnTUTww",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-18"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-18",
+      "planning_refinement": [
+        "Keep vault storage, key material, search and backups independent from ordinary clipboard history and attachments; there is no automatic capture-to-vault path.",
+        "Independently review every stored representation and key lifecycle before implementation. Ordinary history encryption decisions do not approve the vault architecture."
+      ]
     },
     {
       "id": "M13-03",

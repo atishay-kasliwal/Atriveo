@@ -18,3 +18,5 @@ Published to [atishay-kasliwal/Atriveo](https://github.com/atishay-kasliwal/Atri
 Stable IDs such as M05-04 identify planning work packages. Actual GitHub numbers/URLs are recorded separately. Native parents and blockers have been verified against the manifest. Future changes must reconcile existing open/closed issues to avoid duplicates.
 
 Required sequence: product approval → UI exploration → design approval → stack evaluation/approval → architecture/security → backlog refinement → explicit development readiness approval → implementation. No next-stage approval is implied by publication.
+
+Start with the [plain-language flowcharts and change rule](flowchart.md).

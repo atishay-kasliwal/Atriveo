@@ -1,6 +1,6 @@
 # Atriveo issue specifications
 
-Published issue bodies, with actual GitHub issue numbers and dependency links. Stable planning IDs are traceability identifiers, not additional issues. All issues remain open for review.
+Published issue specifications. Stable planning IDs are traceability identifiers; actual GitHub numbers and links are listed below. Changes to behavior, storage or gates must also update flowchart.md.
 
 ## E00: [[Epic] M00: Product research and planning (#1)](https://github.com/atishay-kasliwal/Atriveo/issues/1)
 
@@ -140,6 +140,14 @@ M00: Product research and planning; priority: critical; labels: documentation, p
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Review the everyday workflow, storage boundaries and approval sequence in flowchart.md as part of product approval.
+- [ ] Confirm seven functional launch categories and the separate future vault; diagrams must not imply stack or development approval.
 
 
 ## M00-03: [Evaluate open source licenses and dependency compatibility (#19)](https://github.com/atishay-kasliwal/Atriveo/issues/19)
@@ -707,6 +715,14 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 - [ ] Record explicit owner approval of the selected stack and the comparison evidence before architecture is finalized.
 
 
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Evaluate Rust plus TypeScript/Tauri alongside the existing alternatives after product/design approval; record the tradeoffs and explicit stack approval.
+- [ ] Evaluate SQLite/FTS5, attachment storage and encryption options for footprint, search quality, backup consistency, licenses and platform integration; these remain candidates.
+
+
 ## M02-02: [Plan architecture and record approved decisions (#29)](https://github.com/atishay-kasliwal/Atriveo/issues/29)
 
 <!-- atriveo-planning-id: M02-02 -->
@@ -752,6 +768,15 @@ M02: Technical architecture and security; priority: high; labels: architecture, 
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Maintain flowchart.md as the visual guide to approved behavior, data ownership and stage gates.
+- [ ] Every plan change updates affected diagrams/explanations and the related PRD, roadmap, applicable ADRs, issues, inventory and manifest; record a reviewed-no-change reason when diagrams are unaffected.
+- [ ] Resolve chart/document/backlog conflicts before dependent implementation; chart edits do not grant approval.
 
 
 ## M02-03: [Threat-model clipboard capture, previews and local storage (#30)](https://github.com/atishay-kasliwal/Atriveo/issues/30)
@@ -848,6 +873,14 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Evaluate encryption for database, external attachments, thumbnails, OCR, indexes, journals, temporary files and backups together; database encryption alone is insufficient for separate files.
+- [ ] Compare SQLCipher Community and established attachment-encryption libraries; document key storage, OS unlock behavior, recovery, performance and licensing without custom cryptography or premature selection.
+
+
 ## M02-05: [Refine backlog and obtain development readiness approval (#32)](https://github.com/atishay-kasliwal/Atriveo/issues/32)
 
 <!-- atriveo-planning-id: M02-05 -->
@@ -896,6 +929,14 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 
 - [ ] Attach approved product/design/stack decisions, architecture and security reviews, performance/test plans and refined backlog; record explicit owner authorization before any production application code.
+
+
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Read back the flowcharts against approved product/design/stack/security decisions and native GitHub dependencies before requesting readiness approval.
+- [ ] Require the chart-maintenance check in change review; record explicit owner authorization before application development.
 
 
 ## E03: [[Epic] M03: Application foundation (#4)](https://github.com/atishay-kasliwal/Atriveo/issues/4)
@@ -1085,6 +1126,14 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Define and validate recovery for interrupted database/attachment writes, missing payloads and orphaned files without silently discarding recoverable user data.
+- [ ] Use synthetic fixtures to interrupt capture and backup and verify that recovery respects exclusions and privacy purge.
+
+
 ## E04: [[Epic] M04: Clipboard monitoring and storage (#5)](https://github.com/atishay-kasliwal/Atriveo/issues/5)
 
 <!-- atriveo-planning-id: E04 -->
@@ -1225,6 +1274,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Treat database records and app-owned attachments as one logical dataset; define a recoverable commit/cleanup protocol so crashes cannot silently leave valid cards pointing at incomplete payloads.
+- [ ] Evaluate SQLite for records/settings and app-managed files for large images/payloads after stack approval; preserve original clipboard representations.
+- [ ] Test interrupted writes, quota failures, missing attachments, restart and recovery on both operating systems.
+
+
 ## M04-03: [Implement duplicate detection policies (#38)](https://github.com/atishay-kasliwal/Atriveo/issues/38)
 
 <!-- atriveo-planning-id: M04-03 -->
@@ -1317,6 +1375,14 @@ M04: Clipboard monitoring and storage; priority: high; labels: privacy, priority
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Account for records, attachments and derived caches when enforcing storage budgets; state whether permanent collections and pins have separate quotas.
+- [ ] Expiration removes owned attachments, thumbnails, OCR and search entries without deleting external originals or accidentally removing permanent saved content.
 
 
 ## E05: [[Epic] M05: Content classification and categories (#6)](https://github.com/atishay-kasliwal/Atriveo/issues/6)
@@ -2115,6 +2181,14 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Evaluate SQLite FTS5 for eligible local text and OCR; validate code/URL tokenization, multilingual matching, ranking and substring expectations before adopting it.
+- [ ] Search indexes follow source exclusions/deletion and never index private-session content on disk or future vault content.
+
+
 ## M07-02: [Implement pinning, favorites and collection organization (#54)](https://github.com/atishay-kasliwal/Atriveo/issues/54)
 
 <!-- atriveo-planning-id: M07-02 -->
@@ -2397,6 +2471,14 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Back up and restore a consistent set of database records, referenced app-owned attachments and settings; a database-only snapshot is not a complete backup.
+- [ ] Validate version, checksums, interrupted backup/restore, missing attachments and restored quotas using synthetic fixtures; keep future vault backups separate.
+
+
 ## E08: [[Epic] M08: Privacy and security controls (#9)](https://github.com/atishay-kasliwal/Atriveo/issues/9)
 
 <!-- atriveo-planning-id: E08 -->
@@ -2537,6 +2619,14 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Private-session payloads remain transient and must not be written to application databases, attachments, indexes, thumbnails, caches, diagnostic logs or recovery queues.
+- [ ] Specify session-end/crash cleanup, exclusions and observable state; document OS swap/crash-dump exposure and avoid claims of guaranteed physical memory erasure.
+
+
 ## M08-03: [Implement local data deletion and privacy-safe diagnostics (#62)](https://github.com/atishay-kasliwal/Atriveo/issues/62)
 
 <!-- atriveo-planning-id: M08-03 -->
@@ -2582,6 +2672,14 @@ M08: Privacy and security controls; priority: high; labels: privacy, priority: h
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Privacy purge removes selected records and related app-owned attachments, OCR, thumbnails, indexes, recovery entries and caches; it bypasses ordinary undo.
+- [ ] Deleting a reference never deletes the user-owned original file. Explain residual exported copies, OS backups and SSD erasure limits; validate with synthetic content.
 
 
 ## M08-04: [Enforce offline operation and external-processing consent (#63)](https://github.com/atishay-kasliwal/Atriveo/issues/63)
@@ -4181,6 +4279,14 @@ M13: Secure credential vault; priority: critical; labels: security, privacy, pri
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+### Storage and visual-plan refinement
+
+Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
+
+- [ ] Keep vault storage, key material, search and backups independent from ordinary clipboard history and attachments; there is no automatic capture-to-vault path.
+- [ ] Independently review every stored representation and key lifecycle before implementation. Ordinary history encryption decisions do not approve the vault architecture.
 
 
 ## M13-03: [Implement isolated encrypted credential vault after review (#92)](https://github.com/atishay-kasliwal/Atriveo/issues/92)
