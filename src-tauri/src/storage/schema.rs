@@ -42,6 +42,10 @@ const MIGRATIONS: &[&str] = &[
      CREATE INDEX representations_by_blob ON representations(blob_id) WHERE blob_id IS NOT NULL;
 
      CREATE VIRTUAL TABLE items_fts USING fts5(item_id UNINDEXED, body, tokenize = 'unicode61');",
+    // 2: content fingerprint for duplicate detection (#36). The hash lives
+    // only inside the encrypted database.
+    "ALTER TABLE items ADD COLUMN content_hash TEXT;
+     CREATE INDEX items_by_hash ON items(content_hash) WHERE content_hash IS NOT NULL;",
 ];
 
 pub const CURRENT_VERSION: i64 = MIGRATIONS.len() as i64;
@@ -52,11 +56,21 @@ pub fn version(connection: &Connection) -> Result<i64> {
 
 /// Bring the schema up to [`CURRENT_VERSION`].
 pub fn migrate(connection: &mut Connection) -> Result<()> {
+    migrate_to(connection, CURRENT_VERSION)
+}
+
+/// Bring the schema up to `target` (tests use this to build older versions).
+pub(crate) fn migrate_to(connection: &mut Connection, target: i64) -> Result<()> {
     let current = version(connection)?;
     if current > CURRENT_VERSION {
         return Err(StorageError::NewerSchema);
     }
-    for (index, sql) in MIGRATIONS.iter().enumerate().skip(current as usize) {
+    for (index, sql) in MIGRATIONS
+        .iter()
+        .enumerate()
+        .skip(current as usize)
+        .take((target - current).max(0) as usize)
+    {
         let target = index as i64 + 1;
         let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
         transaction.execute_batch(sql)?;

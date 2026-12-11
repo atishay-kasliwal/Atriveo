@@ -222,6 +222,39 @@ impl Dataset {
     /// `insert`, with the generation observed when the work began (for
     /// example when the clipboard event arrived).
     pub fn insert_started_at(&self, item: NewItem<'_>, started: u64) -> Result<String> {
+        self.insert_inner(item, started, None)
+    }
+
+    /// Store an item, or if identical content (same formats and bytes) is
+    /// already stored, move that item to the top instead of duplicating it.
+    /// Returns the item ID and whether a new item was created.
+    pub fn insert_or_refresh(&self, item: NewItem<'_>, started: u64) -> Result<(String, bool)> {
+        let hash = content_hash(&item.representations);
+        {
+            let database = self.lock();
+            if self.generation() != started {
+                return Err(StorageError::Superseded);
+            }
+            let existing: Option<String> = database
+                .connection()
+                .query_row(
+                    "SELECT id FROM items WHERE content_hash = ?1 LIMIT 1",
+                    [&hash],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if let Some(id) = existing {
+                database.connection().execute(
+                    "UPDATE items SET updated_at = ?2, revision = revision + 1 WHERE id = ?1",
+                    params![id, item.now],
+                )?;
+                return Ok((id, false));
+            }
+        }
+        Ok((self.insert_inner(item, started, Some(&hash))?, true))
+    }
+
+    fn insert_inner(&self, item: NewItem<'_>, started: u64, hash: Option<&str>) -> Result<String> {
         if item.representations.is_empty() || item.representations.len() > MAX_FORMATS {
             return Err(StorageError::InvalidInput);
         }
@@ -269,8 +302,9 @@ impl Dataset {
                 .connection_mut()
                 .transaction_with_behavior(TransactionBehavior::Immediate)?;
             transaction.execute(
-                "INSERT INTO items(id, category, created_at, updated_at) VALUES (?1, ?2, ?3, ?3)",
-                params![id, item.category.as_str(), item.now],
+                "INSERT INTO items(id, category, created_at, updated_at, content_hash)
+                 VALUES (?1, ?2, ?3, ?3, ?4)",
+                params![id, item.category.as_str(), item.now, hash],
             )?;
             for (index, representation) in item.representations.iter().enumerate() {
                 match staged
@@ -514,6 +548,26 @@ impl Dataset {
         }
         keystore.delete()
     }
+}
+
+/// SHA-256 over the formats and bytes, in a canonical order with length
+/// prefixes so different splits can never collide.
+fn content_hash(representations: &[NewRepresentation<'_>]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut sorted: Vec<&NewRepresentation<'_>> = representations.iter().collect();
+    sorted.sort_by_key(|r| r.format);
+    let mut hasher = Sha256::new();
+    for representation in sorted {
+        hasher.update((representation.format.len() as u64).to_be_bytes());
+        hasher.update(representation.format.as_bytes());
+        hasher.update((representation.data.len() as u64).to_be_bytes());
+        hasher.update(representation.data);
+    }
+    hasher
+        .finalize()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
 }
 
 fn valid_format(format: &str) -> bool {
