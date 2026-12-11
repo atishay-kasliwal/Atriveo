@@ -82,6 +82,21 @@ jobs:
             test-results/
           retention-days: 7
 
+  sqlcipher-source:
+    name: SQLCipher source provenance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: 1.100.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tcl
+      - run: bash scripts/verify-sqlcipher-source.sh
+
   desktop:
     name: Desktop (${{ matrix.os }})
     strategy:
