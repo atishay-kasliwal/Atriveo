@@ -28,8 +28,10 @@
   <rect x="282" y="242" width="330" height="390" rx="70" fill="none" stroke="#62636e" stroke-opacity=".5" stroke-width="34"/>
   <rect x="412" y="372" width="330" height="390" rx="70" fill="url(#card)" filter="url(#card-shadow)"/>
   <rect x="412" y="372" width="330" height="390" rx="70" fill="none" stroke="#3a3b44" stroke-width="34"/>
-  <!-- Content lines, with the slate focus accent -->
-  <rect x="482" y="478" width="190" height="30" rx="15" fill="#687e9f"/>
-  <rect x="482" y="546" width="140" height="30" rx="15" fill="#62636e" fill-opacity=".45"/>
-  <rect x="482" y="614" width="166" height="30" rx="15" fill="#62636e" fill-opacity=".45"/>
+  <!-- Key on the front card: the clipboard's protected side -->
+  <g fill="none" stroke="#687e9f" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="515" cy="540" r="50"/>
+    <path d="M565 540H675M640 540V588M675 540V600"/>
+  </g>
+  <rect x="482" y="652" width="190" height="30" rx="15" fill="#62636e" fill-opacity=".45"/>
 </svg>

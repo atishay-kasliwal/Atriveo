@@ -81,6 +81,15 @@ fn show_main(app: &AppHandle) {
     }
 }
 
+/// Windows tray icon matching the system light or dark theme.
+#[cfg(not(target_os = "macos"))]
+fn tray_icon_for(theme: tauri::Theme) -> tauri::image::Image<'static> {
+    match theme {
+        tauri::Theme::Dark => tauri::include_image!("icons/tray-dark.png"),
+        _ => tauri::include_image!("icons/tray-light.png"),
+    }
+}
+
 fn create_tray(app: &AppHandle) -> tauri::Result<()> {
     let show = MenuItem::with_id(app, "show", "Show Atriveo", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit Atriveo", true, None::<&str>)?;
@@ -115,7 +124,11 @@ fn create_tray(app: &AppHandle) -> tauri::Result<()> {
     }
     #[cfg(not(target_os = "macos"))]
     {
-        tray = tray.icon(tauri::include_image!("icons/tray-color.png"));
+        let theme = app
+            .get_webview_window("main")
+            .and_then(|window| window.theme().ok())
+            .unwrap_or(tauri::Theme::Light);
+        tray = tray.icon(tray_icon_for(theme));
     }
     tray.build(app)?;
     Ok(())
@@ -152,6 +165,12 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            #[cfg(not(target_os = "macos"))]
+            if let WindowEvent::ThemeChanged(theme) = event
+                && let Some(tray) = window.app_handle().tray_by_id("atriveo")
+            {
+                let _ = tray.set_icon(Some(tray_icon_for(*theme)));
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 let background = window
                     .try_state::<BackgroundAvailable>()
