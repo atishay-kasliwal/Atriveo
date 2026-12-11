@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "foundation-main",
+  "description": "Read-only foundation status in the bundled main window; no clipboard, files, shell, network or database access.",
+  "windows": ["main"],
+  "permissions": ["allow-foundation-status"]
+}

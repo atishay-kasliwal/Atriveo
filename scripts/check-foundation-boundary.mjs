@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const readJson = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
+const config = await readJson('../src-tauri/tauri.conf.json');
+const capability = await readJson('../src-tauri/capabilities/foundation-main.json');
+
+assert.equal(config.app.withGlobalTauri, false, 'Do not expose a global privileged API.');
+assert.deepEqual(config.app.security.capabilities, ['foundation-main']);
+assert.deepEqual(capability.windows, ['main']);
+assert.deepEqual(capability.permissions, ['allow-foundation-status'], 'Foundation may expose only read-only status.');
+assert.equal(capability.remote, undefined, 'No remote origin may receive native authority.');
+assert.equal(config.app.windows.length, 1);
+assert.equal(config.app.windows[0].label, 'main');
+assert.equal(config.app.windows[0].url, undefined, 'The window must load bundled assets.');
+assert.equal(config.bundle.active, false, 'This slice does not publish an installer.');
+
+const directives = new Map(config.app.security.csp.split(';').map((rule) => {
+  const [name, ...values] = rule.trim().split(/\s+/);
+  return [name, values];
+}));
+assert.deepEqual(directives.get('script-src'), ["'self'"], 'Release scripts must be bundled and inert.');
+assert.deepEqual(directives.get('connect-src'), ['ipc:', 'http://ipc.localhost'], 'No external release connections.');
+for (const name of ['object-src', 'frame-src', 'base-uri', 'form-action']) {
+  assert.deepEqual(directives.get(name), ["'none'"]);
+}
+
+console.log('Foundation boundary: one local window, one read-only command, no external connections or plugin capabilities.');
