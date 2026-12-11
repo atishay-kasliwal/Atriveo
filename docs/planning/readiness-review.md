@@ -31,7 +31,7 @@ Readiness must not depend on running tests for an application that does not yet 
 | Gate | Required before crossing it | Tracking |
 |---|---|---|
 | Before foundation code | Explicit owner authorization for #33/#34; accepted product/design/stack/architecture records; license selected; reviewed first-slice dependency/license plan; tracked PR base/integration strategy | #32/#33/#34; pending authorization and integration decision |
-| Before live capture or persistent payloads | Native format/permission/source evidence on each platform; verified SQLCipher/libsodium builds, keys/temp coverage and barrier/recovery tests; approve retention/default limits; no plaintext fallback | #35–#39, #60–#66, #72/#74/#76 |
+| Before live capture or persistent payloads | Native format/permission/source evidence on each platform; verified SQLCipher and attachment-encryption builds (ADR 0004), keys/temp coverage and barrier/recovery tests; approve retention/default limits; no plaintext fallback | #35–#39, #60–#66, #72/#74/#76 |
 | Before decoding or rich previews | Prove helper restrictions and bounded rendering/OCR; no remote resources or active clipboard HTML | #40–#48, #65/#66/#76 |
 | Before external metadata/import/backup | Consent/address policy; portable key recovery; authenticated staged restore and integrity/resource checks | #43/#59/#63/#76 |
 | Before beta/public distribution | Tested supported OS/CPU matrix, full security/accessibility/performance/recovery evidence, verified disclosure route and signing/notarization, clean-machine offline install | #64, #69–#81 |
