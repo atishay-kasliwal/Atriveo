@@ -1,6 +1,6 @@
 # Contribution policy: verified settings and review status
 
-Tracking issue: [#100](https://github.com/atishay-kasliwal/Atriveo/issues/100). Related: #99 and #34. Policy PR: [#105](https://github.com/atishay-kasliwal/Atriveo/pull/105), branch `docs/100-contribution-workflow`. The policy documents are proposed in that PR; the pre-merge main baseline is recorded below. Owner authorization is recorded in the PR; merge eligibility requires final checks.
+Tracking issue: [#100](https://github.com/atishay-kasliwal/Atriveo/issues/100). Related: #99 and #34. Policy PR: [#105](https://github.com/atishay-kasliwal/Atriveo/pull/105), branch `docs/100-contribution-workflow`. The policy change is tracked in that PR; the pre-merge baseline and chronological verification are recorded below. Owner authorization is recorded in the PR; current merge status is verified separately.
 
 ## Settings applied and read back
 
@@ -25,3 +25,7 @@ Owner review and merge authorization were recorded in [PR #105](https://github.c
 ## Authorized merge attempt
 
 The owner clarified the normal GitHub squash-committer exception while prohibiting assistant attribution/signatures. Policy revision 2750e52c8fd1f427d671490289f2b8775426824f was published and checked. The authorized merge request with Gmail authorEmail was rejected by GitHub: “Invalid email address”. [Failure record](https://github.com/atishay-kasliwal/Atriveo/pull/105#issuecomment-7610978174). PR #105 remains open and main unchanged; no replacement author email or protection bypass was used. Account email verification could not be inspected with current credentials (email endpoint returned Not Found). Later stacked branches received the same policy clarification to prevent reverting it during eventual integration.
+
+## Account identity clarification
+
+The owner subsequently authorized using the existing GitHub account identity for pushes/merges without forcing the rejected Gmail merge-author email: “you cna push as me doibnt worry about that just dont leave your signanure”. Authored branch commits retain Atishay Kasliwal <katishay@gmail.com> as author and committer. GitHub-created squash merges may use the owner account's normal author identity and GitHub committer metadata. No assistant signature, attribution or co-author trailer is permitted. The prior Invalid email address failure is historical evidence, not a reason to substitute an unrelated identity or bypass branch protection.
