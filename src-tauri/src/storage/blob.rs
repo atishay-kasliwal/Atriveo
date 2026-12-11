@@ -56,6 +56,7 @@ fn read_full(input: &mut impl Read, buffer: &mut [u8]) -> Result<usize> {
 
 /// Encrypt everything from `input` into `output`. `context` binds the
 /// ciphertext to its owner (for example the blob ID) and must match on decrypt.
+/// Returns the number of plaintext bytes encrypted.
 pub fn encrypt(
     key: &SecretKey,
     context: &[u8],
@@ -74,10 +75,11 @@ pub fn encrypt(
     let cipher = XChaCha20Poly1305::new(key.expose().into());
     let mut encryptor = EncryptorBE32::from_aead(cipher, (&prefix).into());
 
-    let mut written = HEADER_LEN as u64;
+    let mut plain_total = 0u64;
     let mut current = Zeroizing::new(vec![0u8; CHUNK_LEN]);
     let mut filled = read_full(input, &mut current)?;
     loop {
+        plain_total += filled as u64;
         if filled < CHUNK_LEN {
             let mut last = encryptor
                 .encrypt_last(aead_stream::aead::Payload {
@@ -86,7 +88,6 @@ pub fn encrypt(
                 })
                 .map_err(|_| StorageError::Authentication)?;
             output.write_all(&last)?;
-            written += last.len() as u64;
             zeroize::Zeroize::zeroize(&mut last);
             break;
         }
@@ -100,11 +101,10 @@ pub fn encrypt(
             })
             .map_err(|_| StorageError::Authentication)?;
         output.write_all(&chunk)?;
-        written += chunk.len() as u64;
         filled = read_full(input, &mut current)?;
     }
     output.flush()?;
-    Ok(written)
+    Ok(plain_total)
 }
 
 /// Decrypt and authenticate a stream produced by [`encrypt`]. Nothing is

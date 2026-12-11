@@ -6,9 +6,12 @@
 //! clipboard content is captured or stored.
 
 pub mod blob;
+pub mod blobstore;
 pub mod database;
+pub mod history;
 pub mod keys;
 pub mod keystore;
+pub mod schema;
 
 /// Content-free storage errors. Messages never include payloads, paths or keys.
 #[derive(Debug, thiserror::Error)]
@@ -33,6 +36,20 @@ pub enum StorageError {
     KeyAlreadyExists,
     #[error("the operating system random number generator failed")]
     Random,
+    #[error("the history was created by a newer version of Atriveo")]
+    NewerSchema,
+    #[error("invalid request")]
+    InvalidInput,
+    #[error("item not found")]
+    NotFound,
+    #[error("an attachment file is missing")]
+    BlobMissing,
+    #[error("stored data is inconsistent")]
+    Damaged,
+    #[error("history exists but its keys are missing; recovery is required")]
+    KeysMissing,
+    #[error("a privacy change happened while this write was in progress")]
+    Superseded,
 }
 
 pub type Result<T> = std::result::Result<T, StorageError>;
