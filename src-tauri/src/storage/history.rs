@@ -1,0 +1,961 @@
+//! Encrypted local history (#37), with the storage-side privacy barrier
+//! (#60/#61) and purge (#62).
+//!
+//! One `Dataset` owns the encrypted database, the encrypted attachment files
+//! and the attachment key. All writes are serialized through one writer lock.
+//! A privacy *generation* counter implements the writer barrier: a write
+//! records the generation when it starts and commits only if it is unchanged.
+//! Purge (and later pause, lock and private mode) advances the generation, so
+//! work that began before it can never publish afterwards.
+//!
+//! No clipboard capture exists yet; callers supply synthetic content.
+
+use super::blobstore::{self, BlobStore};
+use super::database::EncryptedDatabase;
+use super::keys::{KeyBundle, SecretKey};
+use super::keystore::KeyStore;
+use super::schema;
+use super::{Result, StorageError};
+use rusqlite::{OptionalExtension, TransactionBehavior, params};
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+pub const DATABASE_FILE: &str = "history.db";
+/// Representations up to this size live inside the encrypted database;
+/// larger ones become encrypted attachment files.
+pub const INLINE_LIMIT: usize = 64 * 1024;
+pub const MAX_PAGE: usize = 100;
+const PREVIEW_CHARS: usize = 240;
+const MAX_FORMATS: usize = 16;
+const MAX_SEARCH_TEXT: usize = 256 * 1024;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Category {
+    Text,
+    Code,
+    Links,
+    Images,
+    Colors,
+    Files,
+    Snippets,
+}
+
+impl Category {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Text => "text",
+            Self::Code => "code",
+            Self::Links => "links",
+            Self::Images => "images",
+            Self::Colors => "colors",
+            Self::Files => "files",
+            Self::Snippets => "snippets",
+        }
+    }
+
+    fn parse(value: &str) -> Result<Self> {
+        Ok(match value {
+            "text" => Self::Text,
+            "code" => Self::Code,
+            "links" => Self::Links,
+            "images" => Self::Images,
+            "colors" => Self::Colors,
+            "files" => Self::Files,
+            "snippets" => Self::Snippets,
+            _ => return Err(StorageError::Damaged),
+        })
+    }
+}
+
+/// One stored format of an item, for example `text/plain` or `image/png`.
+pub struct NewRepresentation<'a> {
+    pub format: &'a str,
+    pub data: &'a [u8],
+}
+
+pub struct NewItem<'a> {
+    pub category: Category,
+    pub representations: Vec<NewRepresentation<'a>>,
+    /// Text to index for search; never includes secrets (callers apply
+    /// exclusions before persistence).
+    pub search_text: Option<&'a str>,
+    /// Unix milliseconds.
+    pub now: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ItemSummary {
+    pub id: String,
+    pub category: Category,
+    pub created_at: i64,
+    pub updated_at: i64,
+    pub pinned: bool,
+    pub preview: Option<String>,
+    pub formats: Vec<String>,
+}
+
+/// Opaque position for "load more"; items older than this.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Cursor {
+    updated_at: i64,
+    id: String,
+}
+
+impl ItemSummary {
+    pub fn cursor(&self) -> Cursor {
+        Cursor {
+            updated_at: self.updated_at,
+            id: self.id.clone(),
+        }
+    }
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct OpenReport {
+    pub created: bool,
+    pub orphan_files_removed: usize,
+    /// Items whose attachment file is missing; they stay listed and report
+    /// `BlobMissing` when read, rather than crashing browsing.
+    pub items_with_missing_files: usize,
+}
+
+pub struct Dataset {
+    database: Mutex<EncryptedDatabase>,
+    blobs: BlobStore,
+    attachment_key: SecretKey,
+    generation: AtomicU64,
+    root: PathBuf,
+}
+
+impl Dataset {
+    /// Open the dataset in `root`, provisioning keys and files on first use.
+    ///
+    /// - Keys present: open with them. A wrong key or damage is reported.
+    /// - Keys missing and no database: create a new dataset and keys.
+    /// - Keys missing but a database exists: refuse (`KeysMissing`). The
+    ///   existing encrypted history is never replaced by a new empty one.
+    pub fn open_or_create(root: &Path, keystore: &KeyStore) -> Result<(Self, OpenReport)> {
+        let database_exists = root.join(DATABASE_FILE).exists();
+        match keystore.load() {
+            Ok(bundle) => Self::open_with(root, &bundle, false),
+            Err(StorageError::KeyNotFound) if database_exists => Err(StorageError::KeysMissing),
+            Err(StorageError::KeyNotFound) => {
+                std::fs::create_dir_all(root)?;
+                let bundle = KeyBundle::generate()?;
+                keystore.create(&bundle)?;
+                match Self::open_with(root, &bundle, true) {
+                    Ok(opened) => Ok(opened),
+                    Err(error) => {
+                        // Provisioning failed: remove only what was just created.
+                        let _ = keystore.delete();
+                        let _ = std::fs::remove_file(root.join(DATABASE_FILE));
+                        Err(error)
+                    }
+                }
+            }
+            Err(error) => Err(error),
+        }
+    }
+
+    /// Open with an already-loaded key bundle.
+    pub fn open_with(root: &Path, keys: &KeyBundle, created: bool) -> Result<(Self, OpenReport)> {
+        let mut database = EncryptedDatabase::open(&root.join(DATABASE_FILE), &keys.database)?;
+        schema::migrate(database.connection_mut())?;
+        let blobs = BlobStore::open(root)?;
+        let dataset = Self {
+            database: Mutex::new(database),
+            blobs,
+            attachment_key: SecretKey::from_bytes(*keys.attachments.expose()),
+            generation: AtomicU64::new(0),
+            root: root.to_path_buf(),
+        };
+        let (orphan_files_removed, items_with_missing_files) = dataset.reconcile()?;
+        Ok((
+            dataset,
+            OpenReport {
+                created,
+                orphan_files_removed,
+                items_with_missing_files,
+            },
+        ))
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    fn lock(&self) -> std::sync::MutexGuard<'_, EncryptedDatabase> {
+        self.database
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    /// Current privacy generation; writes started before a change are dropped.
+    pub fn generation(&self) -> u64 {
+        self.generation.load(Ordering::SeqCst)
+    }
+
+    fn reconcile(&self) -> Result<(usize, usize)> {
+        let database = self.lock();
+        let mut statement = database.connection().prepare("SELECT id FROM blobs")?;
+        let referenced: HashSet<String> = statement
+            .query_map([], |row| row.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        drop(statement);
+        let removed = self.blobs.reconcile(&referenced)?;
+        let missing = referenced
+            .iter()
+            .filter(|id| !self.blobs.exists(id))
+            .count();
+        Ok((removed, missing))
+    }
+
+    /// Store a new item. Large representations are encrypted to attachment
+    /// files first; the item becomes visible only when the database
+    /// transaction commits, and only if no privacy barrier happened meanwhile.
+    pub fn insert(&self, item: NewItem<'_>) -> Result<String> {
+        self.insert_started_at(item, self.generation())
+    }
+
+    /// `insert`, with the generation observed when the work began (for
+    /// example when the clipboard event arrived).
+    pub fn insert_started_at(&self, item: NewItem<'_>, started: u64) -> Result<String> {
+        if item.representations.is_empty() || item.representations.len() > MAX_FORMATS {
+            return Err(StorageError::InvalidInput);
+        }
+        let mut seen = HashSet::new();
+        for representation in &item.representations {
+            if !valid_format(representation.format) || !seen.insert(representation.format) {
+                return Err(StorageError::InvalidInput);
+            }
+        }
+        if item
+            .search_text
+            .is_some_and(|text| text.len() > MAX_SEARCH_TEXT)
+        {
+            return Err(StorageError::InvalidInput);
+        }
+
+        // Stage attachment files outside the writer lock.
+        let mut staged: Vec<(usize, blobstore::StagedBlob)> = Vec::new();
+        for (index, representation) in item.representations.iter().enumerate() {
+            if representation.data.len() > INLINE_LIMIT {
+                match self
+                    .blobs
+                    .stage(&self.attachment_key, &mut &representation.data[..])
+                {
+                    Ok(blob) => staged.push((index, blob)),
+                    Err(error) => {
+                        self.discard(&staged);
+                        return Err(error);
+                    }
+                }
+            }
+        }
+
+        let id = blobstore::new_id()?;
+        let mut database = self.lock();
+        // Barrier check under the writer lock: a purge or privacy change since
+        // this write started means it must not publish.
+        if self.generation() != started {
+            drop(database);
+            self.discard(&staged);
+            return Err(StorageError::Superseded);
+        }
+        let result = (|| -> Result<()> {
+            let transaction = database
+                .connection_mut()
+                .transaction_with_behavior(TransactionBehavior::Immediate)?;
+            transaction.execute(
+                "INSERT INTO items(id, category, created_at, updated_at) VALUES (?1, ?2, ?3, ?3)",
+                params![id, item.category.as_str(), item.now],
+            )?;
+            for (index, representation) in item.representations.iter().enumerate() {
+                match staged
+                    .iter()
+                    .find(|(staged_index, _)| *staged_index == index)
+                {
+                    Some((_, blob)) => {
+                        transaction.execute(
+                            "INSERT INTO blobs(id, plain_len, created_at) VALUES (?1, ?2, ?3)",
+                            params![blob.id, blob.plain_len as i64, item.now],
+                        )?;
+                        transaction.execute(
+                            "INSERT INTO representations(item_id, format, blob_id, byte_len)
+                             VALUES (?1, ?2, ?3, ?4)",
+                            params![id, representation.format, blob.id, blob.plain_len as i64],
+                        )?;
+                    }
+                    None => {
+                        transaction.execute(
+                            "INSERT INTO representations(item_id, format, inline_data, byte_len)
+                             VALUES (?1, ?2, ?3, ?4)",
+                            params![
+                                id,
+                                representation.format,
+                                representation.data,
+                                representation.data.len() as i64
+                            ],
+                        )?;
+                    }
+                }
+            }
+            if let Some(text) = item.search_text {
+                transaction.execute(
+                    "INSERT INTO items_fts(item_id, body) VALUES (?1, ?2)",
+                    params![id, text],
+                )?;
+            }
+            transaction.commit()?;
+            Ok(())
+        })();
+        drop(database);
+        if let Err(error) = result {
+            self.discard(&staged);
+            return Err(error);
+        }
+        Ok(id)
+    }
+
+    fn discard(&self, staged: &[(usize, blobstore::StagedBlob)]) {
+        for (_, blob) in staged {
+            let _ = self.blobs.remove(&blob.id);
+        }
+    }
+
+    /// Newest first, optionally one category, at most [`MAX_PAGE`] items.
+    pub fn list(
+        &self,
+        category: Option<Category>,
+        after: Option<&Cursor>,
+        limit: usize,
+    ) -> Result<Vec<ItemSummary>> {
+        let limit = limit.clamp(1, MAX_PAGE) as i64;
+        let database = self.lock();
+        let (before_time, before_id) = after
+            .map(|cursor| (cursor.updated_at, cursor.id.clone()))
+            .unwrap_or((i64::MAX, String::new()));
+        let mut statement = database.connection().prepare(
+            "SELECT id FROM items
+             WHERE (?1 IS NULL OR category = ?1)
+               AND (updated_at < ?2 OR (updated_at = ?2 AND id < ?3) OR ?4)
+             ORDER BY updated_at DESC, id DESC
+             LIMIT ?5",
+        )?;
+        let ids: Vec<String> = statement
+            .query_map(
+                params![
+                    category.map(Category::as_str),
+                    before_time,
+                    before_id,
+                    after.is_none(),
+                    limit
+                ],
+                |row| row.get(0),
+            )?
+            .collect::<rusqlite::Result<_>>()?;
+        drop(statement);
+        ids.iter()
+            .map(|id| summary(&database, id))
+            .collect::<Result<Vec<_>>>()
+    }
+
+    /// Full-text search over indexed text. Each word is matched as a prefix;
+    /// the query is never interpreted as FTS syntax.
+    pub fn search(&self, query: &str, limit: usize) -> Result<Vec<ItemSummary>> {
+        let terms: Vec<String> = query
+            .split(|c: char| c.is_whitespace() || c.is_control())
+            .filter(|word| !word.is_empty())
+            .take(16)
+            .map(|word| format!("\"{}\"*", word.replace('"', "\"\"")))
+            .collect();
+        if terms.is_empty() {
+            return Ok(Vec::new());
+        }
+        let limit = limit.clamp(1, MAX_PAGE) as i64;
+        let database = self.lock();
+        let mut statement = database.connection().prepare(
+            "SELECT items_fts.item_id FROM items_fts
+             JOIN items ON items.id = items_fts.item_id
+             WHERE items_fts MATCH ?1
+             ORDER BY rank, items.updated_at DESC
+             LIMIT ?2",
+        )?;
+        let ids: Vec<String> = statement
+            .query_map(params![terms.join(" "), limit], |row| row.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        drop(statement);
+        ids.iter()
+            .map(|id| summary(&database, id))
+            .collect::<Result<Vec<_>>>()
+    }
+
+    /// Full bytes of one representation.
+    pub fn read(&self, id: &str, format: &str) -> Result<Vec<u8>> {
+        let database = self.lock();
+        let row: Option<(Option<Vec<u8>>, Option<String>)> = database
+            .connection()
+            .query_row(
+                "SELECT inline_data, blob_id FROM representations WHERE item_id = ?1 AND format = ?2",
+                params![id, format],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        drop(database);
+        match row {
+            None => Err(StorageError::NotFound),
+            Some((Some(data), None)) => Ok(data),
+            Some((None, Some(blob_id))) => {
+                let mut out = Vec::new();
+                self.blobs.read(&self.attachment_key, &blob_id, &mut out)?;
+                Ok(out)
+            }
+            Some(_) => Err(StorageError::Damaged),
+        }
+    }
+
+    pub fn set_pinned(&self, id: &str, pinned: bool, now: i64) -> Result<()> {
+        let database = self.lock();
+        let changed = database.connection().execute(
+            "UPDATE items SET pinned = ?2, updated_at = ?3, revision = revision + 1 WHERE id = ?1",
+            params![id, pinned, now],
+        )?;
+        if changed == 0 {
+            return Err(StorageError::NotFound);
+        }
+        Ok(())
+    }
+
+    /// Delete one item, its search entry and any attachment files it owned.
+    pub fn delete(&self, id: &str) -> Result<()> {
+        let mut database = self.lock();
+        let transaction = database
+            .connection_mut()
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let blob_ids: Vec<String> = {
+            let mut statement = transaction.prepare(
+                "SELECT blob_id FROM representations WHERE item_id = ?1 AND blob_id IS NOT NULL",
+            )?;
+            statement
+                .query_map([id], |row| row.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        let deleted = transaction.execute("DELETE FROM items WHERE id = ?1", [id])?;
+        if deleted == 0 {
+            return Err(StorageError::NotFound);
+        }
+        transaction.execute("DELETE FROM items_fts WHERE item_id = ?1", [id])?;
+        for blob_id in &blob_ids {
+            transaction.execute("DELETE FROM blobs WHERE id = ?1", [blob_id])?;
+        }
+        transaction.commit()?;
+        drop(database);
+        // Files go after the commit. A crash here leaves unreferenced files,
+        // which reconcile removes on the next open.
+        for blob_id in &blob_ids {
+            self.blobs.remove(blob_id)?;
+        }
+        Ok(())
+    }
+
+    /// Privacy purge: advance the generation (so in-flight writes cannot
+    /// publish), delete every item, search entry and attachment file, and
+    /// truncate the write-ahead log. With `secure_delete` on, freed pages are
+    /// overwritten. This does not erase SSD sectors, OS backups or copies the
+    /// user exported.
+    pub fn purge_all(&self) -> Result<()> {
+        let mut database = self.lock();
+        self.generation.fetch_add(1, Ordering::SeqCst);
+        let transaction = database
+            .connection_mut()
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        transaction.execute_batch(
+            "DELETE FROM items_fts;
+             DELETE FROM representations;
+             DELETE FROM items;
+             DELETE FROM blobs;",
+        )?;
+        transaction.commit()?;
+        database
+            .connection()
+            .execute_batch("PRAGMA wal_checkpoint(TRUNCATE); VACUUM;")?;
+        drop(database);
+        self.blobs.reconcile(&HashSet::new())?;
+        Ok(())
+    }
+
+    /// Delete the whole dataset: files, then the OS-held keys. Consumes the
+    /// dataset so no handle remains open.
+    pub fn destroy(self, keystore: &KeyStore) -> Result<()> {
+        let root = self.root.clone();
+        drop(self);
+        for name in [
+            DATABASE_FILE.to_string(),
+            format!("{DATABASE_FILE}-wal"),
+            format!("{DATABASE_FILE}-shm"),
+            format!("{DATABASE_FILE}-journal"),
+        ] {
+            match std::fs::remove_file(root.join(name)) {
+                Ok(()) => {}
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => return Err(error.into()),
+            }
+        }
+        for directory in ["blobs", "staging"] {
+            match std::fs::remove_dir_all(root.join(directory)) {
+                Ok(()) => {}
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => return Err(error.into()),
+            }
+        }
+        keystore.delete()
+    }
+}
+
+/// A MIME-style `type/subtype` name, optionally with `;key=value` parameters.
+fn valid_format(format: &str) -> bool {
+    let token = |part: &str, extra: &[u8]| {
+        !part.is_empty()
+            && part.as_bytes()[0].is_ascii_alphanumeric()
+            && part.bytes().all(|byte| {
+                byte.is_ascii_alphanumeric() || b"+-_.".contains(&byte) || extra.contains(&byte)
+            })
+    };
+    match format.split_once('/') {
+        Some((kind, subtype)) => {
+            format.len() <= 100
+                && token(kind, b"")
+                && token(subtype, b";=")
+                && !subtype.contains("..")
+        }
+        None => false,
+    }
+}
+
+fn summary(database: &EncryptedDatabase, id: &str) -> Result<ItemSummary> {
+    let connection = database.connection();
+    let (category, created_at, updated_at, pinned): (String, i64, i64, bool) = connection
+        .query_row(
+            "SELECT category, created_at, updated_at, pinned FROM items WHERE id = ?1",
+            [id],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+        )?;
+    let mut statement = connection
+        .prepare("SELECT format FROM representations WHERE item_id = ?1 ORDER BY format")?;
+    let formats: Vec<String> = statement
+        .query_map([id], |row| row.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    let preview: Option<String> = connection
+        .query_row(
+            "SELECT substr(CAST(inline_data AS TEXT), 1, ?2) FROM representations
+             WHERE item_id = ?1 AND format LIKE 'text/%' AND inline_data IS NOT NULL
+             ORDER BY format = 'text/plain' DESC LIMIT 1",
+            params![id, PREVIEW_CHARS as i64],
+            |row| row.get(0),
+        )
+        .optional()?
+        .flatten();
+    Ok(ItemSummary {
+        id: id.to_string(),
+        category: Category::parse(&category)?,
+        created_at,
+        updated_at,
+        pinned,
+        preview,
+        formats,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    const MARKER: &str = "ATRIVEO-SYNTHETIC-HISTORY-MARKER-51d0";
+
+    struct Fixture {
+        root: PathBuf,
+        keys: KeyBundle,
+    }
+
+    impl Fixture {
+        fn new(name: &str) -> Self {
+            let root =
+                std::env::temp_dir().join(format!("atriveo-history-{name}-{}", std::process::id()));
+            let _ = fs::remove_dir_all(&root);
+            fs::create_dir_all(&root).unwrap();
+            Self {
+                root,
+                keys: KeyBundle::generate().unwrap(),
+            }
+        }
+        fn open(&self) -> (Dataset, OpenReport) {
+            Dataset::open_with(&self.root, &self.keys, false).unwrap()
+        }
+    }
+
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.root);
+        }
+    }
+
+    fn text(dataset: &Dataset, body: &str, now: i64) -> String {
+        dataset
+            .insert(NewItem {
+                category: Category::Text,
+                representations: vec![NewRepresentation {
+                    format: "text/plain",
+                    data: body.as_bytes(),
+                }],
+                search_text: Some(body),
+                now,
+            })
+            .unwrap()
+    }
+
+    fn large(len: usize) -> Vec<u8> {
+        let mut data: Vec<u8> = (0..len).map(|n| (n % 251) as u8).collect();
+        data[..MARKER.len()].copy_from_slice(MARKER.as_bytes());
+        data
+    }
+
+    fn tree_contains(dir: &Path, needle: &[u8]) -> bool {
+        fs::read_dir(dir)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .any(|entry| {
+                let path = entry.path();
+                if path.is_dir() {
+                    tree_contains(&path, needle)
+                } else {
+                    fs::read(&path)
+                        .map(|bytes| bytes.windows(needle.len()).any(|w| w == needle))
+                        .unwrap_or(false)
+                }
+            })
+    }
+
+    #[test]
+    fn stores_inline_and_attachment_representations() {
+        let fixture = Fixture::new("store");
+        let (dataset, report) = fixture.open();
+        assert_eq!(report, OpenReport::default());
+        let image = large(INLINE_LIMIT * 3 + 17);
+        let id = dataset
+            .insert(NewItem {
+                category: Category::Images,
+                representations: vec![
+                    NewRepresentation {
+                        format: "image/png",
+                        data: &image,
+                    },
+                    NewRepresentation {
+                        format: "text/plain",
+                        data: b"synthetic alt text",
+                    },
+                ],
+                search_text: Some("synthetic alt text"),
+                now: 1_000,
+            })
+            .unwrap();
+        assert_eq!(dataset.read(&id, "image/png").unwrap(), image);
+        assert_eq!(
+            dataset.read(&id, "text/plain").unwrap(),
+            b"synthetic alt text"
+        );
+        assert!(matches!(
+            dataset.read(&id, "text/html"),
+            Err(StorageError::NotFound)
+        ));
+
+        let listed = dataset.list(None, None, 10).unwrap();
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].category, Category::Images);
+        assert_eq!(listed[0].formats, vec!["image/png", "text/plain"]);
+        assert_eq!(listed[0].preview.as_deref(), Some("synthetic alt text"));
+        assert_eq!(fs::read_dir(fixture.root.join("blobs")).unwrap().count(), 1);
+
+        // No plaintext in the database, WAL or attachment files.
+        assert!(!tree_contains(&fixture.root, MARKER.as_bytes()));
+        drop(dataset);
+        assert!(!tree_contains(&fixture.root, MARKER.as_bytes()));
+        let (reopened, report) = fixture.open();
+        assert_eq!(report.orphan_files_removed, 0);
+        assert_eq!(reopened.read(&id, "image/png").unwrap(), image);
+    }
+
+    #[test]
+    fn lists_newest_first_with_categories_and_stable_paging() {
+        let fixture = Fixture::new("paging");
+        let (dataset, _) = fixture.open();
+        for n in 0..250 {
+            text(&dataset, &format!("note {n}"), 10_000 + n / 2);
+        }
+        dataset
+            .insert(NewItem {
+                category: Category::Code,
+                representations: vec![NewRepresentation {
+                    format: "text/plain",
+                    data: b"let x = 1;",
+                }],
+                search_text: Some("let x = 1;"),
+                now: 5,
+            })
+            .unwrap();
+        assert_eq!(
+            dataset.list(Some(Category::Code), None, 100).unwrap().len(),
+            1
+        );
+        assert_eq!(dataset.list(None, None, 1_000).unwrap().len(), MAX_PAGE);
+
+        let mut seen = HashSet::new();
+        let mut cursor = None;
+        let mut last_time = i64::MAX;
+        loop {
+            let page = dataset
+                .list(Some(Category::Text), cursor.as_ref(), 37)
+                .unwrap();
+            if page.is_empty() {
+                break;
+            }
+            for item in &page {
+                assert!(item.updated_at <= last_time);
+                last_time = item.updated_at;
+                assert!(seen.insert(item.id.clone()), "duplicate across pages");
+            }
+            cursor = Some(page.last().unwrap().cursor());
+        }
+        assert_eq!(seen.len(), 250);
+    }
+
+    #[test]
+    fn search_matches_prefixes_and_never_interprets_query_syntax() {
+        let fixture = Fixture::new("search");
+        let (dataset, _) = fixture.open();
+        let quarterly = text(&dataset, "Quarterly review notes", 1);
+        text(&dataset, "Grocery list", 2);
+        let hits = dataset.search("quart rev", 10).unwrap();
+        assert_eq!(
+            hits.iter().map(|h| h.id.as_str()).collect::<Vec<_>>(),
+            vec![quarterly.as_str()]
+        );
+        for hostile in [
+            "\"",
+            "a OR b",
+            "NEAR(x y)",
+            "*",
+            "items_fts:x",
+            "'; DROP TABLE items; --",
+            "(((",
+            "\u{0}",
+        ] {
+            assert!(dataset.search(hostile, 10).is_ok(), "query {hostile:?}");
+        }
+        assert!(dataset.search("   ", 10).unwrap().is_empty());
+        assert_eq!(dataset.list(None, None, 10).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn rejects_invalid_items() {
+        let fixture = Fixture::new("invalid");
+        let (dataset, _) = fixture.open();
+        let item = |format: &'static str| NewItem {
+            category: Category::Text,
+            representations: vec![NewRepresentation { format, data: b"x" }],
+            search_text: None,
+            now: 1,
+        };
+        for format in ["", "../x", "text plain", "text/plain\n"] {
+            assert!(matches!(
+                dataset.insert(item(format)),
+                Err(StorageError::InvalidInput)
+            ));
+        }
+        assert!(matches!(
+            dataset.insert(NewItem {
+                category: Category::Text,
+                representations: vec![],
+                search_text: None,
+                now: 1
+            }),
+            Err(StorageError::InvalidInput)
+        ));
+        assert!(matches!(
+            dataset.insert(NewItem {
+                category: Category::Text,
+                representations: vec![
+                    NewRepresentation {
+                        format: "text/plain",
+                        data: b"a"
+                    },
+                    NewRepresentation {
+                        format: "text/plain",
+                        data: b"b"
+                    },
+                ],
+                search_text: None,
+                now: 1,
+            }),
+            Err(StorageError::InvalidInput)
+        ));
+        assert!(dataset.list(None, None, 10).unwrap().is_empty());
+    }
+
+    #[test]
+    fn delete_removes_item_search_entry_and_attachment_files() {
+        let fixture = Fixture::new("delete");
+        let (dataset, _) = fixture.open();
+        let data = large(INLINE_LIMIT + 1);
+        let id = dataset
+            .insert(NewItem {
+                category: Category::Files,
+                representations: vec![NewRepresentation {
+                    format: "application/pdf",
+                    data: &data,
+                }],
+                search_text: Some("synthetic report"),
+                now: 1,
+            })
+            .unwrap();
+        let keep = text(&dataset, "keep me", 2);
+        dataset.delete(&id).unwrap();
+        assert!(matches!(
+            dataset.read(&id, "application/pdf"),
+            Err(StorageError::NotFound)
+        ));
+        assert!(dataset.search("synthetic", 10).unwrap().is_empty());
+        assert_eq!(fs::read_dir(fixture.root.join("blobs")).unwrap().count(), 0);
+        assert!(matches!(dataset.delete(&id), Err(StorageError::NotFound)));
+        assert_eq!(dataset.list(None, None, 10).unwrap()[0].id, keep);
+    }
+
+    #[test]
+    fn purge_removes_everything_and_blocks_writes_that_started_before_it() {
+        let fixture = Fixture::new("purge");
+        let (dataset, _) = fixture.open();
+        let data = large(INLINE_LIMIT * 2);
+        for n in 0..20 {
+            text(&dataset, &format!("{MARKER} {n}"), n);
+        }
+        dataset
+            .insert(NewItem {
+                category: Category::Images,
+                representations: vec![NewRepresentation {
+                    format: "image/png",
+                    data: &data,
+                }],
+                search_text: None,
+                now: 30,
+            })
+            .unwrap();
+
+        let started = dataset.generation();
+        dataset.purge_all().unwrap();
+        assert!(dataset.list(None, None, 100).unwrap().is_empty());
+        assert!(dataset.search("ATRIVEO", 10).unwrap().is_empty());
+        assert_eq!(fs::read_dir(fixture.root.join("blobs")).unwrap().count(), 0);
+
+        // Work that began before the purge (an in-flight capture) is dropped,
+        // including any attachment file it had already staged.
+        let stale = dataset.insert_started_at(
+            NewItem {
+                category: Category::Images,
+                representations: vec![NewRepresentation {
+                    format: "image/png",
+                    data: &data,
+                }],
+                search_text: Some("stale"),
+                now: 40,
+            },
+            started,
+        );
+        assert!(matches!(stale, Err(StorageError::Superseded)));
+        assert!(dataset.list(None, None, 10).unwrap().is_empty());
+        assert_eq!(fs::read_dir(fixture.root.join("blobs")).unwrap().count(), 0);
+
+        // New work after the purge is accepted.
+        text(&dataset, "after purge", 50);
+        assert_eq!(dataset.list(None, None, 10).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn recovers_from_a_crash_between_file_write_and_commit() {
+        let fixture = Fixture::new("crash");
+        let (dataset, _) = fixture.open();
+        let id = text(&dataset, "committed", 1);
+        // Simulate a crash after an attachment was staged and renamed into
+        // place but before its database row committed.
+        let orphan = dataset
+            .blobs
+            .stage(&dataset.attachment_key, &mut &large(INLINE_LIMIT + 5)[..])
+            .unwrap();
+        fs::write(
+            fixture.root.join("staging").join("half-written.tmp"),
+            b"partial",
+        )
+        .unwrap();
+        drop(dataset);
+
+        let (dataset, report) = fixture.open();
+        assert_eq!(report.orphan_files_removed, 2);
+        assert!(!dataset.blobs.exists(&orphan.id));
+        assert_eq!(dataset.read(&id, "text/plain").unwrap(), b"committed");
+    }
+
+    #[test]
+    fn a_missing_attachment_file_is_reported_not_fatal() {
+        let fixture = Fixture::new("missing");
+        let (dataset, _) = fixture.open();
+        let id = dataset
+            .insert(NewItem {
+                category: Category::Images,
+                representations: vec![NewRepresentation {
+                    format: "image/png",
+                    data: &large(INLINE_LIMIT + 9),
+                }],
+                search_text: None,
+                now: 1,
+            })
+            .unwrap();
+        drop(dataset);
+        for entry in fs::read_dir(fixture.root.join("blobs")).unwrap() {
+            fs::remove_file(entry.unwrap().path()).unwrap();
+        }
+        let (dataset, report) = fixture.open();
+        assert_eq!(report.items_with_missing_files, 1);
+        assert_eq!(dataset.list(None, None, 10).unwrap().len(), 1);
+        assert!(matches!(
+            dataset.read(&id, "image/png"),
+            Err(StorageError::BlobMissing)
+        ));
+    }
+
+    #[test]
+    fn wrong_keys_fail_closed_and_destroy_removes_all_files() {
+        let fixture = Fixture::new("destroy");
+        let (dataset, _) = fixture.open();
+        text(&dataset, "synthetic", 1);
+        drop(dataset);
+        let wrong = KeyBundle::generate().unwrap();
+        assert!(matches!(
+            Dataset::open_with(&fixture.root, &wrong, false),
+            Err(StorageError::WrongKeyOrDamaged)
+        ));
+        assert!(fixture.root.join(DATABASE_FILE).exists());
+
+        let (dataset, _) = fixture.open();
+        let keystore = KeyStore::new(
+            "com.atriveo.workspace.test",
+            "never-created",
+            fixture.root.clone(),
+        );
+        // Key deletion of an absent item succeeds or reports the platform
+        // store as unavailable (non-desktop targets); files go either way.
+        let _ = dataset.destroy(&keystore);
+        assert!(!fixture.root.join(DATABASE_FILE).exists());
+        assert!(!fixture.root.join("blobs").exists());
+    }
+}

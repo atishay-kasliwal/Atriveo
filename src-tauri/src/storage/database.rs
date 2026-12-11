@@ -55,6 +55,10 @@ impl EncryptedDatabase {
         &self.connection
     }
 
+    pub fn connection_mut(&mut self) -> &mut Connection {
+        &mut self.connection
+    }
+
     /// SQLCipher library version, for example "4.20.0 community".
     pub fn cipher_version(&self) -> Result<String> {
         Ok(self

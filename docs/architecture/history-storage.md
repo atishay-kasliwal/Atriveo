@@ -1,0 +1,60 @@
+# Encrypted history storage (#37, with #35/#62 groundwork)
+
+Status: implemented as a library in `src-tauri/src/storage/` and tested with synthetic data. **It is not wired into the app, and nothing is captured from the clipboard.** Capture (#36 onward) needs its own approval. Built on the ADR 0004 libraries.
+
+## Layout
+
+| Path (in the app's local data directory) | Contents |
+|---|---|
+| `history.db` (+ `-wal`, `-shm`) | SQLCipher database: items, representations, attachment index and the full-text search index. Every page is encrypted |
+| `blobs/<random id>` | Encrypted attachment files (XChaCha20-Poly1305 STREAM), for representations over 64 KiB. Names are random 128-bit IDs, never derived from content |
+| `staging/` | Encrypted files being written. Anything left here after a crash is removed on the next open |
+| Keychain item / `*.keyenvelope` | The key bundle (database key + attachment key), held by the OS key store |
+
+Schema version 1 (`user_version`):
+- `items`: random ID, category, timestamps, revision, pinned, permanent.
+- `representations`: one row per format. Data is inline, or a reference to an encrypted blob; never both.
+- `blobs`
+- `items_fts`: FTS5.
+
+Tables are `STRICT`, with CHECK constraints on category and representation shape.
+
+## Behavior
+
+| Situation | What happens |
+|---|---|
+| First open, no keys, no database | Generate independent random keys, store them in the OS key store, create the database. If anything fails, remove only what was just created |
+| Keys present | Open with them. Wrong key or damage → `WrongKeyOrDamaged`; the file is never replaced |
+| Database exists but keys are missing | `KeysMissing`: recovery only. A new empty history is never created over the old one |
+| Database from a newer app version | `NewerSchema`; the file is left untouched |
+| Migration fails part-way | That migration's transaction rolls back; the database stays at the previous version |
+| Insert | Large formats are encrypted to `staging/`, flushed and renamed into `blobs/`. Then one SQL transaction adds the item, its representations and its search text. The item is visible only after commit |
+| Crash after a file is written but before commit | The unreferenced file and any staging leftovers are removed on the next open (`OpenReport.orphan_files_removed`) |
+| Referenced attachment file missing | The item still lists. Reading that format reports `BlobMissing`; browsing never crashes |
+| Delete | One transaction removes the item, its representations, search entry and blob rows. Files are removed after commit; a crash in between leaves orphans that the next open cleans up |
+| Privacy purge | Advances the privacy generation, deletes every row and search entry, truncates the WAL, VACUUMs (with `secure_delete` on), then removes every attachment file |
+| Write that started before a purge (or, later, pause/lock/private mode) | Rejected as `Superseded` at the writer barrier, and its staged files are discarded. It can never publish after the privacy change |
+| Destroy dataset | Remove the database, WAL, attachment and staging directories, then delete the OS-held keys |
+| List | Newest first, optional category, at most 100 per page, stable keyset cursor (`updated_at`, `id`) |
+| Search | Every word is quoted as an FTS5 prefix term, so user input is never interpreted as query syntax. Control characters are stripped |
+| Formats | Must be MIME-style `type/subtype`, at most 16 per item, no duplicates |
+
+Limits that remain proposals for #39 and #70: the 64 KiB inline threshold, 100 items per page, 256 KiB of search text per item, and a 240-character preview.
+
+**Not claimed:** erasure of SSD sectors, OS backups or exported copies. Protection against software already running as the logged-in user. Pause, lock and private mode themselves (they need capture, #60/#61); only the barrier they will use exists.
+
+## Evidence
+
+43 Rust tests, run on macOS locally and in CI on macOS and Windows. The storage tests cover:
+
+- Inline and attachment round trips, plus a plaintext marker scan of every file during and after the session.
+- Paging across 250 items with no duplicates, and category filtering.
+- Hostile search queries.
+- Invalid formats.
+- Delete removing files.
+- Purge plus a stale in-flight write being rejected.
+- Crash orphans cleaned on reopen.
+- Missing attachment reported.
+- Wrong keys failing closed.
+- Destroy removing everything.
+- Schema migration atomicity and newer-version refusal.
