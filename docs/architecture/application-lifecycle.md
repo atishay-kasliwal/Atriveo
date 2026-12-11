@@ -42,7 +42,6 @@ The webview never receives a filesystem path. The `read_settings` and `save_sett
 - Start at login (opt-in) and the global summon shortcut. Both need plugin dependencies that have not been reviewed yet.
 - Bringing the first instance forward on Windows when a second copy launches.
 - Screen-lock and sleep behavior, which matters once capture and keys exist (#35+).
-- The final app and tray icon. The current icon is a placeholder.
 
 ## Verification evidence
 

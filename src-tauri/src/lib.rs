@@ -108,8 +108,14 @@ fn create_tray(app: &AppHandle) -> tauri::Result<()> {
                 show_main(tray.app_handle());
             }
         });
-    if let Some(icon) = app.default_window_icon() {
-        tray = tray.icon(icon.clone());
+    // macOS: a monochrome template the system tints for light and dark menu bars.
+    #[cfg(target_os = "macos")]
+    {
+        tray = tray.icon_templated(tauri::include_image!("icons/tray-template.png"));
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        tray = tray.icon(tauri::include_image!("icons/tray-color.png"));
     }
     tray.build(app)?;
     Ok(())

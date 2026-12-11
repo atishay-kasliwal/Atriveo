@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">
+  <!-- Monochrome template: macOS uses only the alpha channel and tints it for light and dark menu bars -->
+  <defs>
+    <mask id="behind-front-card">
+      <rect width="44" height="44" fill="#fff"/>
+      <rect x="13.5" y="11.5" width="25.5" height="29.5" rx="7" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="7.5" y="5.5" width="19" height="23" rx="5" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="2.75" mask="url(#behind-front-card)"/>
+  <rect x="16" y="14" width="20.5" height="24.5" rx="5.5" fill="none" stroke="#000" stroke-width="2.75"/>
+</svg>
