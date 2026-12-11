@@ -49,3 +49,20 @@ flowchart TD
 ```
 
 No automatic public deployment on PRs. A missing credential, reviewer gate or valid source stops production. No wildcard subdomain routes, old-project deletion or personal-domain replacement is part of this flow. Update this document with any change to visitor behavior, event payloads, deployment gates or contributor policy.
+
+## Inspecting the design study
+
+The study is an approved visual direction, not a functional app. Its status is visible above the image. The desktop workspace remains one row in the illustration.
+
+```mermaid
+flowchart LR
+    A[Open homepage] --> B[Read design-study status]
+    B --> C{Screen width}
+    C -->|Wide| D[View full workspace and dock]
+    C -->|Narrow| E[Scroll preview horizontally by touch or keyboard]
+    E --> D
+    D --> F[Switch light or dark study]
+    F --> G[Open matching full-size SVG if desired]
+```
+
+This review refinement changes only website presentation. It does not change the approved app layout, storage boundaries, roadmap dependencies or application approval gates.

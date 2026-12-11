@@ -50,3 +50,7 @@ Reuse GA4 G-RX5HTCRR3X only after opt-in, on atriveo.com. Keep the portfolio at 
 ## Verification limits
 
 Local Chromium cannot start because the environment denies its macOS bootstrap service; local preview binding is also denied. Build, unit/static checks and remote Linux browser CI will be distinguished. No score or runtime pass will be invented. Public deployment requires confirmation under the awwwards skill's ship rule.
+
+## Visual review refinement
+
+The first independent review identified a cropped mobile study, obscured study caption and weak focus evidence. Keep the complete-height illustration and its dock inside a horizontally scrollable, keyboard-focusable mobile viewport, offer a full-size study link that follows the light/dark choice, place development status above the image, and use a stronger focus outline. Tighten the home roadmap spacing. The quiet, compact typography and still-at-rest direction remain intentional.

@@ -29,7 +29,11 @@ export function initializeWebsite() {
     const theme = button.dataset.studyTheme;
     if (!['light', 'dark'].includes(theme)) return;
     const study = document.querySelector('[data-study]');
-    if (study) study.dataset.mode = theme;
+    if (study) {
+      study.dataset.mode = theme;
+      const fullStudy = study.querySelector(".study-full-link");
+      if (fullStudy) fullStudy.href = `/images/${theme === "dark" ? "smoked" : "pearl"}-study.svg`;
+    }
     document.querySelectorAll('[data-study-theme]').forEach((control) => control.setAttribute('aria-pressed', String(control.dataset.studyTheme === theme)));
     document.querySelectorAll('.study-image').forEach((image) => image.setAttribute('aria-hidden', String(!image.classList.contains(`study-${theme}`))));
     analytics.track(`theme_${theme}`);

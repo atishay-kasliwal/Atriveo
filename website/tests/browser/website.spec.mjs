@@ -78,3 +78,21 @@ test('404 is a real error response and no-JavaScript pages remain readable', asy
   await context.close();
   expect(siteRequests.analytics).toEqual([]);
 });
+
+
+test('phone workspace study exposes its dock and all categories through keyboard scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'No thanks', exact: true }).click();
+  const preview = page.getByRole('region', { name: 'Horizontal workspace design preview' });
+  await preview.focus();
+  await expect(preview).toBeFocused();
+  const layout = await preview.evaluate((element) => ({ width: element.clientWidth, content: element.scrollWidth, height: element.clientHeight, imageHeight: element.querySelector('img').getBoundingClientRect().height }));
+  expect(layout.content).toBeGreaterThan(layout.width);
+  expect(Math.abs(layout.height - layout.imageHeight)).toBeLessThanOrEqual(2);
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => preview.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Dark', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Open full study' })).toHaveAttribute('href', '/images/smoked-study.svg');
+  expect(await page.locator('html').evaluate((element) => element.scrollWidth <= innerWidth)).toBe(true);
+});

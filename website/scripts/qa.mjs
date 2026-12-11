@@ -27,11 +27,22 @@ for (const [name, route] of routes) {
     const a11y = await page.evaluate(async () => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } }));
     const layout = await page.evaluate(() => ({ overflowX: document.documentElement.scrollWidth > innerWidth, h1Count: document.querySelectorAll('h1').length, h1Size: getComputedStyle(document.querySelector('h1')).fontSize }));
     report.modes[mode] = { ...layout, errors, analyticsRequests: requests.analytics.length, externalRequests: requests.external, a11y: a11y.violations.map(({ id, impact, description, nodes }) => ({ id, impact, description, targets: nodes.map((node) => node.target) })) };
+    if (name === 'home' && mode === 'mobile') {
+      const preview = page.getByRole('region', { name: 'Horizontal workspace design preview' });
+      await preview.focus();
+      await preview.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
+      await page.screenshot({ path: path.join(directory, 'mobile-study-end.png') });
+      await preview.evaluate((element) => { element.scrollLeft = 0; });
+    }
     if (name === 'home' && mode === 'desktop') {
       const target = page.getByRole('link', { name: 'Explore on GitHub', exact: true });
       await target.screenshot({ path: path.join(directory, 'hover-rest.png') }); await target.hover(); await page.waitForTimeout(200); await target.screenshot({ path: path.join(directory, 'hover-active.png') });
-      await page.keyboard.press('Tab'); await page.screenshot({ path: path.join(directory, 'keyboard-focus.png') });
+      await target.focus(); await page.screenshot({ path: path.join(directory, 'keyboard-focus.png') });
       await page.getByRole('button', { name: 'Dark', exact: true }).click(); await page.waitForTimeout(250); await page.screenshot({ path: path.join(directory, 'dark-study.png') });
+    }
+    if (name === 'home' && mode === 'desktop') {
+      await page.getByRole('button', { name: 'Analytics settings', exact: true }).click();
+      await page.screenshot({ path: path.join(directory, 'analytics-dialog.png') });
     }
     await context.close();
   }
