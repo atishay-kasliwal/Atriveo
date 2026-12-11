@@ -1,6 +1,6 @@
 # Atriveo product requirements
 
-Version: 0.2, 2026-12-10 (America/Chicago). Product scope approved in #18; detailed design proposals remain unapproved. Planning only; no application code, design selection, license or stack selected.
+Version: 0.2, 2026-12-10 (America/Chicago). Product scope approved in #18; detailed design proposals remain unapproved. Planning only; visual design and the stack baseline are owner approved; project license and development readiness remain open.
 
 ## Purpose and users
 
@@ -65,7 +65,7 @@ No production UI before design approval; stack evaluation follows product/design
 
 ## Visual plan and change control
 
-[flowchart.md](flowchart.md) explains the proposed user flow, storage boundaries, approval sequence and change process. Follow the approved flow; update affected diagrams and linked requirements/issues whenever the plan changes. Rust/TypeScript/Tauri, SQLite/FTS5 and encryption choices discussed so far remain candidates pending the existing approval gates. No technology or production implementation is approved by this document update.
+[flowchart.md](flowchart.md) explains the proposed user flow, storage boundaries, approval sequence and change process. Follow the approved flow; update affected diagrams and linked requirements/issues whenever the plan changes. Tauri 2, Rust, React/TypeScript, SQLite/FTS5 and local attachment files are owner approved; see ADR 0001. Encryption and keys remain open. This approval does not authorize application development.
 
 ## Contribution workflow
 
@@ -86,3 +86,7 @@ The owner requested 10–15 different experiments before finalization. [Twelve o
 ## Selected theme pair
 
 The owner selected [Pearl Glass light and Smoked Glass dark](../design/selected/README.md) with the integrated full-width bottom rail from experiments 04/06. Theme switching preserves layout and actions; platform chrome is independent of theme. Final component/state, accessibility and platform validation and #27 approval remain pending.
+
+## Approved stack and remaining gates
+
+The owner accepted [ADR 0001](../architecture/decisions/0001-desktop-stack.md) on 2026-12-10. Proceed to architecture/security #29–#31 and backlog refinement; explicit readiness approval #32 is still required before application development. Both platform feasibility and outstanding design validation remain tracked.

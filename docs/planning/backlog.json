@@ -354,10 +354,10 @@
         "Produce at least three original concepts with one through eight column states, persistent bottom dock, independent vertical scrolling and narrow-window horizontal navigation.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
         "Document macOS and Windows behavior, privacy limits and any approved deviation.",
-        "Review the sourced end-to-end UI/UX report, three original concepts and one-through-eight/narrow-window study against the owner\u2019s Copy Haste feel preference.",
+        "Review the sourced end-to-end UI/UX report, three original concepts and one-through-eight/narrow-window study against the owner’s Copy Haste feel preference.",
         "Distinguish observed images, vendor claims, original proposals and unverified native behavior; validate static render quality without claiming interactive tests.",
         "Record owner feedback before final design selection; leave this issue open for review.",
-        "Review revision 2 of the existing concepts for the owner\u2019s premium/cozy tinted-glass direction, including light, dark and opaque variants.",
+        "Review revision 2 of the existing concepts for the owner’s premium/cozy tinted-glass direction, including light, dark and opaque variants.",
         "Keep all visuals static proposals and obtain owner feedback before final design approval.",
         "Review twelve distinct original visual directions and their numbered comparison sheet before selecting a final style.",
         "Record the owner-selected Pearl light/Smoked dark pair and refine it in matched layouts/window sizes; do not treat starting-direction selection as final design approval.",
@@ -370,12 +370,12 @@
       "project_status": "In review",
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7AY",
       "ui_research_refinement": [
-        "Review the sourced end-to-end UI/UX report, three original concepts and one-through-eight/narrow-window study against the owner\u2019s Copy Haste feel preference.",
+        "Review the sourced end-to-end UI/UX report, three original concepts and one-through-eight/narrow-window study against the owner’s Copy Haste feel preference.",
         "Distinguish observed images, vendor claims, original proposals and unverified native behavior; validate static render quality without claiming interactive tests.",
         "Record owner feedback before final design selection; leave this issue open for review."
       ],
       "material_refinement": [
-        "Review revision 2 of the existing concepts for the owner\u2019s premium/cozy tinted-glass direction, including light, dark and opaque variants.",
+        "Review revision 2 of the existing concepts for the owner’s premium/cozy tinted-glass direction, including light, dark and opaque variants.",
         "Keep all visuals static proposals and obtain owner feedback before final design approval."
       ],
       "visual_experiments": [
@@ -404,7 +404,7 @@
         "Cover seven launch categories, empty/loading/error states, editing, context menus, bulk actions, search, settings and history management.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
         "Document macOS and Windows behavior, privacy limits and any approved deviation.",
-        "Use the report\u2019s category-card matrix, journeys, search/selection/detail behavior and failure states as the first design specification.",
+        "Use the report’s category-card matrix, journeys, search/selection/detail behavior and failure states as the first design specification.",
         "Refine and validate interactive card, editing, bulk/queue, permission and recovery flows before treating the design as final."
       ],
       "github_number": 23,
@@ -413,7 +413,7 @@
       "project_status": "Backlog",
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7C8",
       "ui_research_refinement": [
-        "Use the report\u2019s category-card matrix, journeys, search/selection/detail behavior and failure states as the first design specification.",
+        "Use the report’s category-card matrix, journeys, search/selection/detail behavior and failure states as the first design specification.",
         "Refine and validate interactive card, editing, bulk/queue, permission and recovery flows before treating the design as final."
       ]
     },
@@ -2909,10 +2909,11 @@
     "final_design": "pending",
     "stack": "pending",
     "development_readiness": "pending",
-    "visual_direction": "Pearl light and Smoked dark selected for refinement; integrated footer from 04/06"
+    "visual_direction": "owner_approved_2026-12-10",
+    "technology_stack": "owner_approved_2026-12-10"
   },
   "design_direction": {
-    "status": "selected_for_refinement",
+    "status": "owner_approved_visual_design",
     "light": {
       "experiment": "01",
       "name": "Pearl Glass"
@@ -2929,6 +2930,24 @@
       "treatment": "Full-width integrated rail, thin separator, left-aligned minimized categories; no floating pill"
     },
     "selection_source": "https://github.com/atishay-kasliwal/Atriveo/issues/22#issuecomment-7610232122",
-    "final_design_approved": false
+    "final_design_approved": true,
+    "approval_limits": "Selected static visual design approved; interaction/accessibility/platform validation outstanding. Stack and development not approved."
+  },
+  "technology_stack": {
+    "status": "owner_approved",
+    "shell": "Tauri 2",
+    "core": "Rust",
+    "ui": [
+      "React",
+      "TypeScript"
+    ],
+    "storage": [
+      "SQLite",
+      "FTS5",
+      "app-managed attachment files"
+    ],
+    "adr": "docs/architecture/decisions/0001-desktop-stack.md",
+    "encryption_and_keys": "pending architecture/security decision",
+    "development_approved": false
   }
 }

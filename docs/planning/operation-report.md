@@ -169,3 +169,7 @@ The owner requested broader experimentation before final design selection. Exist
 ## Selected direction and bottom-rail refinement
 
 Owner selected 01 for light, 02 for dark and the integrated bottom treatment from 04/06. Existing #22/#24 and PR #106 record the selection. A matched pair and review sheet replace the floating pill with a full-width separator/left-aligned category rail. Starting-direction selection is recorded separately from pending final design/development approval; no new issues or production code were created.
+
+## Stack approval — 2026-12-10
+
+Owner accepted the recommended stack; ADR 0001 and the approval register, flowchart, PRD, roadmap and manifest now record the baseline. Current scope is documentation/architecture planning, with issue #28 retained open until its remaining comparison/platform evidence is satisfied. No production code or native performance evidence is claimed. GitHub publication must be verified separately.

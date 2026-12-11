@@ -46,7 +46,7 @@ flowchart TD
 
 The database and attachment folders form one logical dataset. An interrupted write must not leave an item pointing at a missing attachment. Backups must capture a consistent database/attachment set. Deleting an external file reference must not delete the user's original file. Privacy purge must bypass undo and state the limits of OS backups, SSD erasure and exported copies.
 
-**Candidate technologies, awaiting evaluation:** Rust core; TypeScript interface; Tauri desktop framework; SQLite for records/settings; FTS5 for local text search; app-managed files for large payloads; SQLCipher Community and established attachment encryption as options for at-rest protection. SQLite encryption alone does not encrypt separate attachments. No server, cloud database or account is required for core use. These are candidates, not approved architecture.
+**Approved stack baseline:** Tauri 2; Rust core; React/TypeScript interface; SQLite/FTS5 for records and text search; app-managed local files for large payloads. [ADR 0001](../architecture/decisions/0001-desktop-stack.md) records owner approval and tradeoffs. Encryption, attachment consistency, key protection, native APIs and exact libraries remain architecture decisions. SQLite alone does not encrypt the dataset. Core use requires no server, cloud database or account.
 
 External link metadata defaults off. A future optional request must show what is sent and require consent; it cannot bypass the privacy check. The future vault has no automatic-capture path from ordinary clipboard history, and its contents never join ordinary search or backups. Vault design requires independent security reviews.
 
@@ -65,10 +65,10 @@ flowchart TD
     I --> J[macOS and Windows testing and performance validation]
     J --> K[Public beta]
     K --> L[Version 1.0 release]
-    style C fill:#EEF1F8,stroke:#315DDC
+    style G fill:#EEF1F8,stroke:#315DDC
 ```
 
-**Current position:** product scope approved under #18; UI research and three concept studies are prepared for review under #22. Final design approval, stack approval and explicit development readiness approval remain pending. Discussion of a technology candidate does not advance an approval gate. At every approval node, absence of approval means dependent work stays blocked. Vault and advanced integrations run as separately approved future tracks and never become prerequisites for v1.
+**Current position:** product scope approved under #18; the owner approved the revised Pearl light / Smoked dark visual design with integrated footer on 2026-12-10. The owner approved the stack under #28 on 2026-12-10; proceed to architecture/security and backlog refinement under #29–#32. Interactive, accessibility and platform validation remain outstanding; architecture/security review and explicit development readiness approval are still required. Vault and advanced integrations remain separate future tracks.
 
 ## The change rule
 
@@ -169,8 +169,12 @@ flowchart LR
     E -->|Yes| F[Proceed through the stack and architecture gates]
 ```
 
-The twelve experiments led to the [selected Pearl/Smoked theme pair](../design/selected/README.md) and the integrated footer rail from 04/06. All studies preserve the single horizontal workspace and minimized dock. Clipboard data/privacy flow is unchanged; no direction is final and no production UI is authorized.
+The twelve experiments led to the [selected Pearl/Smoked theme pair](../design/selected/README.md) and the integrated footer rail from 04/06. All studies preserve the single horizontal workspace and minimized dock. Clipboard data/privacy flow is unchanged; the selected visual direction is owner approved; no application development is authorized.
 
 ## Selected footer refinement
 
-Pearl Glass is the selected light direction and Smoked Glass the selected dark direction. Both use the full-width integrated footer from experiments 04/06: separator and left-aligned minimized categories, with the same restore/overflow/keyboard behavior. The twelve-experiment shortlist step is complete by owner selection; refine and validate this pair before #27. No clipboard data/privacy-flow change or production authorization is implied.
+Pearl Glass is the selected light direction and Smoked Glass the selected dark direction. Both use the full-width integrated footer from experiments 04/06: separator and left-aligned minimized categories, with the same restore/overflow/keyboard behavior. The twelve-experiment shortlist step is complete by owner selection; the owner has approved this revised pair; record that decision under #27 and retain outstanding validation. No clipboard data/privacy-flow change or production authorization is implied.
+
+## Approved stack handoff
+
+Owner approval advances the project from stack evaluation to architecture/security planning. The data-flow charts retain logical services rather than unapproved schemas or encryption. Platform feasibility, threat modeling, storage/key design and refined acceptance criteria precede #32 development readiness approval. No application implementation is authorized.
