@@ -415,9 +415,18 @@ No final design, stack, native material implementation or application developmen
 Owner requested 10–15 experiments before finalization. [Current twelve-direction gallery](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/experiments/README.md), in existing PR #106.
 
 - [ ] Review twelve distinct original visual directions and their numbered comparison sheet before selecting a final style.
-- [ ] Shortlist three, record preferred details, then refine the shortlist in matched themes/window sizes; do not treat an earlier A/B/C preference as final.
+- [ ] Record the owner-selected Pearl light/Smoked dark pair and refine it in matched layouts/window sizes; do not treat starting-direction selection as final design approval.
 
 No final visual direction, native material or production UI is approved.
+
+### Owner-selected theme pair and footer
+
+[Owner selection record](https://github.com/atishay-kasliwal/Atriveo/issues/22#issuecomment-7610232122). [Current pair](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/selected/README.md), in PR #106.
+
+- [ ] Refine the owner-selected starting pair: 01 Pearl Glass for light and 02 Smoked Glass for dark.
+- [ ] Use the integrated full-width bottom rail from 04/06 with a thin separator and left-aligned minimized categories, preserving horizontal workspace behavior.
+
+This is selection for refinement, not final design approval under #27 or application-development approval.
 
 
 ## M01-02: [Design content cards, details and management flows (#23)](https://github.com/atishay-kasliwal/Atriveo/issues/23)
@@ -548,6 +557,15 @@ Owner requested 10–15 experiments before finalization. [Current twelve-directi
 - [ ] Use the same synthetic content and preserve the horizontal category row/dock; allow combining the strongest aspects after owner feedback.
 
 No final visual direction, native material or production UI is approved.
+
+### Owner-selected theme pair and footer
+
+[Owner selection record](https://github.com/atishay-kasliwal/Atriveo/issues/22#issuecomment-7610232122). [Current pair](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/selected/README.md), in PR #106.
+
+- [ ] Use the same layout, content, category/dock order and semantics in Pearl light and Smoked dark; theme does not determine platform chrome.
+- [ ] Preserve Light/Dark/System appearance, reduced-transparency fallback, narrow-window overflow and pending accessibility/platform validation.
+
+This is selection for refinement, not final design approval under #27 or application-development approval.
 
 
 ## M01-04: [Design keyboard, screen-reader and internationalized flows (#25)](https://github.com/atishay-kasliwal/Atriveo/issues/25)

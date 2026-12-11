@@ -4,7 +4,7 @@ Tracking: #22 and #24; accessibility #25; platform feasibility #65/#66. Proposed
 
 ## Current status
 
-This is the earlier revision-2 material study. The owner requested a broader [twelve-direction experiment gallery](experiments/README.md) before finalizing anything. No default is selected; retain the ideas below as ingredients for the next refinement.
+This is the earlier revision-2 material study. The owner requested a broader [twelve-direction experiment gallery](experiments/README.md) before finalizing anything. The owner then selected [Pearl light and Smoked dark with the integrated rail from 04/06](selected/README.md). Retain the earlier ideas below as context.
 
 ## Owner feedback and revised direction
 

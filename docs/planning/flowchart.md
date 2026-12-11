@@ -161,7 +161,7 @@ Revision 2 explores the owner's [warm tinted-glass direction](../design/material
 
 ```mermaid
 flowchart LR
-    A[Compare twelve visual recipes] --> B[Owner shortlists three and names preferred details]
+    A[Compare twelve visual recipes] --> B[Owner selects Pearl light and Smoked dark with integrated footer]
     B --> C[Refine and compare in matched themes and window sizes]
     C --> D[Validate interaction, accessibility and privacy states]
     D --> E{Explicit final design approval in issue 27?}
@@ -169,4 +169,8 @@ flowchart LR
     E -->|Yes| F[Proceed through the stack and architecture gates]
 ```
 
-The [current experiment gallery](../design/experiments/README.md) replaces an early preference for A/B/C with a broader review. All studies preserve the single horizontal workspace and minimized dock. Clipboard data/privacy flow is unchanged; no direction is final and no production UI is authorized.
+The twelve experiments led to the [selected Pearl/Smoked theme pair](../design/selected/README.md) and the integrated footer rail from 04/06. All studies preserve the single horizontal workspace and minimized dock. Clipboard data/privacy flow is unchanged; no direction is final and no production UI is authorized.
+
+## Selected footer refinement
+
+Pearl Glass is the selected light direction and Smoked Glass the selected dark direction. Both use the full-width integrated footer from experiments 04/06: separator and left-aligned minimized categories, with the same restore/overflow/keyboard behavior. The twelve-experiment shortlist step is complete by owner selection; refine and validate this pair before #27. No clipboard data/privacy-flow change or production authorization is implied.

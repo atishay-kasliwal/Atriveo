@@ -360,7 +360,9 @@
         "Review revision 2 of the existing concepts for the owner\u2019s premium/cozy tinted-glass direction, including light, dark and opaque variants.",
         "Keep all visuals static proposals and obtain owner feedback before final design approval.",
         "Review twelve distinct original visual directions and their numbered comparison sheet before selecting a final style.",
-        "Shortlist three, record preferred details, then refine the shortlist in matched themes/window sizes; do not treat an earlier A/B/C preference as final."
+        "Record the owner-selected Pearl light/Smoked dark pair and refine it in matched layouts/window sizes; do not treat starting-direction selection as final design approval.",
+        "Refine the owner-selected starting pair: 01 Pearl Glass for light and 02 Smoked Glass for dark.",
+        "Use the integrated full-width bottom rail from 04/06 with a thin separator and left-aligned minimized categories, preserving horizontal workspace behavior."
       ],
       "github_number": 22,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/22",
@@ -378,7 +380,11 @@
       ],
       "visual_experiments": [
         "Review twelve distinct original visual directions and their numbered comparison sheet before selecting a final style.",
-        "Shortlist three, record preferred details, then refine the shortlist in matched themes/window sizes; do not treat an earlier A/B/C preference as final."
+        "Record the owner-selected Pearl light/Smoked dark pair and refine it in matched layouts/window sizes; do not treat starting-direction selection as final design approval."
+      ],
+      "selected_theme_refinement": [
+        "Refine the owner-selected starting pair: 01 Pearl Glass for light and 02 Smoked Glass for dark.",
+        "Use the integrated full-width bottom rail from 04/06 with a thin separator and left-aligned minimized categories, preserving horizontal workspace behavior."
       ]
     },
     {
@@ -433,7 +439,9 @@
         "Use restrained tinted glass in navigation/controls, thicker satin content, soft depth, original line icons and a floating minimized dock; avoid glass lenses on every content card.",
         "Validate light/dark/opaque appearance, legibility, focus, inactive state and visual hierarchy; the native effect is not selected by the mockups.",
         "Compare material, tint, geometry, typography, card treatment and density as separate design variables across the twelve studies.",
-        "Use the same synthetic content and preserve the horizontal category row/dock; allow combining the strongest aspects after owner feedback."
+        "Use the same synthetic content and preserve the horizontal category row/dock; allow combining the strongest aspects after owner feedback.",
+        "Use the same layout, content, category/dock order and semantics in Pearl light and Smoked dark; theme does not determine platform chrome.",
+        "Preserve Light/Dark/System appearance, reduced-transparency fallback, narrow-window overflow and pending accessibility/platform validation."
       ],
       "github_number": 24,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/24",
@@ -451,6 +459,10 @@
       "visual_experiments": [
         "Compare material, tint, geometry, typography, card treatment and density as separate design variables across the twelve studies.",
         "Use the same synthetic content and preserve the horizontal category row/dock; allow combining the strongest aspects after owner feedback."
+      ],
+      "selected_theme_refinement": [
+        "Use the same layout, content, category/dock order and semantics in Pearl light and Smoked dark; theme does not determine platform chrome.",
+        "Preserve Light/Dark/System appearance, reduced-transparency fallback, narrow-window overflow and pending accessibility/platform validation."
       ]
     },
     {
@@ -2896,6 +2908,27 @@
     "ui_research": "authorized; review pending",
     "final_design": "pending",
     "stack": "pending",
-    "development_readiness": "pending"
+    "development_readiness": "pending",
+    "visual_direction": "Pearl light and Smoked dark selected for refinement; integrated footer from 04/06"
+  },
+  "design_direction": {
+    "status": "selected_for_refinement",
+    "light": {
+      "experiment": "01",
+      "name": "Pearl Glass"
+    },
+    "dark": {
+      "experiment": "02",
+      "name": "Smoked Glass"
+    },
+    "footer": {
+      "references": [
+        "04",
+        "06"
+      ],
+      "treatment": "Full-width integrated rail, thin separator, left-aligned minimized categories; no floating pill"
+    },
+    "selection_source": "https://github.com/atishay-kasliwal/Atriveo/issues/22#issuecomment-7610232122",
+    "final_design_approved": false
   }
 }

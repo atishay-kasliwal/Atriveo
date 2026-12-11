@@ -2,7 +2,7 @@
 
 Revision 3, tracked under #22/#24 in PR #106. The owner requested 10–15 different directions before finalizing a design. These **12 original studies** broaden the exploration beyond the earlier A/B/C glass boards.
 
-No direction is selected as the default. Shortlist three, identify what works in each, then compare matched-theme refinements and interactive behavior before final design approval under #27.
+The owner has now selected [01 for light and 02 for dark, with the bottom rail from 04/06](../selected/README.md), as the starting direction. This original gallery is retained for reference; final design approval remains #27.
 
 ## Compare them together
 
@@ -53,4 +53,4 @@ The wallpaper-like illustration colors are review context. Do not capture the us
 
 ## Next review step
 
-Shortlist three numbers and describe the strongest detail in each. Refine that small set, verify the interaction/accessibility/privacy states, then request explicit final design approval. Keep issue/PR/flowchart tracking throughout; no production UI begins from this gallery alone.
+Refine the selected Pearl/Smoked pair and shared integrated footer, verify the interaction/accessibility/privacy states, then request explicit final design approval. Keep issue/PR/flowchart tracking throughout; no production UI begins from this gallery alone.

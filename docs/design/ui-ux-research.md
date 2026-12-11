@@ -1,14 +1,18 @@
 # Atriveo: end-to-end UI and UX research
 
-**Review draft 3 · Research collected 2026-12-10 · Tracking issue [#22](https://github.com/atishay-kasliwal/Atriveo/issues/22)**
+**Review draft 4 · Research collected 2026-12-10 · Tracking issue [#22](https://github.com/atishay-kasliwal/Atriveo/issues/22)**
 
 **Purpose:** define how Atriveo can deliver the compact, categorized workspace feel the owner likes in Copy Haste, and explain the full experience before selecting a final design or writing production UI.
 
 **Approval status:** the owner approved the product scope and authorized UI exploration in the project session. The approval is recorded in [#18](https://github.com/atishay-kasliwal/Atriveo/issues/18). This document, its dimensions, interaction choices and concept boards are proposals for review. No final design, stack, security architecture or application-development approval is implied.
 
-## Current exploration: twelve visual directions
+## Current selection: Pearl light, Smoked dark and an integrated footer
 
-The owner requested a broader set before finalizing. Start with the [12-direction gallery](experiments/README.md) and [comparison sheet](experiments/overview.png). No leading direction is selected. The earlier material and A/B/C layout studies remain context; the next step is a shortlist and controlled refinement.
+The owner selected 01 Pearl Glass for light mode and 02 Smoked Glass for dark mode, with the bottom rail from experiments 04 and 06. Review the [current matched pair](selected/README.md). This is selection for refinement; final design, stack and development approvals remain pending.
+
+## Earlier exploration: twelve visual directions
+
+The owner requested a broader set before finalizing. Start with the [12-direction gallery](experiments/README.md) and [comparison sheet](experiments/overview.png). That earlier round had no selected leader. It has now led to the Pearl light/Smoked dark pair with the integrated rail from 04/06; the next step is refinement and validation.
 
 ## Revision 2: warmer tinted glass
 
@@ -18,7 +22,7 @@ The owner rejected the first studies as too flat and requested a premium, cozy A
 
 Start with the [12 visual experiments](experiments/README.md), then review the [everyday journeys](#9-end-to-end-user-journeys), [privacy states](#14-privacy-and-security-experience), and [decisions for owner review](#23-decisions-for-owner-review). The remaining sections provide the detailed specification and evidence behind those choices.
 
-No default is selected at this stage. The owner requested broader exploration after the earlier A/B/C studies; the twelve visual recipes are now the active review round. Shortlist and validate a few directions before selecting a final design.
+The starting theme pair is now selected: Pearl light and Smoked dark, both with the integrated footer from 04/06. Refine and validate this pair before final design approval.
 
 ## 1. Research scope, method and limits
 
@@ -456,8 +460,8 @@ Remaining hands-on competitor questions: actual minimum widths; native keyboard 
 
 | Decision | Recommendation | Status |
 |---|---|---|
-| Starting layout | Shortlist three of the twelve studies before selection | Pending |
-| Compact density | Optional B-style preset with scaling/hit-area safeguards | Pending |
+| Starting theme pair | 01 Pearl Glass light + 02 Smoked Glass dark; integrated footer from 04/06 | Selected for refinement |
+| Compact density | Keep matched density across the selected light/dark pair; optional compact mode needs review | Pending |
 | Full details | On-demand inspector/overlay borrowing C's structure | Pending |
 | First-run visible categories | Propose Text, Code, Links and Images; all seven readily restorable | Pending |
 | Default item activation | Copy and return to prior task; explicit direct paste | Pending |

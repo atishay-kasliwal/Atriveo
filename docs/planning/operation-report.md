@@ -165,3 +165,7 @@ Owner feedback requested a more premium/cozy Apple-like tinted-glass feel. Exist
 ## Twelve-direction exploration
 
 The owner requested broader experimentation before final design selection. Existing #22/#24 and PR #106 now contain twelve original visual recipes, individual SVG/PNG boards and a numbered comparison sheet. Existing #25 tracks accessibility validation of shortlisted directions. No duplicate issues, native implementation or final design approval is claimed. The flowchart now includes shortlisting and matched-theme refinement.
+
+## Selected direction and bottom-rail refinement
+
+Owner selected 01 for light, 02 for dark and the integrated bottom treatment from 04/06. Existing #22/#24 and PR #106 record the selection. A matched pair and review sheet replace the floating pill with a full-width separator/left-aligned category rail. Starting-direction selection is recorded separately from pending final design/development approval; no new issues or production code were created.

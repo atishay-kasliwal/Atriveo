@@ -5,8 +5,10 @@ Tracking: #22; final design approval remains #27. Product approval is recorded u
 ## Owner decisions
 
 - [ ] Inspect the twelve-direction overview and full-size boards.
-- [ ] Shortlist three numbered directions and explain what feels premium/cozy in each.
-- [ ] Identify which material, typography, density and geometry details to combine; no final selection yet.
+- [x] Owner selected 01 Pearl Glass for light and 02 Smoked Glass for dark.
+- [x] Owner requested the integrated bottom rail from 04/06.
+- [ ] Review the revised paired previews and footer treatment.
+- [ ] Refine shared material, typography, density and geometry; final design remains pending.
 - [ ] Confirm comfortable density, font size, glass tint and visibility of the floating minimized dock.
 - [ ] Review the opaque/reduced-transparency alternative and legibility over varied backgrounds.
 - [ ] Review copy-first versus direct-paste activation and the preview behavior.
