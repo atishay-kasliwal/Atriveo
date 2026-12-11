@@ -7,6 +7,12 @@ fn main() {
             "history_status",
             "delete_all_history",
             "set_aside_history",
+            "capture_status",
+            "set_capture",
+            "list_history",
+            "read_item_text",
+            "copy_item",
+            "delete_item",
         ]),
     ))
     .expect("unable to validate the Atriveo desktop configuration");

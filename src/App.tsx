@@ -1,7 +1,33 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monitor, Moon, Palette, Pin, Plus, Search, Settings2, ShieldCheck, StickyNote, Sun, Type, X, type LucideIcon } from 'lucide-react';
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
-import { deleteAllHistory, readFoundationStatus, readHistoryStatus, readSettings, saveSettings, setAsideHistory, type FoundationStatus, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
+import { copyItem, deleteAllHistory, deleteItem, listHistory, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
+
+const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
+  off: 'Capture off',
+  on: 'Capturing',
+  paused: 'Paused',
+  permissionNeeded: 'Permission needed',
+  historyUnavailable: 'History unavailable',
+};
+
+function ago(ms: number): string {
+  const seconds = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (seconds < 60) return 'Just now';
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  return new Date(ms).toLocaleDateString();
+}
+
+function toWorkspaceItem(item: HistoryItem): WorkspaceItem {
+  const firstLine = item.preview?.split(/\r?\n/).find((line) => line.trim())?.trim();
+  const fallback = item.formats.includes('text/uri-list') ? 'File reference' : item.formats.some((f) => f.startsWith('image/')) ? 'Image' : 'Clipboard item';
+  const title = firstLine ? (firstLine.length > 60 ? `${firstLine.slice(0, 59)}…` : firstLine) : fallback;
+  const swatch = item.category === 'colors' && item.preview && /^#[0-9a-f]{3,8}$/i.test(item.preview.trim()) ? item.preview.trim() : undefined;
+  return { id: item.id, category: item.category, title, content: item.preview ?? '', meta: `${ago(item.updatedAt)}${item.formats.some((f) => f.startsWith('image/')) ? ' · Image not shown yet' : ''}`, pinned: item.pinned, swatch };
+}
 
 function historyText(history: HistoryStatus): string {
   switch (history.health) {
@@ -95,7 +121,12 @@ function App() {
   const [historyBusy, setHistoryBusy] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const dark = appearance === 'dark' || (appearance === 'system' && systemDark);
-  const results = searchItems(items, query);
+  const [captureEnabled, setCaptureEnabled] = useState(false);
+  const [capture, setCaptureStatus] = useState<CaptureStatus | null>(null);
+  const [remoteResults, setRemoteResults] = useState<readonly WorkspaceItem[]>([]);
+  const [detail, setDetail] = useState<{ text: string | null; truncated: boolean } | null>(null);
+  const desktopHistory = capture !== null && history !== null && (history.health === 'ready' || history.health === 'created');
+  const results = desktopHistory ? remoteResults : searchItems(items, query);
   const searching = query.trim().length > 0;
   const hidden = CATEGORY_IDS.filter((id) => !expanded.includes(id));
   const modifier = navigator.platform.toLowerCase().includes('mac') ? '⌘' : 'Ctrl';
@@ -125,6 +156,7 @@ function App() {
       setAppearance(settings.appearance);
       setExpanded(settings.expandedCategories);
       setKeepRunning(settings.keepRunningInBackground);
+      setCaptureEnabled(settings.captureEnabled);
       setStorage(result.storage);
       lastSaved.current = JSON.stringify(settings);
       setSettingsLoaded(true);
@@ -135,12 +167,47 @@ function App() {
   }, []);
   useEffect(() => {
     if (!settingsLoaded) return;
-    const next: WorkspaceSettings = { appearance, expandedCategories: expanded, keepRunningInBackground: keepRunning };
+    const next: WorkspaceSettings = { appearance, expandedCategories: expanded, keepRunningInBackground: keepRunning, captureEnabled };
     const key = JSON.stringify(next);
     if (key === lastSaved.current) return;
     lastSaved.current = key;
     saveSettings(next).then((result) => setStorage(result.storage)).catch(() => setStorage('unavailable'));
-  }, [settingsLoaded, appearance, expanded, keepRunning]);
+  }, [settingsLoaded, appearance, expanded, keepRunning, captureEnabled]);
+  // Capture status: poll once a second in the desktop app (content-free).
+  useEffect(() => {
+    let active = true;
+    const tick = () => readCaptureStatus().then((value) => { if (active) setCaptureStatus(value); }).catch(() => { if (active) setCaptureStatus(null); });
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
+  // Reload the visible categories whenever history changes.
+  const revision = capture?.historyRevision;
+  useEffect(() => {
+    if (!desktopHistory) return;
+    let active = true;
+    Promise.all(expanded.map((category) => listHistory({ category }))).then((lists) => {
+      if (active) setItems(lists.flat().map(toWorkspaceItem));
+    }).catch(() => { if (active) setNotice('History could not be loaded.'); });
+    return () => { active = false; };
+  }, [desktopHistory, revision, expanded]);
+  // Search the encrypted history (desktop) as the user types.
+  useEffect(() => {
+    if (!desktopHistory || !query.trim()) { setRemoteResults([]); return; }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      listHistory({ query }).then((found) => { if (active) setRemoteResults(found.map(toWorkspaceItem)); }).catch(() => { if (active) setRemoteResults([]); });
+    }, 150);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [desktopHistory, query, revision]);
+  // Full text for the detail view of a real history item.
+  useEffect(() => {
+    setDetail(null);
+    if (!selected || !desktopHistory) return;
+    let active = true;
+    readItemText(selected.id).then((value) => { if (active) setDetail(value); }).catch(() => { if (active) setDetail({ text: null, truncated: false }); });
+    return () => { active = false; };
+  }, [selected, desktopHistory]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !selected && !settingsOpen) {
@@ -151,6 +218,23 @@ function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [selected, settingsOpen]);
+
+  function turnOnCapture() {
+    setCapture({ enabled: true }).then((value) => {
+      setCaptureStatus(value);
+      setCaptureEnabled(true);
+      setNotice('Capture is on. New copies are saved, encrypted, on this device.');
+    }).catch(() => setNotice('Capture could not be turned on.'));
+  }
+
+  function togglePause() {
+    if (!capture) return;
+    const paused = capture.state !== 'paused';
+    setCapture({ paused }).then((value) => {
+      setCaptureStatus(value);
+      setNotice(paused ? 'Capture paused. Nothing is read until you resume.' : 'Capture resumed.');
+    }).catch(() => setNotice('That didn’t work.'));
+  }
 
   function toggleSamples() {
     const clear = items.length > 0;
@@ -177,8 +261,15 @@ function App() {
       <header className="app-chrome">
         <span className="brand"><span className="brand-mark" aria-hidden="true"><span /><span /></span>Atriveo</span>
         <span className="preview-label">Foundation preview</span>
-        <button type="button" className="sample-toggle" onClick={toggleSamples}>{items.length > 0 ? 'Clear samples' : 'Try sample content'}<span aria-hidden="true">{items.length > 0 ? '↺' : '↗'}</span></button>
+        {!desktopHistory && <button type="button" className="sample-toggle" onClick={toggleSamples}>{items.length > 0 ? 'Clear samples' : 'Try sample content'}<span aria-hidden="true">{items.length > 0 ? '↺' : '↗'}</span></button>}
       </header>
+      {desktopHistory && !captureEnabled && <section className="capture-intro" aria-label="Start capturing">
+        <div><h2>Keep what you copy</h2><p>Atriveo can save what you copy, encrypted, on this device only. Content that password managers mark as private is never saved, and likely secrets are skipped. You can pause at any time.</p></div>
+        <button type="button" className="subtle-button" onClick={turnOnCapture}>Turn on capture</button>
+      </section>}
+      {capture?.state === 'permissionNeeded' && <section className="capture-intro" aria-label="Clipboard permission">
+        <div><h2>Clipboard access is needed</h2><p>{capture.platform === 'macos' ? 'Allow Atriveo to read the pasteboard in System Settings → Privacy & Security → Paste from Other Apps. Capture resumes on its own once access is allowed.' : 'The clipboard isn’t available in this session. Capture resumes on its own when it is.'}</p></div>
+      </section>}
 
       <div className="search-toolbar">
         <div className="search-field">
@@ -186,7 +277,8 @@ function App() {
           <input ref={search} type="search" aria-label="Search workspace" placeholder="Search anything in your workspace…" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); setQuery(''); } }} autoComplete="off" spellCheck={false} />
           {query ? <button type="button" className="search-clear" aria-label="Clear search" onClick={() => { setQuery(''); search.current?.focus(); }}><X size={15} /></button> : <kbd>{modifier} K</kbd>}
         </div>
-        <span className={`capture-status ${statusFailed ? 'status-unavailable' : ''}`}><span className="status-dot" />{statusFailed ? 'Status unavailable' : 'Clipboard access off'}</span>
+        <span className={`capture-status ${statusFailed || capture?.state === 'permissionNeeded' || capture?.state === 'historyUnavailable' ? 'status-unavailable' : ''} ${capture?.state === 'on' ? 'is-capturing' : ''}`} role="status" aria-label="Capture status"><span className="status-dot" />{statusFailed ? 'Status unavailable' : capture ? CAPTURE_LABELS[capture.state] : 'Clipboard access off'}</span>
+        {capture && (capture.state === 'on' || capture.state === 'paused') && <button type="button" className="subtle-button pause-button" onClick={togglePause}>{capture.state === 'paused' ? 'Resume' : 'Pause'}</button>}
         <button type="button" className="icon-button appearance-trigger" aria-label={`Appearance: ${appearance}. Open settings`} onClick={() => setSettingsOpen(true)}><ThemeIcon size={18} strokeWidth={1.6} /></button>
         <button type="button" className="icon-button" aria-label="Workspace settings" onClick={() => setSettingsOpen(true)}><Settings2 size={18} strokeWidth={1.6} /></button>
       </div>
@@ -194,7 +286,7 @@ function App() {
       <section className="workspace-body" aria-label={searching ? 'Search results' : 'Category workspace'}>
         {searching ? <div className="search-results">
           <div className="results-heading"><h1>Search results <span>{results.length}</span></h1><span>Across all categories</span></div>
-          {results.length > 0 ? <div className="results-list">{results.map((item) => <ItemCard key={item.id} item={item} onOpen={setSelected} compact />)}</div> : <div className="empty-search"><Search size={28} strokeWidth={1.2} /><h2>No matches this time</h2><p>{items.length > 0 ? 'Try a different word or a shorter search.' : 'Try the sample workspace to explore search.'}</p>{items.length === 0 && <button type="button" className="subtle-button" onClick={toggleSamples}>Load sample workspace</button>}</div>}
+          {results.length > 0 ? <div className="results-list">{results.map((item) => <ItemCard key={item.id} item={item} onOpen={setSelected} compact />)}</div> : <div className="empty-search"><Search size={28} strokeWidth={1.2} /><h2>No matches this time</h2><p>{items.length > 0 ? 'Try a different word or a shorter search.' : 'Try the sample workspace to explore search.'}</p>{items.length === 0 && !desktopHistory && <button type="button" className="subtle-button" onClick={toggleSamples}>Load sample workspace</button>}</div>}
         </div> : <div className="columns" style={{ gridTemplateColumns: `repeat(${expanded.length}, minmax(246px, 1fr))`, minWidth: expanded.length * 246 + (expanded.length - 1) * 16 }}>
           {expanded.map((id) => {
             const Icon = ICONS[id];
@@ -202,7 +294,7 @@ function App() {
             return <section className="category-column" aria-label={`${CATEGORIES[id].label} category`} key={id}>
               <header className="column-heading"><h2><Icon size={18} strokeWidth={1.6} /><span>{CATEGORIES[id].label}</span><span className="item-count">{categoryItems.length}</span></h2><button type="button" className="minimize-button" aria-label={`Minimize ${CATEGORIES[id].label} category`} title={expanded.length === 1 ? 'Keep at least one category open' : `Minimize ${CATEGORIES[id].label}`} disabled={expanded.length === 1} onClick={() => minimize(id)}><Minus size={16} /></button></header>
               <div className="column-stack" tabIndex={0} aria-label={`Scrollable ${CATEGORIES[id].label} cards`}>
-                {categoryItems.length > 0 ? categoryItems.map((item) => <ItemCard item={item} key={item.id} onOpen={setSelected} />) : <div className="empty-column"><span className="empty-icon"><Icon size={24} strokeWidth={1.1} /></span><h3>{id === 'text' ? 'Room for your next thought' : `No ${CATEGORIES[id].label.toLowerCase()} yet`}</h3><p>{CATEGORIES[id].hint}</p>{id === 'text' && <button type="button" className="subtle-button" onClick={toggleSamples}>Explore with samples <Plus size={13} /></button>}</div>}
+                {categoryItems.length > 0 ? categoryItems.map((item) => <ItemCard item={item} key={item.id} onOpen={setSelected} />) : <div className="empty-column"><span className="empty-icon"><Icon size={24} strokeWidth={1.1} /></span><h3>{id === 'text' ? 'Room for your next thought' : `No ${CATEGORIES[id].label.toLowerCase()} yet`}</h3><p>{CATEGORIES[id].hint}</p>{id === 'text' && !desktopHistory && <button type="button" className="subtle-button" onClick={toggleSamples}>Explore with samples <Plus size={13} /></button>}</div>}
               </div>
             </section>;
           })}
@@ -219,7 +311,11 @@ function App() {
       </section>
       <span role="status" className="sr-only">{notice}</span>
 
-      {selected && <Dialog title={selected.title} onClose={() => setSelected(null)} className="detail-dialog"><span className="detail-category">{CATEGORIES[selected.category].label} · Sample content</span>{selected.artwork && <div className="detail-artwork"><Artwork kind={selected.artwork} /></div>}{selected.swatch && <div className="detail-swatch" style={{ backgroundColor: selected.swatch }} />}<pre className={`detail-content ${selected.category === 'code' ? 'code-content' : ''}`}>{selected.content}</pre><p className="dialog-note">Read-only sample. Nothing is copied, opened, or saved.</p></Dialog>}
+      {selected && <Dialog title={selected.title} onClose={() => setSelected(null)} className="detail-dialog"><span className="detail-category">{CATEGORIES[selected.category].label} · {desktopHistory ? selected.meta : 'Sample content'}</span>{selected.artwork && <div className="detail-artwork"><Artwork kind={selected.artwork} /></div>}{selected.swatch && <div className="detail-swatch" style={{ backgroundColor: selected.swatch }} />}<pre className={`detail-content ${selected.category === 'code' ? 'code-content' : ''}`}>{desktopHistory ? (detail?.text ?? (detail ? 'This item has no text to show yet.' : 'Loading…')) : selected.content}</pre>{desktopHistory ? <div className="detail-actions">
+        {detail?.truncated && <p className="dialog-note">Showing the first 256 KB.</p>}
+        <button type="button" className="subtle-button" disabled={!detail?.text} onClick={() => copyItem(selected.id).then((ok) => setNotice(ok ? 'Copied.' : 'Couldn’t copy right now.')).catch(() => setNotice('Couldn’t copy right now.'))}>Copy</button>
+        <button type="button" className="subtle-button danger" onClick={() => deleteItem(selected.id).then(() => { setSelected(null); setNotice('Item deleted.'); }).catch(() => setNotice('Couldn’t delete that item.'))}>Delete</button>
+      </div> : <p className="dialog-note">Read-only sample. Nothing is copied, opened, or saved.</p>}</Dialog>}
 
       {settingsOpen && <Dialog title="Workspace settings" onClose={() => setSettingsOpen(false)}>
         <section className="settings-section"><h3>Appearance</h3><p>A softer space, day or night.</p><div className="appearance-options" role="radiogroup" aria-label="Appearance">{(['light', 'dark', 'system'] as const).map((value) => { const Icon = value === 'light' ? Sun : value === 'dark' ? Moon : Monitor; return <button type="button" role="radio" aria-checked={appearance === value} tabIndex={appearance === value ? 0 : -1} className={appearance === value ? 'is-selected' : ''} key={value} onClick={() => setAppearance(value)} onKeyDown={(event) => {

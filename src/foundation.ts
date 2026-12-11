@@ -41,6 +41,7 @@ export interface WorkspaceSettings {
   appearance: Appearance;
   expandedCategories: readonly CategoryId[];
   keepRunningInBackground: boolean;
+  captureEnabled: boolean;
 }
 
 /** Content-free storage state reported by the core. `browser` means no native store. */
@@ -59,14 +60,14 @@ function verifySettings(result: unknown): SettingsResult {
   const { protocolVersion, settings, storage } = result as Record<string, unknown>;
   if (protocolVersion !== 1 || typeof storage !== 'string' || !STORAGE_STATES.includes(storage)) return fail();
   if (typeof settings !== 'object' || settings === null) return fail();
-  const { appearance, expandedCategories, keepRunningInBackground } = settings as Record<string, unknown>;
+  const { appearance, expandedCategories, keepRunningInBackground, captureEnabled } = settings as Record<string, unknown>;
   if (!['system', 'light', 'dark'].includes(appearance as string)) return fail();
-  if (typeof keepRunningInBackground !== 'boolean') return fail();
+  if (typeof keepRunningInBackground !== 'boolean' || typeof captureEnabled !== 'boolean') return fail();
   if (!Array.isArray(expandedCategories) || expandedCategories.length === 0 || expandedCategories.length > CATEGORY_IDS.length) return fail();
   const categories = expandedCategories as unknown[];
   if (!categories.every((id, index) => (CATEGORY_IDS as readonly unknown[]).includes(id) && categories.indexOf(id) === index)) return fail();
   return {
-    settings: { appearance: appearance as Appearance, expandedCategories: categories as CategoryId[], keepRunningInBackground },
+    settings: { appearance: appearance as Appearance, expandedCategories: categories as CategoryId[], keepRunningInBackground, captureEnabled },
     storage: storage as SettingsStorage,
   };
 }
@@ -111,4 +112,82 @@ export async function deleteAllHistory(): Promise<HistoryStatus> {
 
 export async function setAsideHistory(): Promise<HistoryStatus> {
   return verifyHistory(await invoke<unknown>('set_aside_history', { request: { protocolVersion: 1, confirmation: 'set-aside-history' } }));
+}
+
+export type CaptureState = 'off' | 'on' | 'paused' | 'permissionNeeded' | 'historyUnavailable';
+
+export interface CaptureStatus {
+  state: CaptureState;
+  stored: number;
+  skipped: number;
+  historyRevision: number;
+  platform: string;
+}
+
+const CAPTURE_STATES: readonly string[] = ['off', 'on', 'paused', 'permissionNeeded', 'historyUnavailable'];
+const count = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+
+function verifyCapture(result: unknown): CaptureStatus {
+  const fail = () => { throw new Error('Capture status could not be verified.'); };
+  if (typeof result !== 'object' || result === null) return fail();
+  const { protocolVersion, state, stored, skipped, historyRevision, platform } = result as Record<string, unknown>;
+  if (protocolVersion !== 1 || typeof state !== 'string' || !CAPTURE_STATES.includes(state)) return fail();
+  if (!count(stored) || !count(skipped) || !count(historyRevision) || typeof platform !== 'string') return fail();
+  return { state: state as CaptureState, stored: stored as number, skipped: skipped as number, historyRevision: historyRevision as number, platform: platform as string };
+}
+
+export async function readCaptureStatus(): Promise<CaptureStatus | null> {
+  if (!isTauri()) return null;
+  return verifyCapture(await invoke<unknown>('capture_status', { request: { protocolVersion: 1 } }));
+}
+
+export async function setCapture(change: { enabled?: boolean; paused?: boolean }): Promise<CaptureStatus> {
+  return verifyCapture(await invoke<unknown>('set_capture', { request: { protocolVersion: 1, enabled: change.enabled ?? null, paused: change.paused ?? null } }));
+}
+
+export interface HistoryItem {
+  id: string;
+  category: CategoryId;
+  preview: string | null;
+  formats: string[];
+  updatedAt: number;
+  pinned: boolean;
+}
+
+const ITEM_ID = /^[0-9a-f]{32}$/;
+
+function verifyItems(result: unknown): HistoryItem[] {
+  const fail = () => { throw new Error('History could not be verified.'); };
+  if (typeof result !== 'object' || result === null) return fail();
+  const { protocolVersion, items } = result as Record<string, unknown>;
+  if (protocolVersion !== 1 || !Array.isArray(items) || items.length > 100) return fail();
+  return items.map((raw: unknown) => {
+    if (typeof raw !== 'object' || raw === null) return fail();
+    const { id, category, preview, formats, updatedAt, pinned } = raw as Record<string, unknown>;
+    if (typeof id !== 'string' || !ITEM_ID.test(id)) return fail();
+    if (!(CATEGORY_IDS as readonly unknown[]).includes(category)) return fail();
+    if (preview !== null && typeof preview !== 'string') return fail();
+    if (!Array.isArray(formats) || !formats.every((f) => typeof f === 'string')) return fail();
+    if (!count(updatedAt) || typeof pinned !== 'boolean') return fail();
+    return { id, category: category as CategoryId, preview: preview as string | null, formats: formats as string[], updatedAt: updatedAt as number, pinned };
+  });
+}
+
+export async function listHistory(options: { category?: CategoryId; query?: string }): Promise<HistoryItem[]> {
+  return verifyItems(await invoke<unknown>('list_history', { request: { protocolVersion: 1, category: options.category ?? null, query: options.query ?? null, limit: 100 } }));
+}
+
+export async function readItemText(id: string): Promise<{ text: string | null; truncated: boolean }> {
+  const result = await invoke<unknown>('read_item_text', { request: { protocolVersion: 1, id } });
+  const { protocolVersion, text, truncated } = (result ?? {}) as Record<string, unknown>;
+  if (protocolVersion !== 1 || (text !== null && typeof text !== 'string') || typeof truncated !== 'boolean') throw new Error('Item could not be verified.');
+  return { text: text as string | null, truncated };
+}
+
+export async function copyItem(id: string): Promise<boolean> {
+  return (await invoke<unknown>('copy_item', { request: { protocolVersion: 1, id } })) === true;
+}
+
+export async function deleteItem(id: string): Promise<boolean> {
+  return (await invoke<unknown>('delete_item', { request: { protocolVersion: 1, id } })) === true;
 }

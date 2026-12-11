@@ -4,10 +4,13 @@ mod settings;
 mod status;
 pub mod storage;
 
+use capture::runtime::{CaptureRuntime, CaptureStatus};
 use lifecycle::InstanceGuard;
 use serde::{Deserialize, Serialize};
 use settings::{Settings, SettingsStore, StorageState};
 use status::{StatusRequest, StatusResponse};
+use std::sync::Arc;
+use storage::history::{Category, ItemSummary};
 use storage::service::HistoryService;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -56,7 +59,7 @@ impl From<storage::service::Status> for HistoryStatusResponse {
 #[tauri::command]
 fn history_status(
     window: tauri::WebviewWindow,
-    history: State<'_, HistoryService>,
+    history: State<'_, Arc<HistoryService>>,
     request: HistoryStatusRequest,
 ) -> Result<HistoryStatusResponse, &'static str> {
     status::authorize(window.label(), request.protocol_version)?;
@@ -66,7 +69,7 @@ fn history_status(
 #[tauri::command]
 fn delete_all_history(
     window: tauri::WebviewWindow,
-    history: State<'_, HistoryService>,
+    history: State<'_, Arc<HistoryService>>,
     request: HistoryActionRequest,
 ) -> Result<HistoryStatusResponse, &'static str> {
     status::authorize(window.label(), request.protocol_version)?;
@@ -82,7 +85,7 @@ fn delete_all_history(
 #[tauri::command]
 fn set_aside_history(
     window: tauri::WebviewWindow,
-    history: State<'_, HistoryService>,
+    history: State<'_, Arc<HistoryService>>,
     request: HistoryActionRequest,
 ) -> Result<HistoryStatusResponse, &'static str> {
     status::authorize(window.label(), request.protocol_version)?;
@@ -93,6 +96,243 @@ fn set_aside_history(
         .set_aside_and_restart()
         .map(Into::into)
         .map_err(|_| "history could not be set aside")
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ProtocolOnly {
+    protocol_version: u16,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct SetCaptureRequest {
+    protocol_version: u16,
+    enabled: Option<bool>,
+    paused: Option<bool>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CaptureStatusResponse {
+    protocol_version: u16,
+    #[serde(flatten)]
+    status: CaptureStatus,
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    platform: &'static str,
+}
+
+fn capture_response(status: CaptureStatus) -> CaptureStatusResponse {
+    CaptureStatusResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        status,
+        platform: std::env::consts::OS,
+    }
+}
+
+#[tauri::command]
+fn capture_status(
+    window: tauri::WebviewWindow,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    request: ProtocolOnly,
+) -> Result<CaptureStatusResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    Ok(capture_response(runtime.status()))
+}
+
+/// Turn capture on or off (saved as a preference), or pause/resume it for
+/// this session.
+#[tauri::command]
+fn set_capture(
+    window: tauri::WebviewWindow,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    settings: State<'_, SettingsStore>,
+    request: SetCaptureRequest,
+) -> Result<CaptureStatusResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if let Some(enabled) = request.enabled {
+        let mut next = settings.snapshot().0;
+        next.capture_enabled = enabled;
+        settings.update(next)?;
+        runtime.set_enabled(enabled);
+    }
+    if let Some(paused) = request.paused {
+        runtime.set_paused(paused);
+    }
+    Ok(capture_response(runtime.status()))
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ListHistoryRequest {
+    protocol_version: u16,
+    category: Option<String>,
+    query: Option<String>,
+    limit: Option<u16>,
+}
+
+/// Item summary for display: a short text preview only, never full payloads.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ItemView {
+    id: String,
+    category: &'static str,
+    preview: Option<String>,
+    formats: Vec<String>,
+    updated_at: i64,
+    pinned: bool,
+}
+
+impl From<ItemSummary> for ItemView {
+    fn from(item: ItemSummary) -> Self {
+        Self {
+            id: item.id,
+            category: item.category.as_str(),
+            preview: item.preview,
+            formats: item.formats,
+            updated_at: item.updated_at,
+            pinned: item.pinned,
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ListHistoryResponse {
+    protocol_version: u16,
+    items: Vec<ItemView>,
+}
+
+#[tauri::command]
+fn list_history(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    request: ListHistoryRequest,
+) -> Result<ListHistoryResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    let category = match request.category.as_deref() {
+        None => None,
+        Some(value) => Some(Category::from_name(value).ok_or("unknown category")?),
+    };
+    if request.query.as_ref().is_some_and(|q| q.len() > 1_000) {
+        return Err("query too long");
+    }
+    let limit = usize::from(request.limit.unwrap_or(100));
+    let items = history
+        .with_dataset(|dataset| match request.query.as_deref() {
+            Some(query) if !query.trim().is_empty() => dataset.search(query, limit),
+            _ => dataset.list(category, None, limit),
+        })
+        .ok_or("history unavailable")?
+        .map_err(|_| "history could not be read")?;
+    Ok(ListHistoryResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        items: items.into_iter().map(ItemView::from).collect(),
+    })
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ItemRequest {
+    protocol_version: u16,
+    id: String,
+}
+
+fn valid_item_id(id: &str) -> bool {
+    id.len() == 32
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+const MAX_DETAIL_TEXT: usize = 256 * 1024;
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ItemTextResponse {
+    protocol_version: u16,
+    text: Option<String>,
+    truncated: bool,
+}
+
+fn item_text(history: &HistoryService, id: &str) -> Result<Option<String>, &'static str> {
+    history
+        .with_dataset(|dataset| {
+            for format in ["text/plain", "text/uri-list"] {
+                match dataset.read(id, format) {
+                    Ok(bytes) => return Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
+                    Err(storage::StorageError::NotFound) => continue,
+                    Err(_) => return Err("item could not be read"),
+                }
+            }
+            Ok(None)
+        })
+        .ok_or("history unavailable")?
+}
+
+/// Inert text for the detail view (plain text or file references only;
+/// rich formats and images are not rendered yet).
+#[tauri::command]
+fn read_item_text(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    request: ItemRequest,
+) -> Result<ItemTextResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !valid_item_id(&request.id) {
+        return Err("invalid item");
+    }
+    let text = item_text(&history, &request.id)?;
+    let truncated = text.as_ref().is_some_and(|t| t.len() > MAX_DETAIL_TEXT);
+    let text = text.map(|mut t| {
+        if t.len() > MAX_DETAIL_TEXT {
+            let mut end = MAX_DETAIL_TEXT;
+            while !t.is_char_boundary(end) {
+                end -= 1;
+            }
+            t.truncate(end);
+        }
+        t
+    });
+    Ok(ItemTextResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        text,
+        truncated,
+    })
+}
+
+/// Copy an item's text back to the clipboard (an explicit user action).
+#[tauri::command]
+fn copy_item(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    request: ItemRequest,
+) -> Result<bool, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !valid_item_id(&request.id) {
+        return Err("invalid item");
+    }
+    let text = item_text(&history, &request.id)?.ok_or("this item can't be copied yet")?;
+    Ok(runtime.copy(text))
+}
+
+#[tauri::command]
+fn delete_item(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    request: ItemRequest,
+) -> Result<bool, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !valid_item_id(&request.id) {
+        return Err("invalid item");
+    }
+    history
+        .with_dataset(|dataset| dataset.delete(&request.id))
+        .ok_or("history unavailable")?
+        .map_err(|_| "item could not be deleted")?;
+    history.touch();
+    Ok(true)
 }
 
 #[derive(Debug, Deserialize)]
@@ -235,10 +475,21 @@ pub fn run() {
             app.manage(SettingsStore::open(data_dir.clone()));
             // Encrypted history: opened (or created) at launch. Nothing is
             // captured yet; this only provisions keys and checks integrity.
-            app.manage(HistoryService::open(
+            let history = Arc::new(HistoryService::open(
                 data_dir,
                 storage::service::KEYCHAIN_SERVICE,
             ));
+            // Capture starts only if the user turned it on earlier.
+            let capture_enabled = app.state::<SettingsStore>().snapshot().0.capture_enabled;
+            #[cfg(any(target_os = "macos", windows))]
+            app.manage(CaptureRuntime::spawn(
+                capture::PlatformClipboard::default(),
+                Arc::clone(&history),
+                capture_enabled,
+            ));
+            #[cfg(not(any(target_os = "macos", windows)))]
+            let _ = capture_enabled;
+            app.manage(history);
 
             let tray_ready = create_tray(app.handle()).is_ok();
             // macOS can always return through the Dock icon.
@@ -273,7 +524,13 @@ pub fn run() {
             save_settings,
             history_status,
             delete_all_history,
-            set_aside_history
+            set_aside_history,
+            capture_status,
+            set_capture,
+            list_history,
+            read_item_text,
+            copy_item,
+            delete_item
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")
@@ -319,6 +576,6 @@ mod tests {
         .unwrap();
         assert_eq!(value["storage"], "firstRun");
         assert_eq!(value.as_object().unwrap().len(), 3);
-        assert_eq!(value["settings"].as_object().unwrap().len(), 3);
+        assert_eq!(value["settings"].as_object().unwrap().len(), 4);
     }
 }

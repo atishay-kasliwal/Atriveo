@@ -29,6 +29,10 @@ pub struct Settings {
     pub appearance: Appearance,
     pub expanded_categories: Vec<String>,
     pub keep_running_in_background: bool,
+    /// Clipboard capture switched on by the user (off until first-run
+    /// activation). Older settings files without it read as off.
+    #[serde(default)]
+    pub capture_enabled: bool,
 }
 
 impl Default for Settings {
@@ -39,6 +43,7 @@ impl Default for Settings {
                 .map(String::from)
                 .to_vec(),
             keep_running_in_background: true,
+            capture_enabled: false,
         }
     }
 }
@@ -68,6 +73,8 @@ struct SettingsFile {
     appearance: Appearance,
     expanded_categories: Vec<String>,
     keep_running_in_background: bool,
+    #[serde(default)]
+    capture_enabled: bool,
 }
 
 /// Content-free description of where preferences stand. Never includes a path.
@@ -167,6 +174,7 @@ fn parse(bytes: &[u8]) -> Option<Settings> {
         appearance: file.appearance,
         expanded_categories: file.expanded_categories,
         keep_running_in_background: file.keep_running_in_background,
+        capture_enabled: file.capture_enabled,
     };
     settings.validate().ok()?;
     Some(settings)
@@ -197,6 +205,7 @@ pub fn save(dir: &Path, settings: &Settings) -> std::io::Result<()> {
         appearance: settings.appearance,
         expanded_categories: settings.expanded_categories.clone(),
         keep_running_in_background: settings.keep_running_in_background,
+        capture_enabled: settings.capture_enabled,
     };
     let bytes = serde_json::to_vec_pretty(&file).map_err(std::io::Error::other)?;
     let temporary = dir.join(format!("{SETTINGS_FILE}.tmp"));
@@ -238,6 +247,7 @@ mod tests {
             appearance: Appearance::Dark,
             expanded_categories: vec!["colors".into(), "text".into()],
             keep_running_in_background: false,
+            capture_enabled: true,
         }
     }
 
