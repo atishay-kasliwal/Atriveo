@@ -38,3 +38,5 @@ Use [flowchart.md](flowchart.md) as the visual guide. Update it alongside any ch
 Every change is tracked in an issue and published on a branch through a linked PR, verification, review and explicit owner merge authorization. Follow [CONTRIBUTING.md](../../CONTRIBUTING.md) and the corresponding flowchart. These contribution rules do not waive the existing stage approvals. Repository settings changes also require issue/PR evidence.
 
 The M01 research gate is the explicit product approval in #18. The design epic now records that direct native blocker. Review the [UI/UX report](../design/ui-ux-research.md) and [approval register](approvals.md); research review does not authorize final design or production code.
+
+M01 revision 2 adds a [tinted-glass material study](../design/material-direction.md) and reduced-transparency comparison. Review the visual direction under #22/#24; retain accessibility validation #25 and platform feasibility #65/#66 before selecting native effects. Final design approval remains #27.

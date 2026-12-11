@@ -356,7 +356,9 @@
         "Document macOS and Windows behavior, privacy limits and any approved deviation.",
         "Review the sourced end-to-end UI/UX report, three original concepts and one-through-eight/narrow-window study against the owner\u2019s Copy Haste feel preference.",
         "Distinguish observed images, vendor claims, original proposals and unverified native behavior; validate static render quality without claiming interactive tests.",
-        "Record owner feedback before final design selection; leave this issue open for review."
+        "Record owner feedback before final design selection; leave this issue open for review.",
+        "Review revision 2 of the existing concepts for the owner\u2019s premium/cozy tinted-glass direction, including light, dark and opaque variants.",
+        "Keep all visuals static proposals and obtain owner feedback before final design approval."
       ],
       "github_number": 22,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/22",
@@ -367,6 +369,10 @@
         "Review the sourced end-to-end UI/UX report, three original concepts and one-through-eight/narrow-window study against the owner\u2019s Copy Haste feel preference.",
         "Distinguish observed images, vendor claims, original proposals and unverified native behavior; validate static render quality without claiming interactive tests.",
         "Record owner feedback before final design selection; leave this issue open for review."
+      ],
+      "material_refinement": [
+        "Review revision 2 of the existing concepts for the owner\u2019s premium/cozy tinted-glass direction, including light, dark and opaque variants.",
+        "Keep all visuals static proposals and obtain owner feedback before final design approval."
       ]
     },
     {
@@ -417,7 +423,9 @@
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
         "Document macOS and Windows behavior, privacy limits and any approved deviation.",
         "Review the original light/dark concept boards, native chrome differences and proposed typography/spacing/density tokens; they are Atriveo proposals, not extracted proprietary tokens.",
-        "Use the checked solid-color contrast pairs as a starting point and validate all rendered states, scaling and transparency in the next design pass."
+        "Use the checked solid-color contrast pairs as a starting point and validate all rendered states, scaling and transparency in the next design pass.",
+        "Use restrained tinted glass in navigation/controls, thicker satin content, soft depth, original line icons and a floating minimized dock; avoid glass lenses on every content card.",
+        "Validate light/dark/opaque appearance, legibility, focus, inactive state and visual hierarchy; the native effect is not selected by the mockups."
       ],
       "github_number": 24,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/24",
@@ -427,6 +435,10 @@
       "ui_research_refinement": [
         "Review the original light/dark concept boards, native chrome differences and proposed typography/spacing/density tokens; they are Atriveo proposals, not extracted proprietary tokens.",
         "Use the checked solid-color contrast pairs as a starting point and validate all rendered states, scaling and transparency in the next design pass."
+      ],
+      "material_refinement": [
+        "Use restrained tinted glass in navigation/controls, thicker satin content, soft depth, original line icons and a floating minimized dock; avoid glass lenses on every content card.",
+        "Validate light/dark/opaque appearance, legibility, focus, inactive state and visual hierarchy; the native effect is not selected by the mockups."
       ]
     },
     {
@@ -447,7 +459,9 @@
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
         "Document macOS and Windows behavior, privacy limits and any approved deviation.",
         "Review keyboard/focus semantics, non-drag controls, global-shortcut conflicts, accessibility announcements, text scaling, IME and RTL behavior in the report.",
-        "Keep VoiceOver/NVDA/Narrator/native tests and formative study outcomes marked unverified until actually performed."
+        "Keep VoiceOver/NVDA/Narrator/native tests and formative study outcomes marked unverified until actually performed.",
+        "Honor reduced transparency/increased contrast with an opaque alternative that preserves all layout, actions and keyboard semantics.",
+        "Validate composited material contrast over light/dark/busy backgrounds; previous solid-color checks do not prove dynamic material conformance."
       ],
       "github_number": 25,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/25",
@@ -457,6 +471,10 @@
       "ui_research_refinement": [
         "Review keyboard/focus semantics, non-drag controls, global-shortcut conflicts, accessibility announcements, text scaling, IME and RTL behavior in the report.",
         "Keep VoiceOver/NVDA/Narrator/native tests and formative study outcomes marked unverified until actually performed."
+      ],
+      "material_refinement": [
+        "Honor reduced transparency/increased contrast with an opaque alternative that preserves all layout, actions and keyboard semantics.",
+        "Validate composited material contrast over light/dark/busy backgrounds; previous solid-color checks do not prove dynamic material conformance."
       ]
     },
     {
@@ -1731,13 +1749,19 @@
       "criteria": [
         "Independently investigate pasteboard types, change observation, file references/bookmarks, permissions, Accessibility direct paste, shortcuts, startup, notifications, menu bar and secure storage.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Evaluate macOS materials through the approved stack after final design approval, including accessibility settings, active/inactive appearance and rendering cost.",
+        "Do not add desktop capture or screen-recording permission to fake glass; retain an opaque fallback."
       ],
       "github_number": 65,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/65",
       "github_node_id": "I_kwDOWO0owc8AAAABnTTVUQ",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9WA"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9WA",
+      "material_refinement": [
+        "Evaluate macOS materials through the approved stack after final design approval, including accessibility settings, active/inactive appearance and rendering cost.",
+        "Do not add desktop capture or screen-recording permission to fake glass; retain an opaque fallback."
+      ]
     },
     {
       "id": "M09-02",
@@ -1757,13 +1781,19 @@
       "criteria": [
         "Independently investigate formats, delayed rendering, clipboard locks/events, file lists, integrity boundaries, global hotkeys, startup, notifications, tray and secure storage.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Evaluate supported Windows materials separately, including system transparency/high-contrast/power behavior and an opaque fallback.",
+        "Do not promise identical Apple material behavior or use app desktop capture to emulate it; keep performance/privacy requirements intact."
       ],
       "github_number": 66,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/66",
       "github_node_id": "I_kwDOWO0owc8AAAABnTTXZA",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9X8"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9X8",
+      "material_refinement": [
+        "Evaluate supported Windows materials separately, including system transparency/high-contrast/power behavior and an opaque fallback.",
+        "Do not promise identical Apple material behavior or use app desktop capture to emulate it; keep performance/privacy requirements intact."
+      ]
     },
     {
       "id": "M09-03",

@@ -157,3 +157,7 @@ Policy changes are proposed in [governance PR #105](https://github.com/atishay-k
 ## UI research review package
 
 Owner product approval is recorded in #18, which is closed as completed. The owner authorized deep Copy Haste UI research under #22. The review package contains an end-to-end report, three original layout concepts, a narrow-window/one-through-eight study, rendered PNGs, source register and review checklist. Existing #2 and #22–#27 are refined; no duplicate issues are created. The design epic now depends directly on approved #18, preserving the final design/development gates. Research remains open for owner review and does not approve production UI or the stack.
+
+## UI material revision
+
+Owner feedback requested a more premium/cozy Apple-like tinted-glass feel. Existing PR #106 is revised with warm/smoked concepts and a glass/opaque comparison, keeping the same issue-first process and commit identity. Existing #22/#24/#25/#65/#66 receive material, accessibility and platform criteria. No new issue, production code, native glass implementation or final approval is claimed.

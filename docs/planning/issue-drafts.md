@@ -401,6 +401,15 @@ Owner authorized UI research and requested the Copy Haste feel. [Review document
 
 Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
 
+### Tinted-glass material revision
+
+Owner requested a warmer premium/cozy Apple-like finish. [Material direction](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/material-direction.md), in existing PR #106.
+
+- [ ] Review revision 2 of the existing concepts for the owner’s premium/cozy tinted-glass direction, including light, dark and opaque variants.
+- [ ] Keep all visuals static proposals and obtain owner feedback before final design approval.
+
+No final design, stack, native material implementation or application development is approved.
+
 
 ## M01-02: [Design content cards, details and management flows (#23)](https://github.com/atishay-kasliwal/Atriveo/issues/23)
 
@@ -513,6 +522,15 @@ Owner authorized UI research and requested the Copy Haste feel. [Review document
 
 Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
 
+### Tinted-glass material revision
+
+Owner requested a warmer premium/cozy Apple-like finish. [Material direction](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/material-direction.md), in existing PR #106.
+
+- [ ] Use restrained tinted glass in navigation/controls, thicker satin content, soft depth, original line icons and a floating minimized dock; avoid glass lenses on every content card.
+- [ ] Validate light/dark/opaque appearance, legibility, focus, inactive state and visual hierarchy; the native effect is not selected by the mockups.
+
+No final design, stack, native material implementation or application development is approved.
+
 
 ## M01-04: [Design keyboard, screen-reader and internationalized flows (#25)](https://github.com/atishay-kasliwal/Atriveo/issues/25)
 
@@ -568,6 +586,15 @@ Owner authorized UI research and requested the Copy Haste feel. [Review document
 - [ ] Keep VoiceOver/NVDA/Narrator/native tests and formative study outcomes marked unverified until actually performed.
 
 Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
+
+### Tinted-glass material revision
+
+Owner requested a warmer premium/cozy Apple-like finish. [Material direction](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/material-direction.md), in existing PR #106.
+
+- [ ] Honor reduced transparency/increased contrast with an opaque alternative that preserves all layout, actions and keyboard semantics.
+- [ ] Validate composited material contrast over light/dark/busy backgrounds; previous solid-color checks do not prove dynamic material conformance.
+
+No final design, stack, native material implementation or application development is approved.
 
 
 ## M01-05: [Explore workspace presets and locked vault roadmap states (#26)](https://github.com/atishay-kasliwal/Atriveo/issues/26)
@@ -2942,6 +2969,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 **Research exception:** This is technology-neutral platform feasibility research in M02, before stack selection and development readiness. Its M09 milestone groups platform delivery; it does not defer necessary research until implementation.
 
+### Tinted-glass material revision
+
+Owner requested a warmer premium/cozy Apple-like finish. [Material direction](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/material-direction.md), in existing PR #106.
+
+- [ ] Evaluate macOS materials through the approved stack after final design approval, including accessibility settings, active/inactive appearance and rendering cost.
+- [ ] Do not add desktop capture or screen-recording permission to fake glass; retain an opaque fallback.
+
+No final design, stack, native material implementation or application development is approved.
+
 
 ## M09-02: [Validate Windows clipboard and integration compatibility (#66)](https://github.com/atishay-kasliwal/Atriveo/issues/66)
 
@@ -2991,6 +3027,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 
 **Research exception:** This is technology-neutral platform feasibility research in M02, before stack selection and development readiness. Its M09 milestone groups platform delivery; it does not defer necessary research until implementation.
+
+### Tinted-glass material revision
+
+Owner requested a warmer premium/cozy Apple-like finish. [Material direction](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/material-direction.md), in existing PR #106.
+
+- [ ] Evaluate supported Windows materials separately, including system transparency/high-contrast/power behavior and an opaque fallback.
+- [ ] Do not promise identical Apple material behavior or use app desktop capture to emulate it; keep performance/privacy requirements intact.
+
+No final design, stack, native material implementation or application development is approved.
 
 
 ## M09-03: [Implement macOS menu bar, startup and permission guidance (#67)](https://github.com/atishay-kasliwal/Atriveo/issues/67)

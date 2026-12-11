@@ -141,3 +141,18 @@ flowchart LR
 ```
 
 The [UI/UX research package](../design/README.md) documents the reference evidence, original concepts, journeys, state rules and remaining tests. Static boards are design artifacts; they do not authorize production UI. Research acceptance is separate from final design approval. Keep this loop, issues #22–#27 and the review checklist synchronized.
+
+## Proposed appearance-material choice
+
+```mermaid
+flowchart TD
+    A[Choose light or dark appearance] --> B{Reduce transparency or increase contrast?}
+    B -->|Yes| C[Use an opaque readable treatment]
+    B -->|No| D{Supported material and acceptable rendering cost?}
+    D -->|Yes| E[Restrained tinted navigation and satin content]
+    D -->|No| C
+    C --> F[Same category layout, dock, actions and keyboard access]
+    E --> F
+```
+
+Revision 2 explores the owner's [warm tinted-glass direction](../design/material-direction.md) under #22/#24. Native macOS/Windows effects and power behavior remain feasibility work under #65/#66. Never add desktop capture or screen-recording permission merely for the visual finish. This appearance loop is proposed and does not change clipboard privacy/data flow or grant final design/development approval.

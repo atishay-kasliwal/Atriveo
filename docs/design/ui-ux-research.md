@@ -1,16 +1,20 @@
 # Atriveo: end-to-end UI and UX research
 
-**Review draft 1 · Research collected 2026-12-10 · Tracking issue [#22](https://github.com/atishay-kasliwal/Atriveo/issues/22)**
+**Review draft 2 · Research collected 2026-12-10 · Tracking issue [#22](https://github.com/atishay-kasliwal/Atriveo/issues/22)**
 
 **Purpose:** define how Atriveo can deliver the compact, categorized workspace feel the owner likes in Copy Haste, and explain the full experience before selecting a final design or writing production UI.
 
 **Approval status:** the owner approved the product scope and authorized UI exploration in the project session. The approval is recorded in [#18](https://github.com/atishay-kasliwal/Atriveo/issues/18). This document, its dimensions, interaction choices and concept boards are proposals for review. No final design, stack, security architecture or application-development approval is implied.
 
+## Revision 2: warmer tinted glass
+
+The owner rejected the first studies as too flat and requested a premium, cozy Apple-like glass feel. The updated boards use warm/smoked tint, restrained glass controls, satin content surfaces and a floating dock. Review the [material direction and opaque comparison](material-direction.md) alongside this report. These are simulated static materials; native effects and the final design remain unapproved.
+
 ## Read this first
 
 Start with the [three concept boards](#6-three-original-layout-concepts), then review the [everyday journeys](#9-end-to-end-user-journeys), [privacy states](#14-privacy-and-security-experience), and [decisions for owner review](#23-decisions-for-owner-review). The remaining sections provide the detailed specification and evidence behind those choices.
 
-The recommended direction is **Concept A: balanced columns**, with a compact density option and an on-demand detail view. The recommendation is based on the approved horizontal workspace requirement and the owner's reference preference. It is a design hypothesis, not a usability-test result.
+The recommended direction is **Concept A: balanced columns with warm tinted glass**, with a compact density option and an on-demand detail view. The recommendation is based on the approved horizontal workspace requirement and the owner's reference preference. It is a design hypothesis, not a usability-test result.
 
 ## 1. Research scope, method and limits
 
@@ -104,7 +108,7 @@ The boards are static review illustrations, not app screenshots or a working imp
 
 ![Original balanced-column study](concepts/a-balanced-columns.png)
 
-Four expanded categories, comfortable content previews, strong global search and an obvious bottom dock. A selected card has a clear outline and text state. Details appear on demand so the workspace stays compact.
+Four expanded categories, warm pearl glass, comfortable satin previews, integrated global search and a floating bottom dock. A selected card has a clear outline and text state. Details appear on demand so the workspace stays compact.
 
 Best suited to general use, students and mixed developer/designer tasks. Main tradeoff: users with many expanded categories will need horizontal navigation sooner than in a denser layout.
 
@@ -112,7 +116,7 @@ Best suited to general use, students and mixed developer/designer tasks. Main tr
 
 ![Original compact-column study](concepts/b-compact-columns.png)
 
-Six expanded categories with short previews and small metadata. This explores how much simultaneous information a repeated keyboard workflow can support. The Windows study uses Windows-style title controls.
+Six expanded categories with smoked glass, restrained light text, short previews and readable metadata. This explores how much simultaneous information a repeated keyboard workflow can support. The Windows study uses Windows-style title controls.
 
 Main risks: truncated content, small targets and visual overload. Compact density is opt-in; text scaling and comfortable hit areas remain mandatory. It should not become the only way to see more categories.
 
@@ -120,7 +124,7 @@ Main risks: truncated content, small targets and visual overload. Compact densit
 
 ![Original detail-inspector study](concepts/c-detail-inspector.png)
 
-Three expanded category columns plus a non-category detail inspector. This is useful for editing snippets, reading long code or checking file metadata. The inspector must never be mistaken for an extra category.
+Three expanded category columns plus a non-category inspector on a thicker readable surface. This is useful for editing snippets, reading long code or checking file metadata. The inspector must never be mistaken for an extra category.
 
 Main tradeoff: it consumes workspace width. On narrow windows it becomes a dismissible overlay rather than squeezing columns below their agreed minimum or creating a second row.
 
@@ -336,30 +340,19 @@ Privacy controls are free core functionality. Pinning or moving an item to a col
 
 ## 15. Appearance, density and motion
 
-Proposed light tokens: canvas `#F5F5F6`, surface `#FFFFFF`, primary text `#202124`, secondary text `#5D626A`, decorative divider `#D4D5D8`, control boundary `#7A7D84`, focus `#315DDC`.
+Revision 2 explores warm tinted glass rather than flat gray boxes. See [material-direction.md](material-direction.md) for the current hierarchy and glass/opaque comparison. Keep glass most visible in search/navigation/dock controls; use thicker satin content and inspector surfaces. Avoid stacked lenses, high-gloss decoration or transparent text panels over uncontrolled detail. [Apple materials](https://developer.apple.com/design/human-interface-guidelines/materials.md).
 
-Proposed dark tokens: canvas `#151619`, surface `#1C1E22`, primary text `#F3F4F6`, secondary text `#B0B4BD`, decorative divider `#33363D`, control boundary `#8B919D`, focus `#9BB4FF`.
+The light direction uses warm pearl/stone tint, primary text `#202124`, secondary text `#5D626A` and an explicit focus boundary `#526B95`. The dark direction uses smoke/graphite tint, primary text `#F3F4F6`, secondary text `#B0B4BD` and focus `#AFBFDF`. These are prototype colors, not approved native material resources. The previous solid-color contrast checks remain a baseline for opaque colors; every composited material/state and background must be tested separately.
 
-Use system UI fonts with an appropriate monospace family for code. Prototype around 14-pixel primary text and 12–13-pixel metadata, with scaling support. These are starting values, not extracted reference tokens. Essential labels may not disappear or become unreadable in compact mode.
+Use system UI fonts and a suitable monospace family. The revised card titles are around 14 logical pixels, body/code around 12–13, and metadata around 12, with scaling support. Do not thin the typography just to look elegant. Corners, edge highlights, soft separation and consistent optical spacing supply polish. Gradients in the review illustration simulate material/context; they are not decorative product backgrounds or an animation requirement.
 
-Use a small spacing scale such as 4/8/12/16/24. Keep corners modest and shadows shallow. Content colors belong to images, swatches and syntax, not broad brand gradients. Green is not the primary brand color; OS accessibility/high-contrast settings may choose their own focus colors.
+Use a restrained 4/8/12/16/24 spacing scale. The material studies explore a 16-pixel category gutter; the earlier width-floor table remains the 12-pixel baseline until final geometry is selected. A single row and user-controlled visibility remain mandatory. Green is not the primary brand color; native window controls and accessibility colors are platform semantics rather than brand choices.
 
-Proposed motion ranges: short hover feedback around 80–120 ms and column redistribution around 120–180 ms, subject to reduced motion and performance testing. Reduced motion removes nonessential movement. No automatic shimmering, pulsing background indicators or decorative animation is required.
+Appearance preferences must honor reduced transparency/increased contrast and offer an opaque alternative with identical layout, actions and keyboard access. Do not request screen-recording access or capture other windows to simulate glass. Material support, inactive appearance and battery/GPU cost require separate macOS/Windows feasibility checks. Windows materials may differ from Apple materials; matching the design language does not imply identical APIs or effects.
 
+Proposed motion remains brief feedback and modest redistribution, with reduced-motion support. No constantly animated blur, refraction, shimmer or pulsing monitor indicator is required. Performance targets and privacy controls take priority over effects.
 
-Solid-color source checks for these proposed tokens:
-
-| Pair | Contrast ratio | Prototype threshold |
-|---|---:|---:|
-| Light primary text | 16.10:1 | 4.5:1 |
-| Light secondary text | 6.14:1 | 4.5:1 |
-| Light focus | 5.63:1 | 3:1 |
-| Light control boundary | 4.12:1 | 3:1 |
-| Dark primary text | 15.17:1 | 4.5:1 |
-| Dark secondary text | 8.03:1 | 4.5:1 |
-| Dark focus | 8.24:1 | 3:1 |
-
-These calculations cover the listed solid pairs only. They do not prove every state, transparency effect or rendered native control is accessible.
+![Tinted and opaque material comparison](concepts/material-fallbacks.png)
 
 ## 16. Accessibility and internationalization
 
@@ -471,7 +464,7 @@ Use the [review checklist](review-checklist.md) to give feedback. Selecting a di
 ## 24. Deliverables and evidence register
 
 - This end-to-end report.
-- Three original layout SVGs plus a one-through-eight/narrow-window structural study, each with a rendered PNG preview.
+- Three revised layout SVGs, a one-through-eight/narrow-window structural study and a glass/opaque comparison, each with a rendered PNG preview.
 - [Source register](research/sources.md), with retrieval methods and evidence limits.
 - [Review checklist](review-checklist.md), with pending decisions and validation status.
 - Updated existing design issues and the planning flowchart/inventory through an issue-linked PR.

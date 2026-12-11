@@ -50,3 +50,11 @@ WCAG is used as a design/test baseline where applicable, alongside native platfo
 Native binary version and behavior; real keyboard/focus/permission flows; minimum window dimensions; exact font/material/motion values; OS source-attribution and paste restrictions; accessible semantics; memory/CPU/startup/search benchmarks; screen-sharing concealment; and real participant outcomes remain unverified.
 
 The interactive browser tool was unavailable. Quick Look and headless Chrome rendering failed in the restricted environment. A native image renderer then successfully rendered all four original SVG boards, which were visually inspected and refined. This recovers static preview QA only; interactive/native application tests and participant validation remain outstanding. SVG sources and original rendered PNGs are included.
+
+## Material follow-up for revision 2
+
+- [Apple materials](https://developer.apple.com/design/human-interface-guidelines/materials.md): distinguish navigation/control glass from content surfaces; apply restrained layers.
+- [Apple accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility.md): preserve legibility, adaptable settings and non-color cues.
+- [Microsoft Acrylic](https://learn.microsoft.com/en-us/windows/apps/design/style/acrylic) and [Mica](https://learn.microsoft.com/en-us/windows/apps/design/style/mica): evaluate distinct Windows materials and accessibility/power fallbacks.
+
+These guide a static material proposal. No native effect, desktop capture, framework choice or battery benchmark was implemented. Four revised material boards were rendered; the structural layout study is unchanged.

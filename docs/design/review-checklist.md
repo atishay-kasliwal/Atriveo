@@ -4,9 +4,10 @@ Tracking: #22; final design approval remains #27. Product approval is recorded u
 
 ## Owner decisions
 
-- [ ] Confirm that the report captures the compact, quiet Copy Haste feel you want.
+- [ ] Review revision 2: does the warm/smoked tinted glass now feel premium, cozy and polished?
 - [ ] Choose A (balanced), B (compact), C (inspector), or describe a revision/combination.
-- [ ] Confirm comfortable density, font size and visibility of the minimized dock.
+- [ ] Confirm comfortable density, font size, glass tint and visibility of the floating minimized dock.
+- [ ] Review the opaque/reduced-transparency alternative and legibility over varied backgrounds.
 - [ ] Review copy-first versus direct-paste activation and the preview behavior.
 - [ ] Review global search results from hidden categories without silent layout changes.
 - [ ] Confirm how the unavailable future vault should be represented in v1 design studies.
@@ -19,9 +20,9 @@ Tracking: #22; final design approval remains #27. Product approval is recorded u
 |---|---|
 | Official product images inspected | Complete for five selected images |
 | Vendor descriptions/source changes documented | Complete; claims distinguished from observations |
-| Three original SVG concept sources and layout-state study | Prepared for review |
-| SVG structure, geometry and proposed text contrast | Checked in source; seven solid-color pairs meet proposed thresholds |
-| Static rendered visual QA of original boards | Complete using a local native renderer; captions/truncation refined |
+| Three revised SVG concepts, layout-state study and glass/opaque comparison | Prepared for review |
+| SVG structure and geometry | Checked; material compositing requires separate contrast/state validation |
+| Static rendered visual QA | Revised material boards rendered; ambient tint and code/footer spacing refined |
 | Native competitor application testing | Not performed |
 | Interactive Atriveo prototype testing | Not performed; no production UI built |
 | Formative participant study | Planned; no participants/results invented |
