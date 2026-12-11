@@ -180,7 +180,8 @@ mod tests {
         let database = EncryptedDatabase::open(&root.join(DATABASE_FILE), &keys.database).unwrap();
         quick_check(database.connection()).unwrap();
         full_check(database.connection()).unwrap();
-        fs::remove_dir_all(&root).unwrap();
+        // Windows cannot delete files that are still open; cleanup is best effort.
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]
@@ -215,7 +216,8 @@ mod tests {
             bytes,
             "damaged file is never rewritten"
         );
-        fs::remove_dir_all(&root).unwrap();
+        // Windows cannot delete files that are still open; cleanup is best effort.
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]
@@ -241,7 +243,8 @@ mod tests {
             .unwrap();
         assert_eq!(found, id);
         assert!(EncryptedDatabase::open(&copy, &KeyBundle::generate().unwrap().database).is_err());
-        fs::remove_dir_all(&root).unwrap();
+        // Windows cannot delete files that are still open; cleanup is best effort.
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]
@@ -265,7 +268,8 @@ mod tests {
         drop(database);
         let (dataset, _) = Dataset::open_with(&root, &keys, false).unwrap();
         assert_eq!(dataset.read(&id, "text/plain").unwrap(), b"survives reopen");
-        fs::remove_dir_all(&root).unwrap();
+        // Windows cannot delete files that are still open; cleanup is best effort.
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]
@@ -295,6 +299,7 @@ mod tests {
         assert_eq!(dataset.list(None, None, 10).unwrap().len(), 1);
         drop(dataset);
         assert!(matches!(set_aside(&root), Err(StorageError::NotFound)));
-        fs::remove_dir_all(&root).unwrap();
+        // Windows cannot delete files that are still open; cleanup is best effort.
+        let _ = fs::remove_dir_all(&root);
     }
 }
