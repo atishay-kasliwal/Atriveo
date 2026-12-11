@@ -7,6 +7,7 @@ use lifecycle::InstanceGuard;
 use serde::{Deserialize, Serialize};
 use settings::{Settings, SettingsStore, StorageState};
 use status::{StatusRequest, StatusResponse};
+use storage::service::HistoryService;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, State, WindowEvent};
@@ -17,6 +18,80 @@ fn foundation_status(
     request: StatusRequest,
 ) -> Result<StatusResponse, &'static str> {
     status::read_status(window.label(), request)
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct HistoryStatusRequest {
+    protocol_version: u16,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct HistoryActionRequest {
+    protocol_version: u16,
+    /// Must equal the action's fixed confirmation phrase, so a stray or
+    /// replayed call cannot trigger a destructive action.
+    confirmation: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct HistoryStatusResponse {
+    protocol_version: u16,
+    #[serde(flatten)]
+    status: storage::service::Status,
+}
+
+impl From<storage::service::Status> for HistoryStatusResponse {
+    fn from(status: storage::service::Status) -> Self {
+        Self {
+            protocol_version: status::PROTOCOL_VERSION,
+            status,
+        }
+    }
+}
+
+#[tauri::command]
+fn history_status(
+    window: tauri::WebviewWindow,
+    history: State<'_, HistoryService>,
+    request: HistoryStatusRequest,
+) -> Result<HistoryStatusResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    Ok(history.status().into())
+}
+
+#[tauri::command]
+fn delete_all_history(
+    window: tauri::WebviewWindow,
+    history: State<'_, HistoryService>,
+    request: HistoryActionRequest,
+) -> Result<HistoryStatusResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if request.confirmation != "delete-all-history" {
+        return Err("confirmation required");
+    }
+    history
+        .delete_all()
+        .map(Into::into)
+        .map_err(|_| "history could not be deleted")
+}
+
+#[tauri::command]
+fn set_aside_history(
+    window: tauri::WebviewWindow,
+    history: State<'_, HistoryService>,
+    request: HistoryActionRequest,
+) -> Result<HistoryStatusResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if request.confirmation != "set-aside-history" {
+        return Err("confirmation required");
+    }
+    history
+        .set_aside_and_restart()
+        .map(Into::into)
+        .map_err(|_| "history could not be set aside")
 }
 
 #[derive(Debug, Deserialize)]
@@ -156,7 +231,13 @@ pub fn run() {
                     eprintln!("Atriveo could not verify that it is the only running copy.");
                 }
             }
-            app.manage(SettingsStore::open(data_dir));
+            app.manage(SettingsStore::open(data_dir.clone()));
+            // Encrypted history: opened (or created) at launch. Nothing is
+            // captured yet; this only provisions keys and checks integrity.
+            app.manage(HistoryService::open(
+                data_dir,
+                storage::service::KEYCHAIN_SERVICE,
+            ));
 
             let tray_ready = create_tray(app.handle()).is_ok();
             // macOS can always return through the Dock icon.
@@ -188,7 +269,10 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             foundation_status,
             read_settings,
-            save_settings
+            save_settings,
+            history_status,
+            delete_all_history,
+            set_aside_history
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")

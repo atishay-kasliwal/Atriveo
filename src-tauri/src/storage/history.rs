@@ -325,6 +325,15 @@ impl Dataset {
         }
     }
 
+    pub fn count(&self) -> Result<u64> {
+        let database = self.lock();
+        let count: i64 =
+            database
+                .connection()
+                .query_row("SELECT count(*) FROM items", [], |row| row.get(0))?;
+        Ok(count as u64)
+    }
+
     /// Newest first, optionally one category, at most [`MAX_PAGE`] items.
     pub fn list(
         &self,

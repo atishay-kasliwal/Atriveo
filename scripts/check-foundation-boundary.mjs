@@ -8,7 +8,7 @@ const capability = await readJson('../src-tauri/capabilities/foundation-main.jso
 assert.equal(config.app.withGlobalTauri, false, 'Do not expose a global privileged API.');
 assert.deepEqual(config.app.security.capabilities, ['foundation-main']);
 assert.deepEqual(capability.windows, ['main']);
-assert.deepEqual(capability.permissions, ['allow-foundation-status', 'allow-read-settings', 'allow-save-settings'], 'Foundation may expose only status and validated preferences.');
+assert.deepEqual(capability.permissions, ['allow-foundation-status', 'allow-read-settings', 'allow-save-settings', 'allow-history-status', 'allow-delete-all-history', 'allow-set-aside-history'], 'Foundation may expose only status, validated preferences and history maintenance.');
 assert.equal(capability.remote, undefined, 'No remote origin may receive native authority.');
 assert.equal(config.app.windows.length, 1);
 assert.equal(config.app.windows[0].label, 'main');
@@ -26,4 +26,4 @@ for (const name of ['object-src', 'frame-src', 'base-uri', 'form-action']) {
   assert.deepEqual(directives.get(name), ["'none'"]);
 }
 
-console.log('Foundation boundary: one local window, status and preference commands only, no external connections or plugin capabilities.');
+console.log('Foundation boundary: one local window, status, preference and history-maintenance commands only, no external connections or plugin capabilities.');

@@ -79,3 +79,36 @@ export async function readSettings(): Promise<SettingsResult | null> {
 export async function saveSettings(settings: WorkspaceSettings): Promise<SettingsResult> {
   return verifySettings(await invoke<unknown>('save_settings', { request: { protocolVersion: 1, settings } }));
 }
+
+export type HistoryHealth = 'ready' | 'created' | 'keysMissing' | 'damaged' | 'newerVersion' | 'keystoreUnavailable' | 'unavailable';
+
+export interface HistoryStatus {
+  health: HistoryHealth;
+  encrypted: true;
+  itemCount: number | null;
+}
+
+const HEALTH: readonly string[] = ['ready', 'created', 'keysMissing', 'damaged', 'newerVersion', 'keystoreUnavailable', 'unavailable'];
+
+function verifyHistory(result: unknown): HistoryStatus {
+  const fail = () => { throw new Error('History status could not be verified.'); };
+  if (typeof result !== 'object' || result === null) return fail();
+  const { protocolVersion, health, encrypted, itemCount } = result as Record<string, unknown>;
+  if (protocolVersion !== 1 || typeof health !== 'string' || !HEALTH.includes(health) || encrypted !== true) return fail();
+  if (itemCount !== null && !(typeof itemCount === 'number' && Number.isSafeInteger(itemCount) && itemCount >= 0)) return fail();
+  return { health: health as HistoryHealth, encrypted: true, itemCount: itemCount as number | null };
+}
+
+/** `null` in the browser preview, where there is no native history store. */
+export async function readHistoryStatus(): Promise<HistoryStatus | null> {
+  if (!isTauri()) return null;
+  return verifyHistory(await invoke<unknown>('history_status', { request: { protocolVersion: 1 } }));
+}
+
+export async function deleteAllHistory(): Promise<HistoryStatus> {
+  return verifyHistory(await invoke<unknown>('delete_all_history', { request: { protocolVersion: 1, confirmation: 'delete-all-history' } }));
+}
+
+export async function setAsideHistory(): Promise<HistoryStatus> {
+  return verifyHistory(await invoke<unknown>('set_aside_history', { request: { protocolVersion: 1, confirmation: 'set-aside-history' } }));
+}

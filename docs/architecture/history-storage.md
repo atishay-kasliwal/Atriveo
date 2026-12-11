@@ -1,6 +1,6 @@
 # Encrypted history storage (#37, #35, #62)
 
-Status: implemented as a library in `src-tauri/src/storage/` and tested with synthetic data. **It is not wired into the app, and nothing is captured from the clipboard.** Capture (#36 onward) needs its own approval. Built on the ADR 0004 libraries.
+Status: implemented in `src-tauri/src/storage/`. The app opens (or creates) the encrypted history at launch and shows its status in Settings, with *Delete all history* and, for unreadable history, *Set aside and start fresh*. **Nothing is captured from the clipboard**, so history stays empty in normal use. Capture (#36 onward) needs its own approval. Built on the ADR 0004 libraries.
 
 ## Layout
 
@@ -45,6 +45,16 @@ Tables are `STRICT`, with CHECK constraints on category and representation shape
 Limits that remain proposals for #39 and #70: the 64 KiB inline threshold, 100 items per page, 256 KiB of search text per item, and a 240-character preview.
 
 **Not claimed:** erasure of SSD sectors, OS backups or exported copies. Protection against software already running as the logged-in user. Pause, lock and private mode themselves (they need capture, #60/#61); only the barrier they will use exists.
+
+## In the app
+
+| Health (from `history_status`) | Settings shows | Action offered |
+|---|---|---|
+| `ready` / `created` | "Encrypted on this device · N items. Nothing is captured yet." | *Delete all history* when N > 0, behind a confirmation step |
+| `keysMissing` / `damaged` | That history can't be unlocked or read and has not been changed | *Set aside and start fresh*: moves it to `recovery-<time>/`; nothing is deleted |
+| `newerVersion` / `keystoreUnavailable` / `unavailable` | Explanation that nothing was changed | None |
+
+The commands check the calling window and protocol on every call. The destructive ones also require a fixed confirmation phrase (`delete-all-history`, `set-aside-history`). Responses are content-free: health, an `encrypted` flag and the item count. A launch creates the macOS Keychain item `com.atriveo.workspace.history` / `default`, or on Windows the DPAPI envelope file in the data directory.
 
 ## Diagnostics (#62)
 
