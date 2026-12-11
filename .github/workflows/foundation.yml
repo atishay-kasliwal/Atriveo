@@ -45,6 +45,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: rustup toolchain install 1.100.1 --profile minimal
       - run: node scripts/check-licenses.mjs --out third-party-inventory.json
+      - run: node scripts/check-storage-deps.mjs
       - run: npm audit --audit-level=high
       - run: cargo install cargo-audit --locked --version 0.23.0
       - run: cargo audit --file src-tauri/Cargo.lock
@@ -95,6 +96,8 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: 1.100.1
       CARGO_TERM_COLOR: always
+      # Run the OS key store test (Keychain / DPAPI) with a throwaway item.
+      ATRIVEO_KEYSTORE_TESTS: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -78,3 +78,28 @@ Add the chosen dependencies, then prove on macOS and Windows CI, with fake data 
 8. The license check passes, with `blessing` and `WTFPL` added.
 
 The spike builds encryption only, with no history features.
+
+## Spike results (2026-12-11)
+
+The build spike adds the dependencies above and a `storage` module (`src-tauri/src/storage/`). The module is exercised only by tests and is not wired into the app.
+
+| Check | Result on macOS 27.2 arm64 (local) |
+|---|---|
+| `cipher_version` / `cipher_provider` | `4.20.0 community` / `commoncrypto` |
+| Compile options | `HAS_CODEC` and `TEMP_STORE=3` (forced by `.cargo/config.toml` `LIBSQLITE3_FLAGS`). Runtime `temp_store` = memory |
+| Plaintext scan | A synthetic marker written 200 times to a table, an index and an FTS5 table never appears in the database or `-wal` files, during or after the session, including after a sort that needs temp storage |
+| Wrong key, no key, damaged header | All rejected as `WrongKeyOrDamaged`. The file is left byte-for-byte unchanged and still opens with the right key |
+| One SQLite per target | `scripts/check-storage-deps.mjs`: exactly one `libsqlite3-sys`, with SQLCipher, on macOS arm64/x64 and Windows x64/arm64. Runs in CI |
+| Attachment streams | Round trips at 0, 1, chunk−1, chunk, chunk+1 and multi-chunk sizes. Rejects bit flips (header, body, tag), truncation (inside the header, at chunk boundaries, mid-chunk), trailing bytes, swapped chunks, the wrong key, the wrong owner context and an unknown version |
+| Primitive | Matches the published XChaCha20-Poly1305 vector (draft-irtf-cfrg-xchacha-03, A.3.1). A known-answer test pins our framing |
+| Keys | Independent random 256-bit database and attachment keys. Wiped on drop; `Debug` never prints them. Malformed bundles are rejected |
+| OS key store | Keychain (macOS) and DPAPI (Windows) store, load and delete, and never overwrite existing keys. **Runs in CI only**, with a throwaway item (`ATRIVEO_KEYSTORE_TESTS=1`), so the developer's own keychain isn't touched |
+| Licenses | 430 Cargo + 89 npm packages, all allowed after adding `blessing` and `WTFPL` |
+| Version policy | `ctutils` is held at 0.4.8, because 0.4.9 is only 5 days old. `openssl-src` resolves to 300.6.1+3.6.3 (OpenSSL 3.6.3, June 2026) |
+
+Windows results come from CI on this PR.
+
+**Still open:**
+- Compare `sqlcipher-src`'s amalgamation against the official signed SQLCipher 4.20.0 release.
+- Data-protection keychain and access control for signed builds (#64).
+- The key-rotation and recovery flows (#35).

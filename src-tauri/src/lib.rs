@@ -1,6 +1,7 @@
 mod lifecycle;
 mod settings;
 mod status;
+pub mod storage;
 
 use lifecycle::InstanceGuard;
 use serde::{Deserialize, Serialize};
