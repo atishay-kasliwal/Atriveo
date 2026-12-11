@@ -1,0 +1,6 @@
+# Applies to every cargo invocation in this repository, including `tauri build`.
+[env]
+# SQLCipher: keep all SQLite temporary tables and indices in memory, never on
+# disk, regardless of runtime pragmas (ADR 0004). Replaces the crate's
+# default SQLITE_TEMP_STORE=2.
+LIBSQLITE3_FLAGS = "-USQLITE_TEMP_STORE -DSQLITE_TEMP_STORE=3"

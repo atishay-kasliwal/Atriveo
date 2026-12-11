@@ -28,7 +28,7 @@ The foundation runs entirely offline with synthetic sample content. It never rea
 
 - Node.js 26.10 (`.node-version`) and npm 11.19.1
 - Rust 1.100.1 (`rust-toolchain.toml`, installed automatically by rustup)
-- macOS: Xcode Command Line Tools. Windows: Microsoft C++ Build Tools and the WebView2 runtime, which is preinstalled on Windows 11.
+- macOS: Xcode Command Line Tools. Windows: Microsoft C++ Build Tools, the WebView2 runtime (preinstalled on Windows 11) and [Strawberry Perl](https://strawberryperl.com/), which builds OpenSSL for SQLCipher. If another Perl comes first on `PATH`, for example Git Bash's, set `OPENSSL_SRC_PERL` to Strawberry Perl's `perl.exe`. NASM is optional.
 
 **Commands**
 

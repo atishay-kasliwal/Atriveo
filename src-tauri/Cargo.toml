@@ -20,3 +20,28 @@ tauri = { version = "=2.13.0", features = ["tray-icon"] }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
 
+
+# Storage cryptography (ADR 0004). Pins follow the 14-day version policy.
+rusqlite = { version = "=0.43.0", default-features = false }
+chacha20poly1305 = { version = "=0.11.0", default-features = false }
+aead-stream = { version = "=0.6.0", default-features = false, features = ["alloc"] }
+getrandom = "=0.4.4"
+zeroize = "=1.9.2"
+thiserror = "=2.0.21"
+
+# macOS: SQLCipher with Apple CommonCrypto; keys in the Keychain.
+[target.'cfg(target_os = "macos")'.dependencies]
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled-sqlcipher"] }
+security-framework = { version = "=3.7.0", default-features = false }
+
+# Windows: SQLCipher with OpenSSL built from source; keys protected with DPAPI.
+[target.'cfg(windows)'.dependencies]
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled-sqlcipher-vendored-openssl"] }
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
+
+# Other targets (CI metadata and audits only): SQLCipher with vendored OpenSSL.
+[target.'cfg(not(any(target_os = "macos", windows)))'.dependencies]
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled-sqlcipher-vendored-openssl"] }
+
+[dev-dependencies]
+hex-literal = "=1.1.0"

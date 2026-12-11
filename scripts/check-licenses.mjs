@@ -12,9 +12,11 @@ const out = outIndex >= 0 ? args[outIndex + 1] : null;
 
 // Permissive licenses compatible with distributing Apache-2.0 Atriveo binaries.
 // MPL-2.0 is file-level copyleft: allowed unmodified, with notices and a source link.
+// `blessing` is SQLite's public-domain dedication; `WTFPL` is one of libtomcrypt's
+// licenses, bundled (not compiled on macOS/Windows) by sqlcipher-src. Both added by ADR 0004.
 const ALLOWED = new Set([
   '0BSD', 'Apache-2.0', 'Apache-2.0 WITH LLVM-exception', 'BSD-2-Clause', 'BSD-3-Clause', 'CC0-1.0',
-  'ISC', 'MIT', 'MIT-0', 'MPL-2.0', 'Unicode-3.0', 'Unlicense', 'Zlib',
+  'ISC', 'MIT', 'MIT-0', 'MPL-2.0', 'Unicode-3.0', 'Unlicense', 'Zlib', 'blessing', 'WTFPL',
 ]);
 const NOTICE_REQUIRED = new Set(['MPL-2.0']);
 
