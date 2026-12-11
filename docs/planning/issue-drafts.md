@@ -865,13 +865,13 @@ Proposed details for evaluation; existing approval gates remain in force. Follow
 Planning ID: **[M02-02 · #29](https://github.com/atishay-kasliwal/Atriveo/issues/29)**. [Product requirements](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/prd.md) · [Roadmap and approval gates](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/roadmap.md)
 
 ### Objective
-Define platform boundaries, content lifecycle, background work, persistence contracts, migrations, parser isolation and ADRs without committing to a candidate early.
+Define platform boundaries, content lifecycle, background work, persistence contracts, migrations, parser isolation and ADRs using the owner-approved stack in ADR 0001; detailed architecture remains proposed.
 
 ### Background and motivation
 Supports the Atriveo PRD and M02 roadmap outcome; addresses a user requirement rather than a reported defect.
 
 ### Expected behavior
-Define platform boundaries, content lifecycle, background work, persistence contracts, migrations, parser isolation and ADRs without committing to a candidate early.
+Define platform boundaries, content lifecycle, background work, persistence contracts, migrations, parser isolation and ADRs using the owner-approved stack in ADR 0001; detailed architecture remains proposed.
 
 ### Scope
 Deliver the outcome above and document limitations. Parent: [E02 · #3](https://github.com/atishay-kasliwal/Atriveo/issues/3).
@@ -880,7 +880,7 @@ Deliver the outcome above and document limitations. Parent: [E02 · #3](https://
 Unapproved technology decisions, unrelated functionality and work beyond the current approval gate. Vault and advanced integrations do not block v1.
 
 ### Acceptance criteria
-- [ ] Define platform boundaries, content lifecycle, background work, persistence contracts, migrations, parser isolation and ADRs without committing to a candidate early.
+- [ ] Define platform boundaries, content lifecycle, background work, persistence contracts, migrations, parser isolation and ADRs using the owner-approved stack in ADR 0001; detailed architecture remains proposed.
 - [ ] Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.
 - [ ] Document macOS and Windows behavior, privacy limits and any approved deviation.
 
@@ -912,6 +912,16 @@ Proposed details for evaluation; existing approval gates remain in force. Follow
 - [ ] Maintain flowchart.md as the visual guide to approved behavior, data ownership and stage gates.
 - [ ] Every plan change updates affected diagrams/explanations and the related PRD, roadmap, applicable ADRs, issues, inventory and manifest; record a reviewed-no-change reason when diagrams are unaffected.
 - [ ] Resolve chart/document/backlog conflicts before dependent implementation; chart edits do not grant approval.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/system-design.md).
+
+- [ ] Review Rust-owned privacy/storage/actions, narrow validated UI commands and restricted decoder boundary; record acceptance or revisions in ADR 0002.
+- [ ] Define bounded multi-format snapshot, generation/revision checks, writer barriers, backpressure and no stale-job resurrection; no native behavior is claimed tested.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## M02-03: [Threat-model clipboard capture, previews and local storage (#30)](https://github.com/atishay-kasliwal/Atriveo/issues/30)
@@ -959,6 +969,16 @@ M02: Technical architecture and security; priority: critical; labels: security, 
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/threat-model.md).
+
+- [ ] Review threats T01–T15, trust boundaries, controls, test mappings and residual risks with an accountable maintainer.
+- [ ] Explicitly retain limits for unmarked secrets, source attribution, active-account compromise, OS swap/clipboard and valid-backup rollback; vault independent review remains separate.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## M02-04: [Evaluate secure storage and OS key management (#31)](https://github.com/atishay-kasliwal/Atriveo/issues/31)
@@ -1013,7 +1033,17 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 Proposed details for evaluation; existing approval gates remain in force. Follow the [flowcharts and change rule](https://github.com/atishay-kasliwal/Atriveo/blob/main/docs/planning/flowchart.md).
 
 - [ ] Evaluate encryption for database, external attachments, thumbnails, OCR, indexes, journals, temporary files and backups together; database encryption alone is insufficient for separate files.
-- [ ] Compare SQLCipher Community and established attachment-encryption libraries; document key storage, OS unlock behavior, recovery, performance and licensing without custom cryptography or premature selection.
+- [ ] Compare SQLCipher Community and established attachment-encryption libraries; document key storage, OS unlock behavior, recovery, performance and licensing without custom cryptography; ADR 0003 remains a recommendation pending review.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/storage-security.md).
+
+- [ ] Review ADR 0003: SQLCipher Community plus authenticated attachment encryption and OS-protected key bundle; approve or revise before implementation.
+- [ ] Verify provider/binding maintenance and licenses, temp/WAL/FTS/thumbnail coverage, lock/key-loss behavior, rotation and portable backup KDF/envelope before adopting dependencies.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## M02-05: [Refine backlog and obtain development readiness approval (#32)](https://github.com/atishay-kasliwal/Atriveo/issues/32)
@@ -1072,6 +1102,16 @@ Proposed details for evaluation; existing approval gates remain in force. Follow
 
 - [ ] Read back the flowcharts against approved product/design/stack/security decisions and native GitHub dependencies before requesting readiness approval.
 - [ ] Require the chart-maintenance check in change review; record explicit owner authorization before application development.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/verification-readiness.md).
+
+- [ ] Review documented delivery slices, decisions, risk owners and remaining readiness checklist; assign estimates with confidence after platform/binding evidence.
+- [ ] Do not mark development ready until architecture/security decisions, platform matrix, dependency/license review, outstanding design checks and explicit owner readiness authorization are recorded.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## E03: [[Epic] M03: Application foundation (#4)](https://github.com/atishay-kasliwal/Atriveo/issues/4)
@@ -1222,6 +1262,15 @@ Tracked policy work for the required issue → branch → PR → review → merg
 - [ ] Repository policy automation may be planned before app development; application build/test pipelines remain subject to the existing readiness gate.
 
 
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/verification-readiness.md).
+
+- [ ] Plan pinned dependencies, actual CI checks, signed release-secret handling and license notices; do not invent green CI or require nonexistent check contexts.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
 ## M03-03: [Implement crash recovery and safe migrations (#35)](https://github.com/atishay-kasliwal/Atriveo/issues/35)
 
 <!-- atriveo-planning-id: M03-03 -->
@@ -1275,6 +1324,15 @@ Proposed details for evaluation; existing approval gates remain in force. Follow
 
 - [ ] Define and validate recovery for interrupted database/attachment writes, missing payloads and orphaned files without silently discarding recoverable user data.
 - [ ] Use synthetic fixtures to interrupt capture and backup and verify that recovery respects exclusions and privacy purge.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/storage-security.md).
+
+- [ ] Test interruption at encrypted blob staging/rename/SQL commit, purge, migration and restore activation boundaries; preserve the active or last valid dataset without plaintext recovery copies.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## E04: [[Epic] M04: Clipboard monitoring and storage (#5)](https://github.com/atishay-kasliwal/Atriveo/issues/5)
@@ -1370,6 +1428,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/system-design.md).
+
+- [ ] Capture one stable supported multi-format snapshot, recheck sequence tokens, suppress only matching self-writes, bound retries/queues and report skips without payload logs.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
 ## M04-02: [Implement local history persistence and retrieval (#37)](https://github.com/atishay-kasliwal/Atriveo/issues/37)
 
 <!-- atriveo-planning-id: M04-02 -->
@@ -1424,6 +1491,15 @@ Proposed details for evaluation; existing approval gates remain in force. Follow
 - [ ] Treat database records and app-owned attachments as one logical dataset; define a recoverable commit/cleanup protocol so crashes cannot silently leave valid cards pointing at incomplete payloads.
 - [ ] Evaluate SQLite for records/settings and app-managed files for large images/payloads after stack approval; preserve original clipboard representations.
 - [ ] Test interrupted writes, quota failures, missing attachments, restart and recovery on both operating systems.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/storage-security.md).
+
+- [ ] Publish immutable encrypted blobs before committing references; reconcile unreferenced/missing blobs, recheck privacy generation before commit and never expose phantom items on disk-full/denied writes.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## M04-03: [Implement duplicate detection policies (#38)](https://github.com/atishay-kasliwal/Atriveo/issues/38)
@@ -1526,6 +1602,15 @@ Proposed details for evaluation; existing approval gates remain in force. Follow
 
 - [ ] Account for records, attachments and derived caches when enforcing storage budgets; state whether permanent collections and pins have separate quotas.
 - [ ] Expiration removes owned attachments, thumbnails, OCR and search entries without deleting external originals or accidentally removing permanent saved content.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/storage-security.md).
+
+- [ ] Review age/item/byte defaults and explicit pin/permanent versus favorite semantics; when protected data fills quota pause new persistence rather than silently delete it.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## E05: [[Epic] M05: Content classification and categories (#6)](https://github.com/atishay-kasliwal/Atriveo/issues/6)
@@ -2622,6 +2707,16 @@ Proposed details for evaluation; existing approval gates remain in force. Follow
 - [ ] Validate version, checksums, interrupted backup/restore, missing attachments and restored quotas using synthetic fixtures; keep future vault backups separate.
 
 
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/storage-security.md).
+
+- [ ] Capture a supported encrypted database snapshot plus a leased immutable blob manifest; never copy a live .db alone.
+- [ ] Review independently passphrase-protected portable backups, authenticated bounded imports and crash-safe staged restore; exclude private session and future vault; confirm destructive replacement.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
 ## E08: [[Epic] M08: Privacy and security controls (#9)](https://github.com/atishay-kasliwal/Atriveo/issues/9)
 
 <!-- atriveo-planning-id: E08 -->
@@ -2715,6 +2810,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/threat-model.md).
+
+- [ ] Apply supported secret markers and heuristic screening before every persistence/derived path; scan all generated artifacts using synthetic markers and document unavoidable false negatives.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
 ## M08-02: [Implement application exclusions, pause and private sessions (#61)](https://github.com/atishay-kasliwal/Atriveo/issues/61)
 
 <!-- atriveo-planning-id: M08-02 -->
@@ -2768,6 +2872,16 @@ Proposed details for evaluation; existing approval gates remain in force. Follow
 
 - [ ] Private-session payloads remain transient and must not be written to application databases, attachments, indexes, thumbnails, caches, diagnostic logs or recovery queues.
 - [ ] Specify session-end/crash cleanup, exclusions and observable state; document OS swap/crash-dump exposure and avoid claims of guaranteed physical memory erasure.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/system-design.md).
+
+- [ ] Use privacy generations and writer barriers for pause/private/lock transitions; memory-only private content never joins disk dedup, undo, OCR cache, backup or export.
+- [ ] Review restrictive unknown-source behavior when exclusions are active; foreground application is not authoritative clipboard producer identity.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## M08-03: [Implement local data deletion and privacy-safe diagnostics (#62)](https://github.com/atishay-kasliwal/Atriveo/issues/62)
@@ -2825,6 +2939,16 @@ Proposed details for evaluation; existing approval gates remain in force. Follow
 - [ ] Deleting a reference never deletes the user-owned original file. Explain residual exported copies, OS backups and SSD erasure limits; validate with synthetic content.
 
 
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/storage-security.md).
+
+- [ ] Privacy purge bypasses undo, cancels stale jobs/exports and removes records plus derivatives/owned blobs; resume interrupted purge before capture.
+- [ ] Full deletion targets only the selected app dataset and key material; state OS backup/clipboard/export and SSD erasure limits, and never delete original referenced files.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
 ## M08-04: [Enforce offline operation and external-processing consent (#63)](https://github.com/atishay-kasliwal/Atriveo/issues/63)
 
 <!-- atriveo-planning-id: M08-04 -->
@@ -2870,6 +2994,15 @@ M08: Privacy and security controls; priority: critical; labels: privacy, priorit
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/threat-model.md).
+
+- [ ] Keep core UI/assets/OCR offline and optional metadata off; explicitly consent to requests, bound redirects/responses and enforce destination/address policy with DNS-rebinding consideration.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## M08-05: [Prepare responsible vulnerability disclosure process (#64)](https://github.com/atishay-kasliwal/Atriveo/issues/64)
@@ -3024,6 +3157,16 @@ Owner requested a warmer premium/cozy Apple-like finish. [Material direction](ht
 No final design, stack, native material implementation or application development is approved.
 
 
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/platform-compatibility.md).
+
+- [ ] Record macOS build/SDK/CPU evidence for pasteboard accessBehavior availability/denial, stable rich/image/file snapshots, source limitations, Accessibility paste and Keychain lock/update identity.
+- [ ] Prove native decoder restrictions, polling/power behavior, VoiceOver/opaque fallback and offline clean-machine installation before claiming supported versions/architectures.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
 ## M09-02: [Validate Windows clipboard and integration compatibility (#66)](https://github.com/atishay-kasliwal/Atriveo/issues/66)
 
 <!-- atriveo-planning-id: M09-02 -->
@@ -3081,6 +3224,16 @@ Owner requested a warmer premium/cozy Apple-like finish. [Material direction](ht
 - [ ] Do not promise identical Apple material behavior or use app desktop capture to emulate it; keep performance/privacy requirements intact.
 
 No final design, stack, native material implementation or application development is approved.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/platform-compatibility.md).
+
+- [ ] Record Windows build/CPU evidence for WM_CLIPBOARDUPDATE, stable sequence/format reads, secret/history/cloud markers, contention, file lists and SendInput integrity restrictions.
+- [ ] Prove current-user DPAPI/ACL behavior, decoder restrictions, Narrator/high contrast and WebView2 offline installer strategy before claiming supported versions/architectures.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## M09-03: [Implement macOS menu bar, startup and permission guidance (#67)](https://github.com/atishay-kasliwal/Atriveo/issues/67)
@@ -3317,6 +3470,16 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/verification-readiness.md).
+
+- [ ] Ratify draft PRD budgets on named reference systems; measure whole process tree, runtime-inclusive installer, source/polling delay versus capture latency and painted search results.
+- [ ] Record release profile, sample counts, cache/power state, p50/p95/p99, failures/skips, peak memory and realistic 10k/100k/1m payload mixes; no benchmark results exist yet.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
 ## M10-02: [Build unit verification for content and policy logic (#71)](https://github.com/atishay-kasliwal/Atriveo/issues/71)
 
 <!-- atriveo-planning-id: M10-02 -->
@@ -3362,6 +3525,15 @@ M10: Testing and performance; priority: high; labels: testing, priority: high.
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/verification-readiness.md).
+
+- [ ] Plan deterministic classification/dedup, URI, quota, revision/generation and retention policy unit fixtures; no native correctness claim from mocks alone.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## M10-03: [Build integration verification for capture and persistence (#72)](https://github.com/atishay-kasliwal/Atriveo/issues/72)
@@ -3411,6 +3583,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/verification-readiness.md).
+
+- [ ] Cover changing snapshots, privacy-before-write, rollback/missing/orphan blobs, stale OCR, key denial and copy-loop suppression with synthetic data.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
 ## M10-04: [Build application workflow verification (#73)](https://github.com/atishay-kasliwal/Atriveo/issues/73)
 
 <!-- atriveo-planning-id: M10-04 -->
@@ -3456,6 +3637,15 @@ M10: Testing and performance; priority: high; labels: testing, priority: high.
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/verification-readiness.md).
+
+- [ ] Cover first-run activation, full workspace/dock/layout, accessible navigation, search, edits/conflicts, denied paste, bulk cancel and restart on both platforms.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## M10-05: [Validate corruption and unexpected termination recovery (#74)](https://github.com/atishay-kasliwal/Atriveo/issues/74)
@@ -3505,6 +3695,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/verification-readiness.md).
+
+- [ ] Create the interruption-point matrix for staging/rename/SQL commit, purge, backup, restore activation, migration/rotation, corruption and disk-full; preserve prior or complete new state.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
 ## M10-06: [Benchmark large histories and background battery impact (#75)](https://github.com/atishay-kasliwal/Atriveo/issues/75)
 
 <!-- atriveo-planning-id: M10-06 -->
@@ -3550,6 +3749,15 @@ M10: Testing and performance; priority: high; labels: performance, priority: hig
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/verification-readiness.md).
+
+- [ ] Exercise bounded capture/worker queues, 10k/100k/1m histories, large images, sustained rapid copies and whole-process-tree idle/power; report dropped events and cancellation.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## M10-07: [Build security regression and hostile-payload validation (#76)](https://github.com/atishay-kasliwal/Atriveo/issues/76)
@@ -3599,6 +3807,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/verification-readiness.md).
+
+- [ ] Map T01–T15 to adversarial tests: hostile render/decoder inputs, forged commands, tampered streams/import paths, unknown source/key loss and scans for plaintext temp/index/backup artifacts.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
 ## M10-08: [Validate accessibility and localization (#77)](https://github.com/atishay-kasliwal/Atriveo/issues/77)
 
 <!-- atriveo-planning-id: M10-08 -->
@@ -3644,6 +3861,15 @@ M10: Testing and performance; priority: high; labels: accessibility, priority: h
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/verification-readiness.md).
+
+- [ ] Validate actual VoiceOver/Narrator, focus restore, keyboard resize/reorder, dock/global hidden-category search, contrast/transparency/motion, scale, Unicode/IME and locale plan.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## M10-09: [Perform manual macOS release validation (#78)](https://github.com/atishay-kasliwal/Atriveo/issues/78)
@@ -3693,6 +3919,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/verification-readiness.md).
+
+- [ ] Execute and record the macOS platform matrix on supported builds, including signing/notarization, offline install/update, permissions revoke, sleep/lock, files and recovery.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
 ## M10-10: [Perform manual Windows release validation (#79)](https://github.com/atishay-kasliwal/Atriveo/issues/79)
 
 <!-- atriveo-planning-id: M10-10 -->
@@ -3738,6 +3973,15 @@ M10: Testing and performance; priority: high; labels: Windows, priority: high.
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+### Architecture/security review refinement
+
+Proposed design, not implementation or security acceptance. [Review plan](https://github.com/atishay-kasliwal/Atriveo/blob/docs/29-architecture-security/docs/architecture/verification-readiness.md).
+
+- [ ] Execute and record the Windows platform matrix on supported builds, including signing, WebView2 offline install/update, integrity-restricted paste, sleep/lock, files and recovery.
+
+Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
 ## E11: [[Epic] M11: Public beta (#12)](https://github.com/atishay-kasliwal/Atriveo/issues/12)

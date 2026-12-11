@@ -19,7 +19,7 @@ All proposals remain unapproved unless explicitly marked owner-directed. Review 
 | D11 | Ordinary history encryption | Compare at-rest encryption versus OS protections, key availability and backup limits | M02-04 |
 | D12 | Telemetry/update policy | Prefer no telemetry; decide explicit update network behavior and signing funding | M08-04, M09-05 |
 | D13 | Accessibility/locales | Set supported launch languages and accessibility acceptance matrix | M01-04, M10-08 |
-| D14 | Stack and architecture | Evaluate only after product/design approval; no preferred stack selected | M02-01/02 |
+| D14 | Stack and architecture | Owner approved Tauri 2/Rust/React+TypeScript/SQLite+FTS5/local attachments; architecture ADR 0002/0003 remain proposed | M02-01/02 |
 | D15 | Security ownership | Appoint disclosure contact, independent vault reviewers and incident owner | M08-05, M13-01/02 |
 | D16 | Naming/trademark and scope validation | Validate Atriveo name availability and seven-category usability with target users; do not claim legal clearance | M00-01/02 |
 
@@ -50,4 +50,8 @@ No risk above is filed as an existing bug. No defects in the unbuilt clipboard a
 
 ## Storage candidates and diagram governance update
 
-The proposed local-storage flow is documented in [flowchart.md](flowchart.md). SQLite/FTS5, app-managed attachments and SQLCipher Community remain evaluation candidates. Database/attachment consistency, full-set backups, derived-data cleanup and transient private sessions now have explicit issue acceptance criteria. The chart and related requirements/issues must change together whenever the plan changes; a chart cannot waive approval gates.
+The proposed local-storage flow is documented in [flowchart.md](flowchart.md). SQLite/FTS5 and app-managed attachments are approved baseline choices; SQLCipher Community and authenticated attachment encryption remain proposals in ADR 0003. Database/attachment consistency, full-set backups, derived-data cleanup and transient private sessions now have explicit issue acceptance criteria. The chart and related requirements/issues must change together whenever the plan changes; a chart cannot waive approval gates.
+
+## Architecture review risks and decisions
+
+[Threats T01–T15](../architecture/threat-model.md) now map controls and acceptance evidence to existing issues. Review key-loss/portable backup recovery, transient-file coverage, valid-dataset replay, native decoder restrictions, source ambiguity and pasteboard permissions explicitly. No residual risk is accepted merely by writing this package. The [readiness checklist](../architecture/verification-readiness.md) tracks default quotas/retention, supported OS/CPU matrix, exact bindings/providers/licenses, security/signing owners and remaining design validation. No new bugs are asserted.

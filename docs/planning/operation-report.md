@@ -173,3 +173,7 @@ Owner selected 01 for light, 02 for dark and the integrated bottom treatment fro
 ## Stack approval — 2026-12-10
 
 Owner accepted the recommended stack; ADR 0001 and the approval register, flowchart, PRD, roadmap and manifest now record the baseline. Current scope is documentation/architecture planning, with issue #28 retained open until its remaining comparison/platform evidence is satisfied. No production code or native performance evidence is claimed. GitHub publication must be verified separately.
+
+## Architecture/security planning revision — 2026-12-10
+
+Prepared eight architecture/security documents including two proposed ADRs, refined 26 existing issues without creating duplicate issues or changing native blockers, and synchronized flowchart, PRD, roadmap, risks, manifest and inventories. This is a proposal for review; native tests, benchmarks and independent audit have not occurred. Actual GitHub publication and verification results are reported in the linked PR rather than assumed by this local record. No production application code was written.

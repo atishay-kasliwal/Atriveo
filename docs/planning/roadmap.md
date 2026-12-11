@@ -43,12 +43,16 @@ M01 revision 2 adds a [tinted-glass material study](../design/material-direction
 
 ## Broader visual review
 
-The owner requested 10–15 different experiments before finalization. [Twelve original directions](../design/experiments/README.md) now vary material, tint, geometry, typography, card treatment and density while retaining the required workspace behavior. Shortlist three and validate refinements before #27; the earlier A/B/C preference is not a selection.
+The owner requested 10–15 different experiments before finalization. [Twelve original directions](../design/experiments/README.md) now vary material, tint, geometry, typography, card treatment and density while retaining the required workspace behavior. The owner selected and approved the revised Pearl/Smoked pair; retain remaining interaction/accessibility/platform validation.
 
 ## Selected theme pair
 
-The owner selected [Pearl Glass light and Smoked Glass dark](../design/selected/README.md) with the integrated full-width bottom rail from experiments 04/06. Theme switching preserves layout and actions; platform chrome is independent of theme. Final component/state, accessibility and platform validation and #27 approval remain pending.
+The owner selected [Pearl Glass light and Smoked Glass dark](../design/selected/README.md) with the integrated full-width bottom rail from experiments 04/06. Theme switching preserves layout and actions; platform chrome is independent of theme. The revised visual pair is owner approved; component/state, accessibility and platform validation remains outstanding.
 
 ## Stack approval handoff
 
 Owner accepted Tauri 2 / Rust / React+TypeScript / SQLite+FTS5 / app-managed attachments on 2026-12-10; see [ADR 0001](../architecture/decisions/0001-desktop-stack.md). Current stage: M02 architecture/security and backlog refinement. Outstanding interactive/accessibility/platform design validation is not claimed complete. No application development before #32 approval.
+
+## Architecture/security review handoff
+
+[Proposed system/storage/threat/platform plans](../architecture/README.md) and [verification/readiness checklist](../architecture/verification-readiness.md) refine M02 and existing implementation/test issues. Existing native blocker relationships are unchanged. ADR 0002/0003 require review; no development, cryptographic dependency or platform-validation completion is implied. Implementation slices follow milestone dependencies after explicit #32 approval.
