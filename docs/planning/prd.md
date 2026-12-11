@@ -98,3 +98,17 @@ Review [the architecture package](../architecture/README.md) under #29–#32. Pr
 ## Architecture acceptance and readiness refinement
 
 The owner accepted ADR 0002/0003 as architecture directions and selected Apache-2.0. [Readiness review](readiness-review.md) and [implementation backlog](implementation-backlog.md) separate the proposed synthetic foundation from capture/persistence/release gates. Numeric retention defaults and initial support targets remain proposals. Development authorization is still pending; no feature runtime evidence is inferred from approval.
+
+## Proposed credential manager expansion (pending owner review)
+
+The owner requested on 2026-12-11 a plan for two credential modules inside this application and repository (#124). This section is a **proposal**. The launch scope above, including "Passwords: roadmap only in v1", is unchanged, and the modules never block the stable clipboard release.
+
+- **Password manager**, with Bitwarden as a functional reference only: encrypted vault, multiple accounts per site, master password, Touch ID and Windows Hello, auto-lock, generator, secure notes, strength and reuse analysis, browser form detection, save and update prompts, autofill, passkeys, imports from Chrome, Firefox and Bitwarden, encrypted backup and restore, and optional encrypted device sync.
+- **Developer secrets manager**, with Infisical as a functional reference and Gitleaks rules for detection: encrypted API keys, local detection and provider identification, a save prompt for detected credentials, provider/project/environment organization, `.env` import and export, secure copy with auto-clear, expiry and rotation reminders, duplicate detection, optional provider validation, CLI and shell, process injection, VS Code and Cursor, and controlled access for AI coding agents and MCP clients.
+- **Shared security core**: isolated vault storage and keys, Argon2id, OS keychain and biometrics, session expiry, an authorization broker, strict browser origin checks, no plaintext in logs or history, and no external transmission without consent.
+
+Rules carried over from this PRD: core use stays free, offline and accountless; vault data never joins ordinary history, search or backups; detection is never described as complete; established cryptographic libraries only; independent threat-model and encryption review before implementation.
+
+**Proposed change needing owner decision (D17):** the current rule says the vault has no capture path from clipboard history. The plan proposes an optional, user-confirmed save prompt for detected credentials. Nothing would ever be saved automatically. Until the owner approves it, the existing rule stands.
+
+Plan, research and licensing: [credential manager plan](credential-manager/README.md). Bitwarden code is GPL-3.0 or source-available and is not reused ([license review](credential-manager/license-review.md)).

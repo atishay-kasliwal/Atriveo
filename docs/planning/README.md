@@ -12,6 +12,7 @@ Published to [atishay-kasliwal/Atriveo](https://github.com/atishay-kasliwal/Atri
 - [Decisions and risk register](decisions-and-risks.md)
 - [License options](license-evaluation.md)
 - [Verified creation report and all 104 issue links](operation-report.md)
+- [Proposed credential manager plan](credential-manager/README.md) (password manager and developer secrets, pending owner review)
 - [Public Project board](https://github.com/users/atishay-kasliwal/projects/1)
 - [Main-site retirement summary](retirement-evidence/README.md)
 

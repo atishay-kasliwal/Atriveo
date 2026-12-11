@@ -1,0 +1,4299 @@
+{
+ "plan": "Credential manager expansion",
+ "tracking_issue": 124,
+ "status": "proposed; implementation blocked",
+ "epics": [
+  {
+   "id": "VE1",
+   "number": 127,
+   "title": "[Epic] Credential manager: Research and architecture",
+   "milestone": "M13: Secure credential vault",
+   "objective": "Study the reference repositories (Bitwarden clients, Infisical, Gitleaks), settle licensing and reuse, confirm platform feasibility and propose the architecture and technology choices that every later credential epic depends on.",
+   "reused": [
+    "#96 (browser extension planning) feeds the browser compatibility work in Epic 4.",
+    "#94 (sync research) and #97 (MCP planning) feed Epics 9 and 6."
+   ]
+  },
+  {
+   "id": "VE2",
+   "number": 128,
+   "title": "[Epic] Credential manager: Shared security infrastructure",
+   "milestone": "M13: Secure credential vault",
+   "objective": "Build the one security core that both the password manager and the developer secrets manager use: isolated encrypted vault storage, key derivation and key hierarchy, OS keychain and biometric integration, session expiry, an authorization broker, a secure local IPC channel, secure clipboard handling and leak-proof logging.",
+   "reused": [
+    "#92 (implement isolated encrypted vault) is decomposed by this epic and Epics 3 and 5. Its acceptance is met when these children are done.",
+    "#90 and #91 (independent threat-model and encryption reviews) are blocking gates for every implementation child."
+   ]
+  },
+  {
+   "id": "VE3",
+   "number": 129,
+   "title": "[Epic] Credential manager: Password manager",
+   "milestone": "M16: Password manager",
+   "objective": "Deliver every password management feature as an individual issue: vault items, multiple accounts per site, master password, Touch ID and Windows Hello, auto-lock, generator, secure notes, strength and reuse analysis, browser form detection, save and update prompts, autofill, passkeys and imports.",
+   "reused": [
+    "Encrypted backup and restoration are tracked in Epic 9 (V9-01, V9-02) and scheduled in M16.",
+    "Optional encrypted device sync is tracked in Epic 9 (V9-05 to V9-07)."
+   ]
+  },
+  {
+   "id": "VE4",
+   "number": 130,
+   "title": "[Epic] Credential manager: Browser extension",
+   "milestone": "M17: Browser extension and autofill",
+   "objective": "Build a companion browser extension that talks securely to the desktop app, which stays responsible for vault management. Cover browser compatibility, the extension platform, pairing, strict origin validation, the extension UI, optional API key detection during explicit user actions, store distribution and hardening.",
+   "reused": [
+    "#96 is the architecture and permission plan this epic depends on.",
+    "Form detection, save/update, autofill and passkeys are password features tracked in Epic 3 (V3-10 to V3-13) and scheduled in M17."
+   ]
+  },
+  {
+   "id": "VE5",
+   "number": 131,
+   "title": "[Epic] Credential manager: Developer secrets manager",
+   "milestone": "M18: Developer secrets manager",
+   "objective": "Deliver encrypted API key storage, local detection of keys and tokens with Gitleaks-derived rules, provider identification, a save prompt for detected credentials, organization by provider, project and environment, .env import and export, secure copying, expiry tracking, rotation reminders, duplicate detection and optional provider validation.",
+   "reused": [
+    "#60 stays the v1 owner of excluding secrets from ordinary history. The detection engine here must not block #60.",
+    "Secure copy and clipboard clearing reuse the shared mechanism in V2-08."
+   ]
+  },
+  {
+   "id": "VE6",
+   "number": 132,
+   "title": "[Epic] Credential manager: Developer integrations",
+   "milestone": "M19: Developer integrations",
+   "objective": "Connect developer secrets to the places developers work: a CLI, shell integration, secure injection into authorized processes, VS Code and Cursor, and controlled access for Codex, Claude Code and other MCP clients.",
+   "reused": [
+    "#97 (selected-content MCP plan) is a blocking dependency for agent and MCP work."
+   ]
+  },
+  {
+   "id": "VE7",
+   "number": 133,
+   "title": "[Epic] Credential manager: User interface and experience",
+   "milestone": "M13: Secure credential vault",
+   "objective": "Integrate both modules into the approved Pearl light / Smoked dark workspace: the vault category, lock states, unlock and recovery flows, item details, save and authorization prompts, developer secrets navigation and a security health view. Design approval comes before any production UI.",
+   "reused": [
+    "#26 explored locked vault roadmap states and is the starting point.",
+    "#25 accessibility patterns apply to every credential screen."
+   ]
+  },
+  {
+   "id": "VE8",
+   "number": 134,
+   "title": "[Epic] Credential manager: Security and testing",
+   "milestone": "M21: Credential security validation",
+   "objective": "Threat-model every new surface, build automated security tests, prove there is no credential leakage, run penetration tests and obtain independent security review before any credential feature reaches users.",
+   "reused": [
+    "#90 (vault threat model review) and #91 (encryption and key lifecycle review) are the design-stage gates.",
+    "#93 validates vault import/export and recovery.",
+    "#64 provides the vulnerability disclosure process."
+   ]
+  },
+  {
+   "id": "VE9",
+   "number": 135,
+   "title": "[Epic] Credential manager: Backup and synchronization",
+   "milestone": "M20: Credential import and synchronization",
+   "objective": "Encrypted vault backup and restoration, an import framework, schema migration and optional end-to-end encrypted device synchronization with no compulsory account or server.",
+   "reused": [
+    "#94 (sync research) blocks sync design. #93 validates import/export and recovery.",
+    "Ordinary history backups (#59) never include vault data."
+   ]
+  }
+ ],
+ "issues": [
+  {
+   "id": "V1-01",
+   "number": 136,
+   "epic": "VE1",
+   "epic_number": 127,
+   "title": "Study Bitwarden clients architecture and map reusable patterns",
+   "milestone": "M13: Secure credential vault",
+   "priority": "high",
+   "complexity": "L",
+   "gate": "research",
+   "labels": [
+    "research",
+    "architecture",
+    "area: password manager",
+    "priority: high"
+   ],
+   "blocked_by": [],
+   "objective": "Study bitwarden/clients and bitwarden/sdk-internal end to end and record which architectural patterns Atriveo should adopt, adapt or avoid for the password manager, extension and desktop integration.",
+   "requirements": [
+    "Map the client structure: `apps/` (browser, desktop, cli, web), `libs/` (key-management, vault, auth, importer, autofill) and `apps/desktop/desktop_native` (biometric, proxy, autofill_provider, windows_plugin_authenticator, secure_memory, process_isolation, chromium_importer).",
+    "Document the key hierarchy (master password KDF, stretched master key, user symmetric key, item encryption) and how the SDK crates (`bitwarden-crypto`, `bitwarden-vault`, `bitwarden-generators`, `bitwarden-fido`, `bitwarden-importers`, `bitwarden-exporters`) separate concerns.",
+    "Document desktop-to-extension communication (native messaging proxy, key exchange, biometric unlock through the desktop app).",
+    "Document autofill design: form detection, fill orchestration, inline menu, iframe and origin rules, passkey (FIDO2) interception.",
+    "Classify each pattern as adopt, adapt or avoid for a local-first, accountless app, with reasons."
+   ],
+   "technical": [
+    "Atriveo has no server, so Bitwarden's server-synced key wrapping and organization sharing do not apply directly.",
+    "Record Rust-native equivalents for each crate area so later ADRs can choose dependencies."
+   ],
+   "security": [
+    "Clean-room rule: describe patterns in our own words; do not copy GPL-3.0, Bitwarden License or SDK License code into this Apache-2.0 repository (see V1-04).",
+    "Note Bitwarden's published security assessments and threat assumptions as inputs to #90."
+   ],
+   "platform": [],
+   "acceptance": [
+    "`docs/planning/credential-manager/reference-research.md` covers every area listed above with source links to specific paths.",
+    "An adopt/adapt/avoid table exists for at least: key hierarchy, unlock, auto-lock, autofill, native messaging, passkeys, import/export, generator.",
+    "No code or verbatim text is copied from Bitwarden sources."
+   ],
+   "testing": [
+    "Documentation review for accuracy against the referenced source paths at a recorded commit.",
+    "Owner review of the adopt/adapt/avoid table."
+   ]
+  },
+  {
+   "id": "V1-02",
+   "number": 137,
+   "epic": "VE1",
+   "epic_number": 127,
+   "title": "Study Infisical secrets model, CLI injection and integrations",
+   "milestone": "M13: Secure credential vault",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "research",
+   "labels": [
+    "research",
+    "architecture",
+    "area: developer secrets",
+    "priority: high"
+   ],
+   "blocked_by": [],
+   "objective": "Study Infisical (MIT outside `ee/`) and the Infisical CLI to define Atriveo's local model for projects, environments, folders, secret references, injection and rotation.",
+   "requirements": [
+    "Document the project → environment → folder path → secret model and how environments (development, staging, production, custom) are represented.",
+    "Document CLI flows: login, `run -- <command>` environment injection, export, `.env` handling and secret scanning.",
+    "Document secret versioning, tags, reminders, rotation and integrations (IDE, CI, Kubernetes) and decide which have a local-first equivalent.",
+    "Identify server-only features that do not apply to an accountless desktop app."
+   ],
+   "technical": [
+    "Infisical is a server product; Atriveo is local. Treat Infisical as a functional reference and design local equivalents.",
+    "Note which parts are MIT and which live under `ee/` with a different license."
+   ],
+   "security": [
+    "Record how Infisical avoids printing secret values in CLI output and logs; carry equivalent rules into V6-01 and V6-02.",
+    "Note environment-variable exposure limits on each OS for injected processes."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Reference research document has an Infisical section with source links.",
+    "A proposed local data model for projects, environments and folders is drafted for V5-05 and V5-06.",
+    "Server-only features are listed as out of scope or future."
+   ],
+   "testing": [
+    "Documentation review against cited Infisical paths at a recorded commit."
+   ]
+  },
+  {
+   "id": "V1-03",
+   "number": 138,
+   "epic": "VE1",
+   "epic_number": 127,
+   "title": "Evaluate Gitleaks rules and detection engine for local credential detection",
+   "milestone": "M13: Secure credential vault",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "research",
+   "labels": [
+    "research",
+    "security",
+    "area: developer secrets",
+    "priority: high"
+   ],
+   "blocked_by": [],
+   "objective": "Decide how Atriveo detects API keys and tokens locally, using the Gitleaks (MIT) rule set and detection approach as the reference.",
+   "requirements": [
+    "Inventory the Gitleaks rule format (`config/gitleaks.toml`: id, regex, keywords, entropy, allowlists, secretGroup) and the rules for OpenAI, Anthropic, GitHub, AWS, Stripe and Cloudflare.",
+    "Assess porting options: (a) translate rules into a Rust rule pack, (b) embed a Go binary, (c) write our own. Recommend one.",
+    "Check regex compatibility between Go RE2 syntax and the Rust `regex` crate for every imported rule.",
+    "Define the latency budget for scanning a clipboard event and a rule update and versioning process."
+   ],
+   "technical": [
+    "Gitleaks is designed for repositories and files; clipboard scanning needs per-event, bounded-time matching on short strings.",
+    "Keyword prefilters and entropy thresholds matter more for short inputs; measure false positives on synthetic corpora."
+   ],
+   "security": [
+    "Detection is best effort and will miss secrets; the UI must never claim complete detection.",
+    "Rule packs must load from the signed app bundle only, never from the network at runtime."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Recommendation recorded with measured compatibility (count of rules that port cleanly versus need rewriting).",
+    "Latency and false-positive measurements on a synthetic corpus are documented.",
+    "MIT notice obligations for adapted rules are listed in V1-04."
+   ],
+   "testing": [
+    "Prototype benchmark in a scratch branch (not merged) using synthetic tokens only.",
+    "Synthetic corpus of valid-format fake keys plus look-alike non-secrets."
+   ]
+  },
+  {
+   "id": "V1-04",
+   "number": 139,
+   "epic": "VE1",
+   "epic_number": 127,
+   "title": "Review licensing compatibility and third-party reuse for credential modules",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "research",
+   "labels": [
+    "research",
+    "documentation",
+    "area: vault",
+    "priority: critical"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-01",
+     "number": 136
+    },
+    {
+     "id": "V1-02",
+     "number": 137
+    },
+    {
+     "id": "V1-03",
+     "number": 138
+    }
+   ],
+   "objective": "Record what Atriveo (Apache-2.0) may reuse from each reference and candidate component, and set a clean-room contribution rule for the credential modules.",
+   "requirements": [
+    "Bitwarden clients: GPL-3.0 by default and Bitwarden License v1.0 under `bitwarden_license/`. Bitwarden SDK: GPL-3.0 or the Bitwarden SDK License v2.0, which limits use to apps that work with Bitwarden servers. Record that neither can be incorporated into Apache-2.0 Atriveo.",
+    "Infisical and Infisical CLI: MIT outside `ee/`. Record notice requirements and that `ee/` must not be used.",
+    "Gitleaks: MIT. Record attribution for adapted rules.",
+    "Candidate data and libraries: zxcvbn (password strength), EFF diceware word lists (CC BY 3.0 US), Public Suffix List (MPL-2.0), WebAuthn/CTAP libraries, Argon2 implementations.",
+    "Trademarks: no Bitwarden, Infisical or provider logos or names used as branding; provider names appear only as factual labels.",
+    "Interoperability: reading documented export formats (Bitwarden JSON, Chrome/Firefox CSV) is allowed and does not require copying code."
+   ],
+   "technical": [
+    "Update `scripts/check-licenses.mjs` allowlist proposals only through dependency intake (V1-08)."
+   ],
+   "security": [
+    "Contributors must not paste code from GPL or source-available projects; the PR template gets a credential-module note."
+   ],
+   "platform": [],
+   "acceptance": [
+    "`docs/planning/credential-manager/license-review.md` published with a reuse table and the clean-room rule.",
+    "Each candidate dependency has a license verdict and notice requirement.",
+    "Owner confirms the clean-room rule."
+   ],
+   "testing": [
+    "Read license files directly from each upstream repository at a recorded commit."
+   ]
+  },
+  {
+   "id": "V1-05",
+   "number": 140,
+   "epic": "VE1",
+   "epic_number": 127,
+   "title": "Propose credential manager architecture and module boundaries (ADR 0005)",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "L",
+   "gate": "research",
+   "labels": [
+    "architecture",
+    "security",
+    "area: vault",
+    "priority: critical"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-01",
+     "number": 136
+    },
+    {
+     "id": "V1-02",
+     "number": 137
+    },
+    {
+     "id": "V1-03",
+     "number": 138
+    },
+    {
+     "id": "V1-04",
+     "number": 139
+    },
+    {
+     "id": "V1-06",
+     "number": 141
+    }
+   ],
+   "objective": "Write ADR 0005 proposing how the vault core, password manager, developer secrets manager, browser extension, CLI/IDE/agent clients and sync fit into the existing Tauri/Rust app, with trust boundaries and data flows.",
+   "requirements": [
+    "Define Rust modules: `vault::store`, `vault::keys`, `vault::session`, `vault::broker`, `vault::ipc`, `vault::clipboard`, `vault::detect`, plus password and secrets feature modules.",
+    "Define the isolation from ordinary history: separate database file, keys, search, backups, logs and UI commands.",
+    "Define the detected-secret path from clipboard capture: exclusion from history first, optional in-memory save prompt second (owner decision D17).",
+    "Define client types (extension, CLI, IDE, agent/MCP), how each authenticates and what each can request.",
+    "Define what the UI process may see versus what stays in the Rust core."
+   ],
+   "technical": [
+    "Reuse ADR 0004 primitives where suitable (SQLCipher, XChaCha20-Poly1305 streams, Keychain/DPAPI) but with independent vault keys.",
+    "Keep the clipboard foundation untouched except a narrow hook for the detection result."
+   ],
+   "security": [
+    "Every boundary in the ADR maps to a threat in V8-01 and #90.",
+    "Default deny: no client can read a secret without an explicit grant."
+   ],
+   "platform": [],
+   "acceptance": [
+    "ADR 0005 published with diagrams consistent with the flowchart proposals.",
+    "ADR is marked proposed until owner approval; approval is recorded on this issue.",
+    "ADR lists every open decision it depends on."
+   ],
+   "testing": [
+    "Architecture review against threat model V8-01 and existing ADRs 0002–0004."
+   ]
+  },
+  {
+   "id": "V1-06",
+   "number": 141,
+   "epic": "VE1",
+   "epic_number": 127,
+   "title": "Validate platform feasibility for biometrics, keychain access control and passkey providers",
+   "milestone": "M13: Secure credential vault",
+   "priority": "high",
+   "complexity": "L",
+   "gate": "research",
+   "labels": [
+    "research",
+    "macOS",
+    "Windows",
+    "area: vault",
+    "priority: high"
+   ],
+   "blocked_by": [],
+   "objective": "Confirm on real macOS and Windows machines what the OS lets a Tauri app do for biometric unlock, protected key storage, passkey provision and browser messaging.",
+   "requirements": [
+    "macOS: Keychain items with biometric access control (LocalAuthentication, data-protection keychain, required entitlements and signing), behavior on biometric enrollment change.",
+    "Windows: Windows Hello (UserConsentVerifier and KeyCredentialManager options), DPAPI wrapping, behavior without Hello hardware.",
+    "Passkeys: macOS credential provider extension (AuthenticationServices) and the Windows plugin authenticator API; minimum OS versions; packaging needs for a Tauri app.",
+    "Native messaging host registration for each browser on each OS, and Safari web extension packaging inside a macOS app.",
+    "Document what requires a signed build (#64) and what works in development builds."
+   ],
+   "technical": [
+    "Bitwarden ships `autofill_provider`, `win_webauthn` and `windows_plugin_authenticator` in desktop_native, which shows third-party providers are possible; we still need our own evidence.",
+    "Record minimum supported OS versions as an input to decision D04."
+   ],
+   "security": [
+    "Record which operations an attacker running as the same user can perform without biometric prompts."
+   ],
+   "platform": [
+    "macOS and Windows each get a separate feasibility table; do not assume parity."
+   ],
+   "acceptance": [
+    "Feasibility tables per OS with tested versions, hardware and results.",
+    "Unsupported features are stated, not promised.",
+    "Signing and entitlement requirements are linked to #64."
+   ],
+   "testing": [
+    "Throwaway spike apps on macOS and Windows with synthetic keys only; results recorded, spikes not merged."
+   ]
+  },
+  {
+   "id": "V1-07",
+   "number": 142,
+   "epic": "VE1",
+   "epic_number": 127,
+   "title": "Assess developer tooling integration feasibility",
+   "milestone": "M13: Secure credential vault",
+   "priority": "medium",
+   "complexity": "M",
+   "gate": "research",
+   "labels": [
+    "research",
+    "area: developer integrations",
+    "priority: medium"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-02",
+     "number": 137
+    }
+   ],
+   "objective": "Confirm how a CLI, shell integration, VS Code and Cursor extension and an MCP server can be distributed and talk to the desktop app on both platforms.",
+   "requirements": [
+    "CLI distribution: bundled with the desktop app versus separate (Homebrew, winget), and PATH setup.",
+    "VS Code Marketplace and Open VSX (used by Cursor) publishing requirements.",
+    "MCP transports (stdio and local HTTP) used by Codex, Claude Code and other clients, and how each client launches servers.",
+    "Local IPC options: Unix domain sockets with peer credential checks on macOS, named pipes with ACLs and client process ID on Windows."
+   ],
+   "technical": [
+    "Prefer one Rust IPC protocol used by all clients."
+   ],
+   "security": [
+    "Record how each client can be identified and what spoofing is possible for a same-user process."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Feasibility notes per integration with a recommended distribution path.",
+    "Risks feed into V8-01."
+   ],
+   "testing": [
+    "Documentation review; optional spike with a synthetic echo service."
+   ]
+  },
+  {
+   "id": "V1-08",
+   "number": 143,
+   "epic": "VE1",
+   "epic_number": 127,
+   "title": "Record technology decisions and dependency intake for credential modules",
+   "milestone": "M13: Secure credential vault",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "research",
+   "labels": [
+    "architecture",
+    "security",
+    "area: vault",
+    "priority: high"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    },
+    {
+     "id": "V1-06",
+     "number": 141
+    },
+    {
+     "id": "V1-07",
+     "number": 142
+    }
+   ],
+   "objective": "Select and pin the libraries for the credential modules through the existing dependency intake process, as a proposal for owner approval.",
+   "requirements": [
+    "KDF: Argon2id implementation and parameters (memory, iterations, parallelism) with a calibration plan per device.",
+    "Strength estimation: zxcvbn port. Word list for passphrases.",
+    "Public Suffix List handling for origin matching.",
+    "WebAuthn/passkey library for the extension and desktop, if any.",
+    "Browser extension toolchain (TypeScript, build per browser) with no remote code.",
+    "Native messaging and IPC framing, serialization and schema versioning."
+   ],
+   "technical": [
+    "Follow `docs/architecture/dependency-intake.md` and the 14-day version policy from ADR 0004."
+   ],
+   "security": [
+    "Prefer audited, widely used crates; record audit status and maintainers.",
+    "No build-time downloads."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Dependency intake record with versions, licenses and review notes.",
+    "License allowlist changes proposed (not applied) where needed.",
+    "Owner approval recorded before any dependency is added."
+   ],
+   "testing": [
+    "Inspect crate archives offline as done for ADR 0004; license check dry run."
+   ]
+  },
+  {
+   "id": "V2-01",
+   "number": 144,
+   "epic": "VE2",
+   "epic_number": 128,
+   "title": "Implement isolated encrypted vault storage",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "privacy",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    },
+    {
+     "id": "V1-08",
+     "number": 143
+    },
+    {
+     "id": "#90",
+     "number": 90
+    },
+    {
+     "id": "#91",
+     "number": 91
+    }
+   ],
+   "objective": "Create the vault's own encrypted database and storage lifecycle, fully separate from ordinary clipboard history.",
+   "requirements": [
+    "Separate SQLCipher database file and directory for the vault with its own random key.",
+    "Item records with typed fields; secret fields sealed per item (XChaCha20-Poly1305) so they are decrypted only on reveal, copy, fill or inject.",
+    "No vault content in ordinary FTS indexes. Vault search covers names, URLs and other non-secret metadata only, inside the vault database.",
+    "Crash-safe writes, integrity checks and a read-only recovery mode that never overwrites data.",
+    "Schema versioning hook for V9-04."
+   ],
+   "technical": [
+    "Reuse ADR 0004 bindings but never share keys, files or connections with history storage.",
+    "Decide metadata that must also be encrypted (titles, URLs) under #91."
+   ],
+   "security": [
+    "Plaintext scan of database, WAL, temp files and app directories with synthetic markers.",
+    "Wrong key and damaged files fail closed without modifying data."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Vault database opens only with the vault key; history keys cannot open it and vice versa.",
+    "Synthetic secret markers never appear in plaintext on disk.",
+    "History search, backup and deletion code paths have no access to vault storage."
+   ],
+   "testing": [
+    "Rust unit and integration tests: round trip, tamper, wrong key, crash during write.",
+    "CI plaintext scans on macOS and Windows."
+   ]
+  },
+  {
+   "id": "V2-02",
+   "number": 145,
+   "epic": "VE2",
+   "epic_number": 128,
+   "title": "Implement vault key hierarchy and master password key derivation",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    },
+    {
+     "id": "V1-08",
+     "number": 143
+    },
+    {
+     "id": "#90",
+     "number": 90
+    },
+    {
+     "id": "#91",
+     "number": 91
+    }
+   ],
+   "objective": "Implement the reviewed key hierarchy: master password → Argon2id → key-encryption key → random vault key → per-item keys.",
+   "requirements": [
+    "Argon2id with parameters calibrated per device and stored with the vault header; upgrade path when parameters increase.",
+    "Random 256-bit vault key wrapped by the master-password-derived key and, optionally, by the OS-protected device key (V2-03).",
+    "Change master password re-wraps the vault key without re-encrypting every item.",
+    "Key rotation re-encrypts items in the background with resumable progress.",
+    "Domain separation for every derived key (HKDF with distinct info labels)."
+   ],
+   "technical": [
+    "No custom cryptography; only primitives approved in V1-08 and reviewed in #91.",
+    "Keep key material in Rust; the UI never receives keys."
+   ],
+   "security": [
+    "Known-answer tests for KDF and wrapping.",
+    "Memory zeroization per V2-10; document limits (swap, crash dumps)."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Unlock with the correct password succeeds; incorrect password fails in constant-time comparison paths.",
+    "Changing the master password keeps all items readable and old password fails.",
+    "Interrupted rotation resumes without data loss."
+   ],
+   "testing": [
+    "KATs, property tests for wrap/unwrap, interruption tests, timing sanity checks."
+   ]
+  },
+  {
+   "id": "V2-03",
+   "number": 146,
+   "epic": "VE2",
+   "epic_number": 128,
+   "title": "Integrate OS keychain and biometric-protected device keys",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "macOS",
+    "Windows",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-02",
+     "number": 145
+    },
+    {
+     "id": "V1-06",
+     "number": 141
+    }
+   ],
+   "objective": "Store a device unlock key in the macOS Keychain and Windows protected storage so biometric unlock can release the vault key without the master password.",
+   "requirements": [
+    "macOS: Keychain item with biometric access control (current biometry set), device-only, no iCloud sync.",
+    "Windows: Windows Hello-gated key (KeyCredentialManager or UserConsentVerifier plus DPAPI) per the V1-06 recommendation.",
+    "Separate keychain service names and items from ordinary history keys (ADR 0004).",
+    "Invalidate the device key when biometrics change, when the user disables biometrics or after N days without master password entry (configurable)."
+   ],
+   "technical": [
+    "Biometric access control on macOS needs the data-protection keychain and signing entitlements (#64).",
+    "Provide a clear fallback when hardware or enrollment is missing."
+   ],
+   "security": [
+    "Biometric unlock is a convenience layer; the master password remains required after restart policy windows and for sensitive actions (V3-04)."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Vault unlocks with Touch ID / Windows Hello after the master password was entered once.",
+    "Biometric enrollment change forces master password entry.",
+    "Removing the keychain item never corrupts the vault; master password still works."
+   ],
+   "testing": [
+    "CI keychain/DPAPI tests with throwaway items; manual biometric tests on real hardware per OS."
+   ]
+  },
+  {
+   "id": "V2-04",
+   "number": 147,
+   "epic": "VE2",
+   "epic_number": 128,
+   "title": "Implement session lifecycle and automatic expiration engine",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-02",
+     "number": 145
+    }
+   ],
+   "objective": "Provide one lock-state engine that both modules use: unlocked sessions expire on timers and OS events, and every grant ends at lock.",
+   "requirements": [
+    "Lock triggers: idle timeout, absolute timeout, system sleep, screen lock, user switch, app quit, manual lock.",
+    "On lock: drop decrypted keys and cached secrets, revoke session grants (V2-05), clear vault UI state.",
+    "Generation barrier so in-flight operations started before lock cannot complete after lock.",
+    "Expose lock state to the UI and to clients without exposing secrets."
+   ],
+   "technical": [
+    "Use OS notifications for sleep/screen lock on each platform; document gaps."
+   ],
+   "security": [
+    "Fail locked on any error in the lock engine."
+   ],
+   "platform": [
+    "macOS: workspace and distributed notifications for sleep and screen lock. Windows: WTS session notifications and power broadcast."
+   ],
+   "acceptance": [
+    "Each trigger locks within the documented time on both platforms.",
+    "No decrypted secret is reachable after lock (tested through IPC and UI commands).",
+    "Operations racing with lock fail safely."
+   ],
+   "testing": [
+    "Unit tests with a fake clock; integration tests for OS events; race tests."
+   ]
+  },
+  {
+   "id": "V2-05",
+   "number": 148,
+   "epic": "VE2",
+   "epic_number": 128,
+   "title": "Implement secret access broker and explicit authorization policy",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "privacy",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-01",
+     "number": 144
+    },
+    {
+     "id": "V2-04",
+     "number": 147
+    }
+   ],
+   "objective": "Route every secret access (UI reveal, copy, autofill, CLI, IDE, agent, injection) through one broker that enforces explicit, scoped, time-limited user authorization.",
+   "requirements": [
+    "Grant model: client identity, item or project/environment scope, action (read metadata, fill, copy, inject), duration, single-use option.",
+    "User prompts in the desktop app for new grants; remember choices only when the user opts in.",
+    "Revocation from settings and on lock.",
+    "Metadata-only audit log (client, item ID, action, time, outcome) with no secret values; local only, user-clearable."
+   ],
+   "technical": [
+    "Broker lives in the Rust core; clients never talk to storage directly.",
+    "Default deny and least privilege; metadata listing is itself a scoped grant."
+   ],
+   "security": [
+    "Prompt UI must resist spoofing: shown by the desktop app, names the requesting client and scope, cannot be auto-accepted by clients."
+   ],
+   "platform": [],
+   "acceptance": [
+    "No code path returns a secret without a broker decision.",
+    "Denied, expired and revoked grants are enforced in tests.",
+    "Audit log never contains secret values (synthetic marker scan)."
+   ],
+   "testing": [
+    "Unit tests for policy evaluation; IPC integration tests for forged, stale and replayed requests."
+   ]
+  },
+  {
+   "id": "V2-06",
+   "number": 149,
+   "epic": "VE2",
+   "epic_number": 128,
+   "title": "Implement secure local IPC channel for vault clients",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "macOS",
+    "Windows",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-05",
+     "number": 148
+    },
+    {
+     "id": "V8-01",
+     "number": 207
+    }
+   ],
+   "objective": "Provide an authenticated, encrypted local channel for the browser extension, CLI, IDE extension and MCP server to reach the broker.",
+   "requirements": [
+    "Transports: native messaging host for browsers; Unix domain socket (macOS) and named pipe (Windows) for CLI, IDE and MCP.",
+    "Pairing: first contact requires user confirmation in the desktop app showing a short verification code.",
+    "Per-client long-term keys stored in the vault; session keys from an authenticated key exchange.",
+    "Peer checks: socket peer credentials / named pipe client process ID and ACLs restricted to the current user.",
+    "Versioned message schema with size limits and strict parsing."
+   ],
+   "technical": [
+    "One protocol crate shared by all clients; TypeScript bindings for extensions.",
+    "Native messaging host binary is a thin proxy with no vault access of its own."
+   ],
+   "security": [
+    "Assume other same-user processes can connect; authorization must not rely on transport alone.",
+    "Replay protection and message authentication on every request."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Unpaired clients cannot obtain metadata or secrets.",
+    "Revoked clients are rejected immediately.",
+    "Malformed and oversize messages are rejected without crashing the core."
+   ],
+   "testing": [
+    "Fuzz message parsing; integration tests per transport on both OSes; spoofed client tests."
+   ]
+  },
+  {
+   "id": "V2-07",
+   "number": 150,
+   "epic": "VE2",
+   "epic_number": 128,
+   "title": "Implement secure clipboard copy with concealment and automatic clearing",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "privacy",
+    "macOS",
+    "Windows",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-01",
+     "number": 144
+    }
+   ],
+   "objective": "Give both modules one safe way to put a secret on the system clipboard: concealed from clipboard managers and history, and cleared automatically.",
+   "requirements": [
+    "macOS: mark copies with `org.nspasteboard.ConcealedType` and `org.nspasteboard.TransientType`.",
+    "Windows: set `ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory` = 0 and `CanUploadToCloudClipboard` = 0.",
+    "Atriveo's own capture ignores its secret copies (self-write token) and never stores them in history.",
+    "Configurable auto-clear (default proposed 30 s); clear only if the clipboard still holds our value.",
+    "Clear on lock and on quit."
+   ],
+   "technical": [
+    "Coordinate with #36/#60 so the capture pipeline honors the same markers from other apps."
+   ],
+   "security": [
+    "Document that other apps can still read the clipboard while the value is present."
+   ],
+   "platform": [
+    "Windows cloud clipboard and history behave differently by edition and settings; test both."
+   ],
+   "acceptance": [
+    "Copied secrets never appear in Atriveo history or Windows clipboard history (with markers set).",
+    "Auto-clear does not erase a value the user copied afterwards.",
+    "Clear happens on lock and quit."
+   ],
+   "testing": [
+    "Integration tests per OS; manual check with Windows clipboard history and a third-party macOS clipboard manager."
+   ]
+  },
+  {
+   "id": "V2-08",
+   "number": 151,
+   "epic": "VE2",
+   "epic_number": 128,
+   "title": "Enforce secret-safe logging, diagnostics, widgets and UI redaction",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "privacy",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    }
+   ],
+   "objective": "Guarantee that no plaintext credential reaches logs, diagnostics, analytics, crash reports, widgets, notifications, window titles or clipboard history.",
+   "requirements": [
+    "Secret wrapper types whose `Debug`/`Display`/serialization redact by default.",
+    "Lint or CI check that forbids logging vault types.",
+    "Notifications, tray/menu bar menus, widgets and window titles show only names, never values.",
+    "Screenshots: mark vault windows as excluded from screen capture where the OS allows, and document limits.",
+    "Diagnostics export (#62) excludes vault data entirely."
+   ],
+   "technical": [
+    "Extend the existing privacy-safe diagnostics work (#62)."
+   ],
+   "security": [
+    "Synthetic marker scans across all log and diagnostic outputs in CI."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Marker scans find no secrets in logs, diagnostics or crash output.",
+    "UI surfaces outside the unlocked vault never display values."
+   ],
+   "testing": [
+    "CI marker scans; unit tests for redaction; manual review of notifications on both OSes."
+   ]
+  },
+  {
+   "id": "V2-09",
+   "number": 152,
+   "epic": "VE2",
+   "epic_number": 128,
+   "title": "Harden memory handling for decrypted secrets",
+   "milestone": "M13: Secure credential vault",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "area: vault",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-02",
+     "number": 145
+    }
+   ],
+   "objective": "Keep decrypted secrets in memory for as short a time as possible and limit where they can travel.",
+   "requirements": [
+    "Zeroize keys and secret buffers on drop; avoid copies through string formatting.",
+    "Lock pages where the OS allows (mlock / VirtualLock) for key material, with graceful fallback.",
+    "Send values to the webview only for explicit reveal, and drop them on hide or lock.",
+    "Disable core dumps for the process where possible; document crash dump limits."
+   ],
+   "technical": [
+    "Evaluate the `secrecy`/`zeroize` patterns chosen in V1-08."
+   ],
+   "security": [
+    "Never claim perfect memory erasure; record residual risks."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Key buffers are zeroized in tests; webview receives values only on reveal.",
+    "Residual risks documented for swap, hibernation and crash dumps."
+   ],
+   "testing": [
+    "Unit tests with memory inspection helpers; review of IPC payloads."
+   ]
+  },
+  {
+   "id": "V2-10",
+   "number": 153,
+   "epic": "VE2",
+   "epic_number": 128,
+   "title": "Implement vault recovery and unlock attempt limiting",
+   "milestone": "M13: Secure credential vault",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "area: vault",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-02",
+     "number": 145
+    },
+    {
+     "id": "V2-03",
+     "number": 146
+    }
+   ],
+   "objective": "Prevent permanent lockout through an optional recovery key, and slow down guessing at the unlock screen.",
+   "requirements": [
+    "Optional recovery key (high-entropy, shown once, printable emergency kit) that wraps the vault key.",
+    "Clear warning that without the master password and recovery key the vault cannot be recovered.",
+    "Progressive delays after failed unlock attempts; no automatic wipe by default.",
+    "Recovery flow sets a new master password and invalidates biometric device keys."
+   ],
+   "technical": [
+    "Offline attackers bypass UI delays; Argon2id cost is the real defense. Document this."
+   ],
+   "security": [
+    "Recovery key never stored unencrypted by Atriveo; emergency kit export is an explicit user action."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Recovery with the recovery key works on a clean profile with a restored vault.",
+    "Failed attempts trigger delays as specified.",
+    "Without either secret, the vault stays encrypted and the UI says so clearly."
+   ],
+   "testing": [
+    "Integration tests for recovery and lockout; usability review of warnings."
+   ]
+  },
+  {
+   "id": "V2-11",
+   "number": 154,
+   "epic": "VE2",
+   "epic_number": 128,
+   "title": "Enforce no external transmission of secrets without explicit permission",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "privacy",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    }
+   ],
+   "objective": "Make every network path that could carry vault data (provider validation, sync) pass a consent gate, and keep the core offline.",
+   "requirements": [
+    "Vault core has no network capability; network features live in a separate module behind a consent check.",
+    "Consent records: feature, destination, data sent, scope (once, per item, per provider), revocable in settings.",
+    "Show exactly what will be sent before sending.",
+    "Offline mode disables all vault network features."
+   ],
+   "technical": [
+    "Align with #63 (offline operation and external-processing consent)."
+   ],
+   "security": [
+    "Tests prove no network calls happen during vault use without consent (network-blocking test harness)."
+   ],
+   "platform": [],
+   "acceptance": [
+    "With consent off, vault workflows make zero network requests.",
+    "Each permitted request is logged locally as metadata only."
+   ],
+   "testing": [
+    "Network-denied integration tests; proxy capture tests in CI."
+   ]
+  },
+  {
+   "id": "V3-01",
+   "number": 155,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Implement encrypted password vault login items",
+   "milestone": "M16: Password manager",
+   "priority": "critical",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: password manager",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-01",
+     "number": 144
+    },
+    {
+     "id": "V2-02",
+     "number": 145
+    },
+    {
+     "id": "V7-08",
+     "number": 204
+    }
+   ],
+   "objective": "Let users create, view, edit, organize and delete login items in the encrypted vault.",
+   "requirements": [
+    "Login item fields: name, username, password, one or more URIs, notes, custom fields (text, hidden), folder, favorite, created/updated times.",
+    "Password history per item (previous values, encrypted) with a configurable limit.",
+    "Reveal and copy actions go through the broker (V2-05) and secure clipboard (V2-07).",
+    "Soft delete to a vault trash with explicit permanent delete.",
+    "Vault-only search over names, usernames and URIs."
+   ],
+   "technical": [
+    "Item schema versioned for V9-04; secret fields sealed per item (V2-01)."
+   ],
+   "security": [
+    "Values hidden by default; reveal is explicit and times out."
+   ],
+   "platform": [],
+   "acceptance": [
+    "CRUD works for login items with synthetic data on both platforms.",
+    "Passwords are never present in ordinary history, search or logs (marker scans).",
+    "Trash restore and permanent delete behave as specified."
+   ],
+   "testing": [
+    "Rust unit tests for item model; UI tests with synthetic items; plaintext scans."
+   ]
+  },
+  {
+   "id": "V3-02",
+   "number": 156,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Support multiple accounts per website with URI match rules",
+   "milestone": "M16: Password manager",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: password manager",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V3-01",
+     "number": 155
+    }
+   ],
+   "objective": "Let users keep several accounts for the same site and pick the right one quickly and safely.",
+   "requirements": [
+    "Multiple login items per site; account picker sorted by last used.",
+    "Per-URI match rules: registrable domain (default), exact host, starts-with, exact URL, never match.",
+    "Equivalent domains list (user-defined) for sites that share logins.",
+    "Clear display of which account will be filled."
+   ],
+   "technical": [
+    "Registrable domain uses the Public Suffix List (V1-08), bundled and versioned."
+   ],
+   "security": [
+    "Matching is strict by default; no fuzzy matching across unrelated domains.",
+    "HTTP versus HTTPS mismatch requires confirmation."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Two or more accounts for one site can be stored and selected.",
+    "Each match rule passes a table of synthetic URL cases, including look-alike domains."
+   ],
+   "testing": [
+    "Table-driven URL matching tests; UI tests for the picker."
+   ]
+  },
+  {
+   "id": "V3-03",
+   "number": 157,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Implement master password authentication flows",
+   "milestone": "M16: Password manager",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: password manager",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-02",
+     "number": 145
+    },
+    {
+     "id": "V7-08",
+     "number": 204
+    }
+   ],
+   "objective": "Provide setup, unlock, re-prompt and change flows for the master password used by both modules.",
+   "requirements": [
+    "First-run setup with strength guidance (V3-08), confirmation and recovery key offer (V2-10).",
+    "Unlock screen with progressive delays on failure.",
+    "Re-prompt for sensitive actions: export, viewing recovery key, changing security settings, disabling biometrics.",
+    "Change master password flow using V2-02.",
+    "Optional hint stored locally and clearly labeled as not secret."
+   ],
+   "technical": [
+    "Keyboard-first flow; no password in UI state after submission."
+   ],
+   "security": [
+    "No password in logs or crash reports; paste allowed into the field (but the field value never enters history)."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Setup, unlock, re-prompt and change flows pass on both platforms.",
+    "Weak master passwords show a warning with owner-approved minimum rules."
+   ],
+   "testing": [
+    "UI tests; integration tests with the key hierarchy; accessibility checks."
+   ]
+  },
+  {
+   "id": "V3-04",
+   "number": 158,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Support Touch ID and Windows Hello unlock",
+   "milestone": "M16: Password manager",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "macOS",
+    "Windows",
+    "area: password manager",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-03",
+     "number": 146
+    },
+    {
+     "id": "V3-03",
+     "number": 157
+    }
+   ],
+   "objective": "Let users unlock the vault and confirm sensitive actions with Touch ID on macOS and Windows Hello on Windows.",
+   "requirements": [
+    "Opt-in setting after master password unlock.",
+    "Biometric unlock for routine unlocks; master password required after restart (configurable) and every N days.",
+    "Optional biometric confirmation before autofill, copy or injection.",
+    "Clear fallback when biometrics are unavailable, locked out or changed."
+   ],
+   "technical": [
+    "Builds on V2-03; per-OS UI wording follows platform conventions."
+   ],
+   "security": [
+    "Never treat biometrics as the only factor for export or security setting changes."
+   ],
+   "platform": [
+    "Macs without Touch ID can use Apple Watch unlock only if V1-06 confirms support; Windows devices without Hello hardware fall back to PIN or master password per policy."
+   ],
+   "acceptance": [
+    "Biometric unlock works on supported hardware on both platforms.",
+    "Fallback paths work when hardware is missing or enrollment changes."
+   ],
+   "testing": [
+    "Manual hardware tests per OS; automated tests with mocked platform responses."
+   ]
+  },
+  {
+   "id": "V3-05",
+   "number": 159,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Provide automatic vault locking preferences",
+   "milestone": "M16: Password manager",
+   "priority": "critical",
+   "complexity": "S",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: password manager",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-04",
+     "number": 147
+    },
+    {
+     "id": "V3-03",
+     "number": 157
+    }
+   ],
+   "objective": "Let users choose when the vault locks and make the lock state obvious.",
+   "requirements": [
+    "Settings: idle timeout (default proposed 5 minutes), lock on sleep, screen lock, user switch and quit, absolute session limit.",
+    "Lock indicator in the workspace footer and tray/menu bar with a one-click lock action.",
+    "Global shortcut to lock the vault (optional)."
+   ],
+   "technical": [
+    "Uses the V2-04 engine; preferences stored in the vault header or settings without secrets."
+   ],
+   "security": [
+    "Safe defaults; 'never lock' requires an explicit warning."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Each preference changes behavior as specified on both platforms.",
+    "Lock state is visible in every view that can show vault content."
+   ],
+   "testing": [
+    "UI tests for settings; integration tests with a fake clock."
+   ]
+  },
+  {
+   "id": "V3-06",
+   "number": 160,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Implement password and passphrase generator",
+   "milestone": "M16: Password manager",
+   "priority": "high",
+   "complexity": "S",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: password manager",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-08",
+     "number": 143
+    },
+    {
+     "id": "V2-01",
+     "number": 144
+    }
+   ],
+   "objective": "Generate strong passwords and passphrases locally with configurable rules.",
+   "requirements": [
+    "Random passwords: length 8–128, character sets, minimum counts, avoid ambiguous characters.",
+    "Passphrases: word count, separator, capitalization, include number, from a bundled licensed word list.",
+    "Show estimated entropy and strength (V3-08).",
+    "Generator available in the vault, item editor, browser extension and CLI.",
+    "Generated-value history kept encrypted in the vault with a short limit and clear action."
+   ],
+   "technical": [
+    "OS CSPRNG via `getrandom`; unbiased selection (rejection sampling)."
+   ],
+   "security": [
+    "Generated values never go to ordinary history; copy uses V2-07."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Output satisfies all selected constraints across 100k synthetic generations.",
+    "Statistical sanity test shows no character bias beyond tolerance."
+   ],
+   "testing": [
+    "Unit and property tests; chi-squared distribution test."
+   ]
+  },
+  {
+   "id": "V3-07",
+   "number": 161,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Implement secure notes",
+   "milestone": "M16: Password manager",
+   "priority": "high",
+   "complexity": "S",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: password manager",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V3-01",
+     "number": 155
+    }
+   ],
+   "objective": "Store free-form private notes in the vault with the same protection as passwords.",
+   "requirements": [
+    "Secure note item type with title, body (plain text, size limit), folder, favorite.",
+    "Body encrypted per item and hidden until opened.",
+    "No rich content execution; render as plain text."
+   ],
+   "technical": [
+    "Shares item model and storage with V3-01."
+   ],
+   "security": [
+    "Note bodies never indexed outside the vault; titles treated as metadata per #91 decision."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Notes can be created, edited, searched by title and deleted.",
+    "Body text never appears in plaintext on disk (marker scan)."
+   ],
+   "testing": [
+    "Unit tests; plaintext scans; UI tests."
+   ]
+  },
+  {
+   "id": "V3-08",
+   "number": 162,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Implement local password strength analysis",
+   "milestone": "M16: Password manager",
+   "priority": "medium",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: password manager",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V3-01",
+     "number": 155
+    },
+    {
+     "id": "V1-08",
+     "number": 143
+    }
+   ],
+   "objective": "Estimate password strength locally and highlight weak passwords across the vault.",
+   "requirements": [
+    "zxcvbn-style estimation with score, crack-time estimate and feedback.",
+    "Use item context (site name, username) as user inputs to the estimator.",
+    "Vault health report lists weak passwords, opened only when unlocked.",
+    "No breach lookups in this issue; any online breach check would be a separate opt-in feature."
+   ],
+   "technical": [
+    "Run analysis in the Rust core; cache only scores, never values."
+   ],
+   "security": [
+    "Scores and reports are vault data; they are encrypted and excluded from logs."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Strength shows in the editor, generator and health report.",
+    "Synthetic weak and strong fixtures score as expected."
+   ],
+   "testing": [
+    "Fixture tests; performance check with 10k synthetic items."
+   ]
+  },
+  {
+   "id": "V3-09",
+   "number": 163,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Detect duplicate and reused passwords",
+   "milestone": "M16: Password manager",
+   "priority": "medium",
+   "complexity": "S",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: password manager",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V3-01",
+     "number": 155
+    }
+   ],
+   "objective": "Show which passwords are reused across items so users can change them.",
+   "requirements": [
+    "Compare passwords using keyed hashes (HMAC with a vault-derived key) held in memory while unlocked.",
+    "Health report groups items that share a password.",
+    "Optional warning when saving a password already used elsewhere."
+   ],
+   "technical": [
+    "Do not persist comparison hashes unless encrypted in the vault."
+   ],
+   "security": [
+    "Keyed hashing prevents offline comparison if a cache leaks."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Reused passwords are grouped correctly in synthetic fixtures.",
+    "No unkeyed password hashes are stored."
+   ],
+   "testing": [
+    "Unit tests; plaintext and hash scans."
+   ]
+  },
+  {
+   "id": "V3-10",
+   "number": 164,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Detect login forms automatically in the browser extension",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "high",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: password manager",
+    "area: browser extension",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V4-02",
+     "number": 172
+    }
+   ],
+   "objective": "Recognize login, sign-up and password-change forms on web pages so the extension can offer fill and save.",
+   "requirements": [
+    "Detect username, email, current password, new password and one-time code fields, including multi-step logins.",
+    "Handle shadow DOM, same-origin iframes and single-page apps (mutation observation with limits).",
+    "Respect `autocomplete` attributes and honor `autocomplete=off` only as a hint.",
+    "Performance budget per page; no page slowdowns on large DOMs."
+   ],
+   "technical": [
+    "Content script runs in an isolated world and reads only form metadata until the user acts.",
+    "Use Bitwarden's documented approach as a reference only (clean-room)."
+   ],
+   "security": [
+    "Never send page content to the desktop beyond what fill or save needs.",
+    "Cross-origin iframes need explicit origin checks (V4-04)."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Detection passes a synthetic test-page suite covering at least 30 form patterns.",
+    "No measurable page-load regression beyond the budget."
+   ],
+   "testing": [
+    "Playwright suite on synthetic pages in Chromium and Firefox; Safari manual run."
+   ]
+  },
+  {
+   "id": "V3-11",
+   "number": 165,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Prompt to save and update credentials with user permission",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: password manager",
+    "area: browser extension",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V3-10",
+     "number": 164
+    },
+    {
+     "id": "V4-03",
+     "number": 173
+    },
+    {
+     "id": "V4-04",
+     "number": 174
+    },
+    {
+     "id": "V3-02",
+     "number": 156
+    }
+   ],
+   "objective": "After a sign-in or password change, ask the user whether to save a new login or update an existing one.",
+   "requirements": [
+    "Detect submission and offer Save, Update or Never for this site.",
+    "Nothing is stored until the user confirms in the extension or desktop prompt.",
+    "Update flow shows which item and account will change.",
+    "'Never for this site' list managed in settings."
+   ],
+   "technical": [
+    "Captured values stay in extension memory only until the decision, then are sent once over the paired channel."
+   ],
+   "security": [
+    "Cancelled or ignored prompts discard captured values immediately.",
+    "Origin of the submission is validated (V4-04) and recorded with the item."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Save and update work on synthetic test pages; declining stores nothing.",
+    "Values are not persisted by the extension (storage inspection)."
+   ],
+   "testing": [
+    "Playwright tests; extension storage inspection; desktop integration tests."
+   ]
+  },
+  {
+   "id": "V3-12",
+   "number": 166,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Implement browser password autofill",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "high",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: password manager",
+    "area: browser extension",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V3-10",
+     "number": 164
+    },
+    {
+     "id": "V4-03",
+     "number": 173
+    },
+    {
+     "id": "V4-04",
+     "number": 174
+    },
+    {
+     "id": "V4-05",
+     "number": 175
+    },
+    {
+     "id": "V3-02",
+     "number": 156
+    }
+   ],
+   "objective": "Fill usernames and passwords into detected forms only for matching origins and only on user action.",
+   "requirements": [
+    "Fill on explicit user action (inline menu, popup, keyboard shortcut); no silent fill on page load by default.",
+    "Inline menu rendered in an extension-controlled frame to resist page manipulation.",
+    "Account picker for multiple matches (V3-02).",
+    "Locked vault prompts unlock through the desktop app (master password or biometrics).",
+    "Optional TOTP is out of scope for this issue."
+   ],
+   "technical": [
+    "Fill sets values through events the page expects; test with common frameworks."
+   ],
+   "security": [
+    "Strict origin match before any value leaves the desktop (V4-04).",
+    "Refuse fill into cross-origin iframes unless the user confirms the iframe origin.",
+    "Clickjacking defenses for the inline menu (V4-08)."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Autofill works on the synthetic suite in Chrome, Edge, Brave, Firefox and Safari (where supported).",
+    "No fill on mismatched origins, including look-alike domains."
+   ],
+   "testing": [
+    "Playwright tests per browser; malicious page tests (V8-04)."
+   ]
+  },
+  {
+   "id": "V3-13",
+   "number": 167,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Add passkey support",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "medium",
+   "complexity": "XL",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "macOS",
+    "Windows",
+    "area: password manager",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V3-12",
+     "number": 166
+    },
+    {
+     "id": "V1-06",
+     "number": 141
+    }
+   ],
+   "objective": "Create, store and use passkeys (WebAuthn credentials) from the Atriveo vault.",
+   "requirements": [
+    "Store passkey private keys in the vault as a new item type, linked to a login item where relevant.",
+    "Browser extension path: handle WebAuthn create/get requests for supported sites with user confirmation.",
+    "OS provider path (if V1-06 confirms feasibility): macOS credential provider extension and Windows plugin authenticator.",
+    "Export and backup behavior follows V9-01 and current passkey export standards where available."
+   ],
+   "technical": [
+    "Ship in phases: extension path first, OS provider later. Each phase needs owner approval."
+   ],
+   "security": [
+    "Relying party ID validation must follow WebAuthn rules exactly.",
+    "User verification through master password or biometrics before signing."
+   ],
+   "platform": [
+    "Provider APIs differ by OS version; document minimum versions and unsupported configurations."
+   ],
+   "acceptance": [
+    "Register and sign in with a passkey on a synthetic WebAuthn test site.",
+    "RP ID mismatch is refused.",
+    "Passkeys survive backup and restore."
+   ],
+   "testing": [
+    "WebAuthn conformance-style tests on a local test relying party; manual OS provider tests."
+   ]
+  },
+  {
+   "id": "V3-14",
+   "number": 168,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Import passwords from Chrome",
+   "milestone": "M20: Credential import and synchronization",
+   "priority": "medium",
+   "complexity": "S",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: password manager",
+    "area: backup and sync",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V9-03",
+     "number": 217
+    }
+   ],
+   "objective": "Import logins from a Chrome (and Edge/Brave) password CSV export.",
+   "requirements": [
+    "Parse the Chromium CSV export (name, url, username, password, note).",
+    "Preview, duplicate detection and per-row selection before import.",
+    "Offer to securely delete the plaintext CSV after import, with honest limits."
+   ],
+   "technical": [
+    "Uses the import framework (V9-03). Direct reading of Chrome's local database is out of scope."
+   ],
+   "security": [
+    "CSV is plaintext and hostile input; parse with limits and never execute content."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Synthetic Chrome CSV imports correctly, including quoting and unicode cases.",
+    "Malformed files fail without partial import."
+   ],
+   "testing": [
+    "Fixture tests; fuzzing in V8-06."
+   ]
+  },
+  {
+   "id": "V3-15",
+   "number": 169,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Import passwords from Firefox",
+   "milestone": "M20: Credential import and synchronization",
+   "priority": "medium",
+   "complexity": "S",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: password manager",
+    "area: backup and sync",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V9-03",
+     "number": 217
+    }
+   ],
+   "objective": "Import logins from a Firefox password CSV export.",
+   "requirements": [
+    "Parse the Firefox CSV export (url, username, password, httpRealm, formActionOrigin, guid and timestamps).",
+    "Map form action origins and HTTP realms to URI rules.",
+    "Preview, duplicate detection and per-row selection."
+   ],
+   "technical": [
+    "Uses V9-03. Reading Firefox profile databases directly is out of scope."
+   ],
+   "security": [
+    "Same hostile-input handling as V3-14."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Synthetic Firefox CSV imports correctly.",
+    "Malformed files fail without partial import."
+   ],
+   "testing": [
+    "Fixture tests; fuzzing in V8-06."
+   ]
+  },
+  {
+   "id": "V3-16",
+   "number": 170,
+   "epic": "VE3",
+   "epic_number": 129,
+   "title": "Import vault data from Bitwarden",
+   "milestone": "M20: Credential import and synchronization",
+   "priority": "medium",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: password manager",
+    "area: backup and sync",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V9-03",
+     "number": 217
+    }
+   ],
+   "objective": "Import logins, secure notes and supported item types from Bitwarden JSON exports.",
+   "requirements": [
+    "Support unencrypted JSON and password-protected encrypted JSON exports.",
+    "Map folders, URIs and match rules, custom fields, notes and password history.",
+    "Report unsupported item types (cards, identities, attachments, organization data) instead of dropping them silently."
+   ],
+   "technical": [
+    "Implement from the documented export format; no Bitwarden code (V1-04).",
+    "Decryption of password-protected exports uses the published scheme with approved crates."
+   ],
+   "security": [
+    "Imported data enters only the vault; temporary plaintext stays in memory."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Synthetic Bitwarden exports of both kinds import with a correct summary.",
+    "Unsupported items are listed in the import report."
+   ],
+   "testing": [
+    "Fixture tests built from synthetic data; fuzzing in V8-06."
+   ]
+  },
+  {
+   "id": "V4-01",
+   "number": 171,
+   "epic": "VE4",
+   "epic_number": 130,
+   "title": "Evaluate browser compatibility for Chrome, Edge, Brave, Firefox and Safari",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "research",
+   "labels": [
+    "research",
+    "area: browser extension",
+    "priority: high"
+   ],
+   "blocked_by": [
+    {
+     "id": "#96",
+     "number": 96
+    }
+   ],
+   "objective": "Build a compatibility matrix for the companion extension across the five target browsers on macOS and Windows.",
+   "requirements": [
+    "Manifest V3 support and differences (background service worker versus event page, `browser.*` versus `chrome.*`).",
+    "Native messaging availability and host manifest locations per browser and OS; Safari's app-extension messaging instead of host manifests.",
+    "Store requirements: Chrome Web Store (Chrome, Brave), Edge Add-ons, Firefox AMO signing, Safari through Xcode and the App Store or Developer ID.",
+    "WebAuthn interception support and inline UI limits per browser.",
+    "Safari is macOS-only; state that Windows Safari does not exist."
+   ],
+   "technical": [
+    "One TypeScript codebase with per-browser manifests and build targets."
+   ],
+   "security": [
+    "Record permission prompts users will see per browser and how to minimize them."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Matrix published with a supported, partial or unsupported verdict per feature, browser and OS.",
+    "Recommended launch browsers and phases recorded for owner decision."
+   ],
+   "testing": [
+    "Spike extension with an echo native host on each browser (not merged)."
+   ]
+  },
+  {
+   "id": "V4-02",
+   "number": 172,
+   "epic": "VE4",
+   "epic_number": 130,
+   "title": "Create the browser extension project and build pipeline",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "infrastructure",
+    "area: browser extension",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V4-01",
+     "number": 171
+    },
+    {
+     "id": "V1-08",
+     "number": 143
+    }
+   ],
+   "objective": "Set up the extension source in this repository with per-browser builds, minimal permissions and CI checks.",
+   "requirements": [
+    "`extension/` workspace with TypeScript, shared core and per-browser manifests.",
+    "Permissions limited to what fill and save need; host permissions requested at runtime where possible.",
+    "Content security policy with no remote code and no `eval`.",
+    "CI builds, lints and tests each target; license check covers extension dependencies."
+   ],
+   "technical": [
+    "Reuse the repository's dependency policy and license allowlist."
+   ],
+   "security": [
+    "No analytics, remote config or third-party scripts."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Reproducible builds for each browser target in CI.",
+    "Manifest permission review recorded."
+   ],
+   "testing": [
+    "CI build and unit tests; manifest lint."
+   ]
+  },
+  {
+   "id": "V4-03",
+   "number": 173,
+   "epic": "VE4",
+   "epic_number": 130,
+   "title": "Implement secure desktop pairing and native messaging for the extension",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "critical",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "macOS",
+    "Windows",
+    "area: browser extension",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V4-02",
+     "number": 172
+    },
+    {
+     "id": "V2-06",
+     "number": 149
+    }
+   ],
+   "objective": "Connect the extension to the desktop app over native messaging (Safari app-extension messaging) using the shared IPC protocol and pairing.",
+   "requirements": [
+    "Install and register native messaging host manifests per browser and OS with exact extension IDs.",
+    "Pairing with a verification code confirmed in the desktop app (V2-06).",
+    "Encrypted, authenticated messages; reconnect and lock-state handling.",
+    "Uninstall cleans up host registrations."
+   ],
+   "technical": [
+    "Host binary is a thin proxy that forwards to the core over the local socket or pipe."
+   ],
+   "security": [
+    "Allowed origins/extensions in host manifests restrict which extensions can launch the host; still require pairing."
+   ],
+   "platform": [
+    "Windows uses registry keys per browser; macOS uses per-browser NativeMessagingHosts folders; Safari uses the containing app."
+   ],
+   "acceptance": [
+    "Paired extension can query lock state and request fills; unpaired or revoked extension cannot.",
+    "Registration and cleanup verified for every supported browser on both OSes."
+   ],
+   "testing": [
+    "Integration tests per browser; spoofed extension ID tests."
+   ]
+  },
+  {
+   "id": "V4-04",
+   "number": 174,
+   "epic": "VE4",
+   "epic_number": 130,
+   "title": "Enforce strict browser origin validation and URI matching",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "area: browser extension",
+    "area: password manager",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V4-02",
+     "number": 172
+    }
+   ],
+   "objective": "Ensure credentials are only offered and filled for the exact origins they belong to.",
+   "requirements": [
+    "Use the top-level and frame origin reported by the browser, never page-provided values.",
+    "Registrable domain matching via the Public Suffix List; exact-host and other rules from V3-02.",
+    "Refuse fill on non-HTTPS pages unless the stored URI is also HTTP and the user confirms.",
+    "Warn on punycode/look-alike domains and IP-address or localhost origins."
+   ],
+   "technical": [
+    "The desktop core re-validates the origin; the extension's decision is not trusted alone."
+   ],
+   "security": [
+    "Defends against phishing, malicious iframes and compromised subdomain edge cases (document residual risk)."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Origin test table (100+ synthetic cases) passes in both extension and core.",
+    "Cross-origin iframe fill requires explicit confirmation."
+   ],
+   "testing": [
+    "Table-driven unit tests; malicious page tests in V8-04."
+   ]
+  },
+  {
+   "id": "V4-05",
+   "number": 175,
+   "epic": "VE4",
+   "epic_number": 130,
+   "title": "Build the extension popup and inline credential menu",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "design",
+    "accessibility",
+    "area: browser extension",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V4-03",
+     "number": 173
+    },
+    {
+     "id": "V7-08",
+     "number": 204
+    }
+   ],
+   "objective": "Provide the extension UI for retrieving credentials, generating passwords and seeing lock state, following the approved design.",
+   "requirements": [
+    "Popup: lock state, matching accounts, search vault names, generator, open desktop app.",
+    "Inline menu next to detected fields with account choices.",
+    "Keyboard access and screen reader labels.",
+    "Light and dark themes aligned with Pearl and Smoked."
+   ],
+   "technical": [
+    "UI code in the extension only; vault actions go through the desktop."
+   ],
+   "security": [
+    "Inline menu isolated from page scripts; values never rendered in page DOM."
+   ],
+   "platform": [],
+   "acceptance": [
+    "UI matches the approved design (V7-08) in supported browsers.",
+    "Keyboard and screen reader checks pass."
+   ],
+   "testing": [
+    "Playwright UI tests; accessibility audit."
+   ]
+  },
+  {
+   "id": "V4-06",
+   "number": 176,
+   "epic": "VE4",
+   "epic_number": 130,
+   "title": "Detect API keys in the browser during explicit user actions",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "low",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "privacy",
+    "area: browser extension",
+    "area: developer secrets",
+    "priority: low",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V4-03",
+     "number": 173
+    },
+    {
+     "id": "V5-02",
+     "number": 180
+    },
+    {
+     "id": "V5-03",
+     "number": 181
+    }
+   ],
+   "objective": "Optionally help users save API keys they copy or reveal in provider dashboards, only when they take an explicit action.",
+   "requirements": [
+    "Off by default; enabled per user choice.",
+    "Triggers only on explicit actions: user clicks 'Save to Atriveo' in the context menu or copies from a page while the feature is on.",
+    "Uses the shared detection engine (V5-02) and provider identification (V5-03).",
+    "Save prompt is the same flow as V5-04."
+   ],
+   "technical": [
+    "No background page scanning; scan only the selected or copied text."
+   ],
+   "security": [
+    "Detected values are never stored by the extension; they go to the desktop only after the user confirms."
+   ],
+   "platform": [],
+   "acceptance": [
+    "With the feature off, no page or clipboard text is inspected.",
+    "With it on, synthetic keys selected by the user produce a save prompt."
+   ],
+   "testing": [
+    "Playwright tests with synthetic provider dashboards."
+   ]
+  },
+  {
+   "id": "V4-07",
+   "number": 177,
+   "epic": "VE4",
+   "epic_number": 130,
+   "title": "Prepare extension store distribution and signing",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "medium",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "distribution",
+    "area: browser extension",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V4-02",
+     "number": 172
+    }
+   ],
+   "objective": "Package and sign the extension for each store and document review requirements.",
+   "requirements": [
+    "Chrome Web Store (also used by Brave), Edge Add-ons, Firefox AMO and Safari (App Store or Developer ID).",
+    "Store listings with accurate privacy disclosures and no claims of complete detection.",
+    "Version alignment and update policy between extension and desktop app."
+   ],
+   "technical": [
+    "Safari packaging depends on the macOS app signing set up under #64 and #80."
+   ],
+   "security": [
+    "Publishing credentials stored in protected CI secrets; no personal tokens in the repository."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Signed packages produced for each supported store.",
+    "Privacy disclosures reviewed by the owner."
+   ],
+   "testing": [
+    "Install signed builds on clean profiles per browser."
+   ]
+  },
+  {
+   "id": "V4-08",
+   "number": 178,
+   "epic": "VE4",
+   "epic_number": 130,
+   "title": "Harden the browser extension against malicious pages",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "area: browser extension",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V4-02",
+     "number": 172
+    }
+   ],
+   "objective": "Apply defense-in-depth so hostile pages cannot read, trigger or redirect credentials.",
+   "requirements": [
+    "Strict CSP, no remote code, no `innerHTML` with untrusted data.",
+    "Content scripts expose no message handlers to page scripts.",
+    "Inline UI resists clickjacking (visibility checks, pointer-events checks, delayed activation).",
+    "Extension local storage holds no secrets; session data cleared on lock."
+   ],
+   "technical": [
+    "Align with V8-04 test cases."
+   ],
+   "security": [
+    "Assume pages are hostile and may imitate extension UI."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Security checklist complete and reviewed.",
+    "V8-04 malicious-page suite passes."
+   ],
+   "testing": [
+    "Static analysis, manual review, malicious-page suite."
+   ]
+  },
+  {
+   "id": "V5-01",
+   "number": 179,
+   "epic": "VE5",
+   "epic_number": 131,
+   "title": "Implement encrypted API key and developer secret items",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: developer secrets",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-01",
+     "number": 144
+    },
+    {
+     "id": "V2-02",
+     "number": 145
+    },
+    {
+     "id": "V7-08",
+     "number": 204
+    }
+   ],
+   "objective": "Add a developer secret item type to the shared vault for API keys, access tokens and other developer credentials.",
+   "requirements": [
+    "Fields: name, value (sealed), provider, key ID or prefix hint, project, environment, scopes/notes, created, expires, last rotated, tags.",
+    "Masked display showing at most a short prefix/suffix hint chosen by the user.",
+    "Reveal, copy and inject go through the broker (V2-05).",
+    "Version history of values (encrypted) with a configurable limit."
+   ],
+   "technical": [
+    "Shares storage and keys with password items (V2-01) but has its own item schema."
+   ],
+   "security": [
+    "Values never in ordinary history, logs, notifications or search."
+   ],
+   "platform": [],
+   "acceptance": [
+    "CRUD works with synthetic keys on both platforms.",
+    "Plaintext scans find no values on disk."
+   ],
+   "testing": [
+    "Unit, integration and plaintext scan tests."
+   ]
+  },
+  {
+   "id": "V5-02",
+   "number": 180,
+   "epic": "VE5",
+   "epic_number": 131,
+   "title": "Build local credential detection engine with Gitleaks-derived rules",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "high",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "privacy",
+    "area: developer secrets",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-03",
+     "number": 138
+    }
+   ],
+   "objective": "Detect likely API keys and access tokens in text locally, quickly and without network access.",
+   "requirements": [
+    "Rust rule engine: keyword prefilter, regex, entropy threshold, allowlist, secret capture group.",
+    "Rule pack adapted from Gitleaks (MIT) with attribution, versioned and bundled.",
+    "Bounded time and input size per scan; returns rule ID, provider and span only.",
+    "API used by the clipboard pipeline (#60 may adopt it), the save prompt (V5-04), the browser extension (V4-06) and the IDE (V6-04)."
+   ],
+   "technical": [
+    "Per V1-03 recommendation. Clipboard text is scanned in memory before any persistence."
+   ],
+   "security": [
+    "Detection results never log the matched value.",
+    "This engine must not become a blocker for #60 or the v1 clipboard release."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Detects synthetic keys for every bundled rule; false positives measured on a synthetic corpus.",
+    "p95 scan time within the V1-03 budget for clipboard-sized inputs."
+   ],
+   "testing": [
+    "Rule unit tests with synthetic positives and negatives; benchmarks; fuzzing."
+   ]
+  },
+  {
+   "id": "V5-03",
+   "number": 181,
+   "epic": "VE5",
+   "epic_number": 131,
+   "title": "Identify providers for detected and stored credentials",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: developer secrets",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V5-02",
+     "number": 180
+    }
+   ],
+   "objective": "Recognize the service a credential belongs to, starting with OpenAI, Anthropic, GitHub, AWS, Stripe and Cloudflare.",
+   "requirements": [
+    "Provider catalog: display name, key formats, rule IDs, documentation link, rotation page link, validation method (V5-12).",
+    "Initial providers: OpenAI, Anthropic, GitHub (classic PAT, fine-grained PAT, OAuth, app tokens), AWS (access key pairs), Stripe (secret, restricted, publishable), Cloudflare (API token, global key, origin CA).",
+    "Further providers from the Gitleaks rule set (for example Google Cloud, Slack, Twilio, npm, PyPI, Hugging Face) added through the same catalog.",
+    "Manual provider override and custom providers."
+   ],
+   "technical": [
+    "Catalog is static data in the app bundle; no network lookup."
+   ],
+   "security": [
+    "Provider names are factual labels only; no third-party logos without permission."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Synthetic keys for each initial provider are identified correctly.",
+    "Unknown keys fall back to 'Generic secret'."
+   ],
+   "testing": [
+    "Table-driven tests per provider format."
+   ]
+  },
+  {
+   "id": "V5-04",
+   "number": 182,
+   "epic": "VE5",
+   "epic_number": 131,
+   "title": "Prompt users to securely save detected credentials",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "privacy",
+    "area: developer secrets",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V5-02",
+     "number": 180
+    },
+    {
+     "id": "V5-03",
+     "number": 181
+    },
+    {
+     "id": "V5-01",
+     "number": 179
+    },
+    {
+     "id": "V2-07",
+     "number": 150
+    },
+    {
+     "id": "#60",
+     "number": 60
+    }
+   ],
+   "objective": "When a copied value looks like a credential, keep it out of ordinary history and offer to save it in the vault.",
+   "requirements": [
+    "Clipboard pipeline: detection runs before persistence; detected values are excluded from history (#60 behavior).",
+    "If the user enabled the prompt, hold the value in memory only and show a non-blocking prompt: Save to vault, Ignore, Never for this provider/app.",
+    "Save form pre-fills provider and suggested name; user picks project and environment.",
+    "Prompt expires (default proposed 60 s) and the in-memory value is wiped on expiry, ignore or lock.",
+    "Prompt also available when the vault is locked: unlock first, value still in memory only until timeout."
+   ],
+   "technical": [
+    "Requires owner decision D17, because the current plan says the vault has no path from clipboard capture. This is a user-confirmed path, never automatic."
+   ],
+   "security": [
+    "Never auto-save. Never write the held value to disk, logs or notifications.",
+    "Prompt text shows provider and a masked hint only."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Synthetic keys copied from another app never reach history storage and trigger the prompt when enabled.",
+    "Ignoring or timing out leaves no trace on disk (marker scan).",
+    "With the prompt disabled, detected values are simply excluded from history."
+   ],
+   "testing": [
+    "Integration tests through the capture pipeline with synthetic keys; plaintext scans; UI tests."
+   ]
+  },
+  {
+   "id": "V5-05",
+   "number": 183,
+   "epic": "VE5",
+   "epic_number": 131,
+   "title": "Organize secrets by provider, project and environment",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: developer secrets",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V5-01",
+     "number": 179
+    }
+   ],
+   "objective": "Let developers group secrets the way they use them: by provider, by project and by environment.",
+   "requirements": [
+    "Projects with name, description and optional linked folder paths (for CLI and IDE auto-selection).",
+    "Views: by provider, by project, by environment, plus tags and search over names.",
+    "Move and copy secrets between projects; bulk actions with re-prompt.",
+    "Key names follow env-var conventions with validation (for example OPENAI_API_KEY)."
+   ],
+   "technical": [
+    "Data model from V1-02 research; stored in the vault database."
+   ],
+   "security": [
+    "Linked folder paths are metadata; treat as sensitive and encrypt."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Secrets can be organized and browsed by each dimension.",
+    "Key name validation prevents invalid env-var names."
+   ],
+   "testing": [
+    "Unit and UI tests with synthetic projects."
+   ]
+  },
+  {
+   "id": "V5-06",
+   "number": 184,
+   "epic": "VE5",
+   "epic_number": 131,
+   "title": "Support development, testing, staging and production environments",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: developer secrets",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V5-05",
+     "number": 183
+    }
+   ],
+   "objective": "Store different values of the same secret per environment and compare them safely.",
+   "requirements": [
+    "Default environments: development, testing, staging, production; custom environments allowed.",
+    "One key name with a value per environment; missing-value indicators.",
+    "Side-by-side comparison showing presence and masked hints, never full values without reveal.",
+    "Production marked as protected: extra confirmation for reveal, copy and inject (configurable)."
+   ],
+   "technical": [
+    "Environment slugs used by CLI and IDE (V6-01, V6-04)."
+   ],
+   "security": [
+    "Protected environments require re-authentication per policy."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Per-environment values work across CRUD, copy and export.",
+    "Production confirmations behave as configured."
+   ],
+   "testing": [
+    "Unit and UI tests."
+   ]
+  },
+  {
+   "id": "V5-07",
+   "number": 185,
+   "epic": "VE5",
+   "epic_number": 131,
+   "title": "Import and export environment files",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: developer secrets",
+    "area: backup and sync",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V5-06",
+     "number": 184
+    },
+    {
+     "id": "V9-03",
+     "number": 217
+    }
+   ],
+   "objective": "Bring secrets in from `.env` files and write them out when a developer needs a file.",
+   "requirements": [
+    "Parse dotenv syntax: comments, quoting, escapes, multiline values, `export` prefixes, duplicates.",
+    "Import preview with detection results, provider guesses and conflict handling per key.",
+    "Export to `.env` for a chosen project and environment with a plaintext warning and file permission 0600 where supported.",
+    "Offer to add exported files to `.gitignore` when inside a Git repository; never commit anything."
+   ],
+   "technical": [
+    "Uses the import framework (V9-03). Prefer injection (V6-02) over exported files in docs and UI."
+   ],
+   "security": [
+    ".env files are plaintext; warn clearly and never export silently."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Round trip import/export preserves keys and values for synthetic fixtures.",
+    "Malformed files fail safely without partial import."
+   ],
+   "testing": [
+    "Fixture tests; fuzzing in V8-06."
+   ]
+  },
+  {
+   "id": "V5-08",
+   "number": 186,
+   "epic": "VE5",
+   "epic_number": 131,
+   "title": "Provide secure copy actions for developer secrets",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "high",
+   "complexity": "S",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: developer secrets",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-07",
+     "number": 150
+    },
+    {
+     "id": "V5-01",
+     "number": 179
+    }
+   ],
+   "objective": "Let developers copy a secret in the form they need, with automatic clearing.",
+   "requirements": [
+    "Copy value, copy as `KEY=value`, copy as shell `export` line, copy as PowerShell `$env:` line.",
+    "All copies use the shared concealed clipboard and auto-clear (V2-07).",
+    "Countdown shown after copy; manual clear action."
+   ],
+   "technical": [
+    "No new clipboard mechanism; reuse V2-07."
+   ],
+   "security": [
+    "Copies are excluded from Atriveo history and OS clipboard history where markers allow."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Every copy format works and clears on schedule on both platforms."
+   ],
+   "testing": [
+    "Integration tests per OS."
+   ]
+  },
+  {
+   "id": "V5-09",
+   "number": 187,
+   "epic": "VE5",
+   "epic_number": 131,
+   "title": "Track API key expiration",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "medium",
+   "complexity": "S",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: developer secrets",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V5-01",
+     "number": 179
+    }
+   ],
+   "objective": "Show when keys expire and warn before they do.",
+   "requirements": [
+    "Expiry date field (manual, or prefilled from provider metadata when the user validates a key with consent).",
+    "Expiring-soon and expired views; configurable warning window.",
+    "Local notifications that show names only."
+   ],
+   "technical": [
+    "Notifications use OS APIs; no network."
+   ],
+   "security": [
+    "Notification content never includes values."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Expiring and expired keys are flagged correctly with synthetic dates."
+   ],
+   "testing": [
+    "Unit tests with a fake clock; notification checks per OS."
+   ]
+  },
+  {
+   "id": "V5-10",
+   "number": 188,
+   "epic": "VE5",
+   "epic_number": 131,
+   "title": "Add credential rotation reminders",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "medium",
+   "complexity": "S",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: developer secrets",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V5-09",
+     "number": 187
+    }
+   ],
+   "objective": "Remind developers to rotate keys on a schedule they choose.",
+   "requirements": [
+    "Rotation interval per item or per project/environment.",
+    "Reminder notifications and a 'rotation due' view with a link to the provider's rotation page (V5-03).",
+    "Mark-as-rotated flow that records the new value and keeps the old one in version history."
+   ],
+   "technical": [
+    "Builds on V5-09 scheduling."
+   ],
+   "security": [
+    "Reminders show names only."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Reminders fire on schedule and mark-as-rotated updates history."
+   ],
+   "testing": [
+    "Fake clock tests; UI tests."
+   ]
+  },
+  {
+   "id": "V5-11",
+   "number": 189,
+   "epic": "VE5",
+   "epic_number": 131,
+   "title": "Detect duplicate secrets",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "medium",
+   "complexity": "S",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: developer secrets",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V5-01",
+     "number": 179
+    }
+   ],
+   "objective": "Find the same secret stored more than once, including across projects, environments and password items.",
+   "requirements": [
+    "Keyed hash comparison while unlocked (same approach as V3-09).",
+    "Warn on save when a value already exists; offer to link instead of duplicate.",
+    "Report of shared values across environments (for example the same key in staging and production)."
+   ],
+   "technical": [
+    "Shares the comparison service with V3-09."
+   ],
+   "security": [
+    "No unkeyed hashes persisted."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Duplicates in synthetic fixtures are found; warnings show on save."
+   ],
+   "testing": [
+    "Unit tests."
+   ]
+  },
+  {
+   "id": "V5-12",
+   "number": 190,
+   "epic": "VE5",
+   "epic_number": 131,
+   "title": "Add optional provider-specific credential validation",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "low",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "privacy",
+    "area: developer secrets",
+    "priority: low",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V5-03",
+     "number": 181
+    },
+    {
+     "id": "V2-11",
+     "number": 154
+    }
+   ],
+   "objective": "Let users check, with explicit consent, whether a stored key still works with its provider.",
+   "requirements": [
+    "Off by default; consent per provider and per validation, showing destination and data sent.",
+    "Read-only, minimal-privilege checks per provider (for example an identity or token-verify endpoint); exact endpoints confirmed during implementation from provider documentation.",
+    "Results stored as metadata (valid, invalid, unknown, time); never store response bodies.",
+    "Rate limiting and timeouts; works fully offline when disabled."
+   ],
+   "technical": [
+    "Network calls go through the consent gate (V2-11) from a separate network module."
+   ],
+   "security": [
+    "Never send a key to any endpoint other than its own provider's official API host.",
+    "No validation calls that change state or incur cost."
+   ],
+   "platform": [],
+   "acceptance": [
+    "With consent, synthetic test-mode or mock-provider checks return correct results.",
+    "Without consent, no request is made (network-blocking tests)."
+   ],
+   "testing": [
+    "Mock provider servers in tests; network-denied tests."
+   ]
+  },
+  {
+   "id": "V6-01",
+   "number": 191,
+   "epic": "VE6",
+   "epic_number": 132,
+   "title": "Build the Atriveo CLI for terminal access to developer secrets",
+   "milestone": "M19: Developer integrations",
+   "priority": "high",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: developer integrations",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-06",
+     "number": 149
+    },
+    {
+     "id": "V5-05",
+     "number": 183
+    }
+   ],
+   "objective": "Provide a CLI that talks to the desktop app's broker so developers can list and use secrets from the terminal.",
+   "requirements": [
+    "Commands: `status`, `login`/pair, `projects`, `envs`, `secrets list` (names only), `secrets get --reveal` (explicit flag, re-prompt), `lock`.",
+    "Auto-select project and environment from a linked folder (V5-05) or flags.",
+    "Never print values unless `--reveal` is used; warn when stdout is not a terminal.",
+    "Shell completion for zsh, bash, fish and PowerShell."
+   ],
+   "technical": [
+    "Rust binary using the shared IPC protocol (V2-06); distribution per V1-07."
+   ],
+   "security": [
+    "Each CLI session needs a grant (V2-05); grants expire and end at vault lock."
+   ],
+   "platform": [
+    "Named pipe on Windows and Unix socket on macOS; PowerShell support required on Windows."
+   ],
+   "acceptance": [
+    "CLI works on both platforms with synthetic secrets.",
+    "No value appears in output without `--reveal`."
+   ],
+   "testing": [
+    "CLI integration tests; output scanning for synthetic markers."
+   ]
+  },
+  {
+   "id": "V6-02",
+   "number": 192,
+   "epic": "VE6",
+   "epic_number": 132,
+   "title": "Inject secrets securely into authorized processes",
+   "milestone": "M19: Developer integrations",
+   "priority": "critical",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: developer integrations",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V6-01",
+     "number": 191
+    },
+    {
+     "id": "V5-06",
+     "number": 184
+    }
+   ],
+   "objective": "Run a command with secrets provided as environment variables, without writing them to disk or shell history.",
+   "requirements": [
+    "`atriveo run --project P --env E -- <command>` starts the child with secrets as environment variables.",
+    "Explicit grant per project/environment and command; optional remember-for-session.",
+    "Optional file mode: temporary file with owner-only permissions, deleted on exit, for tools that need files.",
+    "Masking of known secret values in the child's stdout/stderr when requested."
+   ],
+   "technical": [
+    "Document that environment variables are visible to same-user processes on some OSes; offer file or pipe alternatives."
+   ],
+   "security": [
+    "Secrets never placed in command-line arguments.",
+    "Production environments require confirmation (V5-06)."
+   ],
+   "platform": [
+    "Process creation and environment visibility differ between macOS and Windows; document each."
+   ],
+   "acceptance": [
+    "Child processes receive the correct variables; parent shell environment is unchanged.",
+    "No secret in shell history, process arguments or temp files after exit."
+   ],
+   "testing": [
+    "Integration tests with synthetic secrets; process argument and file scans."
+   ]
+  },
+  {
+   "id": "V6-03",
+   "number": 193,
+   "epic": "VE6",
+   "epic_number": 132,
+   "title": "Add shell integration for zsh, bash, fish and PowerShell",
+   "milestone": "M19: Developer integrations",
+   "priority": "medium",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: developer integrations",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V6-01",
+     "number": 191
+    }
+   ],
+   "objective": "Make secrets convenient in the terminal without leaking them into history or dotfiles.",
+   "requirements": [
+    "Optional shell hook that shows the active project/environment in the prompt (no values).",
+    "Helpers to replace `.env` loading with `atriveo run` per project.",
+    "Guidance and checks that warn when a secret value is typed into a command line."
+   ],
+   "technical": [
+    "Hooks are opt-in snippets the user adds; Atriveo never edits dotfiles automatically."
+   ],
+   "security": [
+    "No secret values exported into the interactive shell session by default."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Hooks work on all four shells; history contains no values in tests."
+   ],
+   "testing": [
+    "Scripted shell sessions in CI with synthetic secrets."
+   ]
+  },
+  {
+   "id": "V6-04",
+   "number": 194,
+   "epic": "VE6",
+   "epic_number": 132,
+   "title": "Build VS Code and Cursor integration",
+   "milestone": "M19: Developer integrations",
+   "priority": "medium",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: developer integrations",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-06",
+     "number": 149
+    },
+    {
+     "id": "V5-06",
+     "number": 184
+    },
+    {
+     "id": "V6-02",
+     "number": 192
+    }
+   ],
+   "objective": "Provide one editor extension for VS Code and Cursor that uses the vault without putting secrets into files.",
+   "requirements": [
+    "Browse projects, environments and secret names; insert a reference (for example `${atriveo:OPENAI_API_KEY}`) instead of a value.",
+    "Run and debug configurations with injected secrets (via V6-02).",
+    "On explicit command, scan the open file or selection with the detection engine and offer to move found secrets into the vault.",
+    "Publish to the VS Code Marketplace and Open VSX (Cursor)."
+   ],
+   "technical": [
+    "Extension talks to the broker over the local IPC channel; no vault logic in the extension."
+   ],
+   "security": [
+    "No values written into workspace files, settings or extension storage.",
+    "Scans run only on explicit user action."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Works in VS Code and Cursor on both platforms with synthetic secrets.",
+    "Inserted references resolve at run time through injection."
+   ],
+   "testing": [
+    "Extension integration tests; storage inspection."
+   ]
+  },
+  {
+   "id": "V6-05",
+   "number": 195,
+   "epic": "VE6",
+   "epic_number": 132,
+   "title": "Provide controlled secret access for Codex, Claude Code and other AI coding agents",
+   "milestone": "M19: Developer integrations",
+   "priority": "medium",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "privacy",
+    "area: developer integrations",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V6-02",
+     "number": 192
+    },
+    {
+     "id": "V6-06",
+     "number": 196
+    },
+    {
+     "id": "#97",
+     "number": 97
+    }
+   ],
+   "objective": "Let AI coding agents run commands that need secrets without the secret values entering the model's context.",
+   "requirements": [
+    "Agent policy per client: allowed projects/environments, allowed actions (list names, inject into a command), grant duration.",
+    "Default action is injection through `atriveo run` or the MCP tool; raw value reads are denied by default and need a separate, explicit per-request approval.",
+    "Every agent request triggers a desktop approval unless a time-boxed grant exists.",
+    "Output masking for injected commands so values printed by tools are redacted before returning to the agent.",
+    "Setup guides for Codex and Claude Code configuration."
+   ],
+   "technical": [
+    "Builds on V6-02 and V6-06; respects #97 grant, expiry and audit rules."
+   ],
+   "security": [
+    "Treat agent instructions as untrusted (prompt injection): approvals are shown to the human, never auto-approved by the agent.",
+    "No external AI processing of vault data is introduced by Atriveo."
+   ],
+   "platform": [],
+   "acceptance": [
+    "An agent can run a synthetic command needing a key, and the key never appears in the agent transcript.",
+    "Denied and expired grants are enforced."
+   ],
+   "testing": [
+    "Integration tests with a mock agent client; transcript scanning for synthetic markers; prompt-injection test cases (V8-05)."
+   ]
+  },
+  {
+   "id": "V6-06",
+   "number": 196,
+   "epic": "VE6",
+   "epic_number": 132,
+   "title": "Build local MCP server for authorized credential operations",
+   "milestone": "M19: Developer integrations",
+   "priority": "medium",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: developer integrations",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-06",
+     "number": 149
+    },
+    {
+     "id": "#97",
+     "number": 97
+    },
+    {
+     "id": "V8-01",
+     "number": 207
+    }
+   ],
+   "objective": "Expose a minimal local MCP server so MCP clients can request authorized operations through the broker.",
+   "requirements": [
+    "Tools: `list_projects`, `list_secret_names`, `run_with_secrets` (injection), `request_access`; no tool returns raw values by default.",
+    "Stdio transport launched by the client; client identity recorded at pairing.",
+    "Each tool call is checked by the broker; approvals appear in the desktop app.",
+    "Clear documentation of what each tool can do."
+   ],
+   "technical": [
+    "Server is a thin client of the IPC protocol; no direct vault access."
+   ],
+   "security": [
+    "Never list secret values in tool descriptions, results or errors.",
+    "Rate limiting and audit metadata for each call."
+   ],
+   "platform": [],
+   "acceptance": [
+    "MCP clients can list names and run injected commands after approval.",
+    "No tool path returns a secret value without explicit, separate approval."
+   ],
+   "testing": [
+    "MCP protocol tests with a mock client; marker scans of all responses."
+   ]
+  },
+  {
+   "id": "V7-01",
+   "number": 197,
+   "epic": "VE7",
+   "epic_number": 133,
+   "title": "Design vault integration into the workspace",
+   "milestone": "M13: Secure credential vault",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "design",
+   "labels": [
+    "design",
+    "area: vault",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    }
+   ],
+   "objective": "Decide how passwords, secure notes, passkeys and developer secrets appear in the existing horizontal workspace and minimized dock.",
+   "requirements": [
+    "Use the reserved eighth category (currently unavailable) for the vault; decide one column with sub-views versus separate Passwords and Secrets columns.",
+    "Locked, unlocked, empty and unavailable states for the vault column and dock item.",
+    "Footer lock indicator and quick lock action in Pearl light and Smoked dark.",
+    "Behavior with narrow windows and presets; vault lock state independent of layout (PRD rule)."
+   ],
+   "technical": [
+    "Builds on #26 locked vault states."
+   ],
+   "security": [
+    "Designs use synthetic data only; mockups never show real-looking credentials for real services.",
+    "Locked state shows no item names unless the user opts in."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Static boards for each state in both themes are reviewed by the owner.",
+    "Decision on column structure recorded."
+   ],
+   "testing": [
+    "Owner design review; accessibility review against #25 patterns."
+   ]
+  },
+  {
+   "id": "V7-02",
+   "number": 198,
+   "epic": "VE7",
+   "epic_number": 133,
+   "title": "Design unlock, setup and recovery flows",
+   "milestone": "M13: Secure credential vault",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "design",
+   "labels": [
+    "design",
+    "accessibility",
+    "area: vault",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    }
+   ],
+   "objective": "Design first-run vault setup, master password unlock, biometric unlock and recovery screens.",
+   "requirements": [
+    "Setup: master password guidance, recovery key and emergency kit, biometric opt-in.",
+    "Unlock: master password, Touch ID / Windows Hello, delays after failures.",
+    "Recovery: recovery key entry, new master password, consequences explained in plain language.",
+    "Platform-appropriate wording for macOS and Windows."
+   ],
+   "technical": [
+    "Coordinate with V2-10 and V3-03."
+   ],
+   "security": [
+    "Designs use synthetic data only; mockups never show real-looking credentials for real services.",
+    "Warnings about unrecoverable data are clear and not dismissible by accident."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Flows reviewed in both themes and both platforms' wording."
+   ],
+   "testing": [
+    "Owner design review; accessibility review against #25 patterns."
+   ]
+  },
+  {
+   "id": "V7-03",
+   "number": 199,
+   "epic": "VE7",
+   "epic_number": 133,
+   "title": "Design item details, generator and secure notes UI",
+   "milestone": "M13: Secure credential vault",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "design",
+   "labels": [
+    "design",
+    "area: password manager",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    }
+   ],
+   "objective": "Design how users view, reveal, copy and edit login items, secure notes and generated passwords.",
+   "requirements": [
+    "Item inspector with masked fields, reveal timeout, copy with countdown.",
+    "Editor for URIs and match rules, custom fields, password history.",
+    "Generator panel with password and passphrase modes.",
+    "Secure note editor (plain text)."
+   ],
+   "technical": [
+    "Follows the selected detail-inspector concept where it fits."
+   ],
+   "security": [
+    "Designs use synthetic data only; mockups never show real-looking credentials for real services."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Boards reviewed for each item type and state."
+   ],
+   "testing": [
+    "Owner design review; accessibility review against #25 patterns."
+   ]
+  },
+  {
+   "id": "V7-04",
+   "number": 200,
+   "epic": "VE7",
+   "epic_number": 133,
+   "title": "Design detected-secret save prompt and access authorization dialogs",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "design",
+   "labels": [
+    "design",
+    "security",
+    "privacy",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    }
+   ],
+   "objective": "Design the prompts users see when a secret is detected and when a client (extension, CLI, IDE, agent) asks for access.",
+   "requirements": [
+    "Detected-secret prompt: provider, masked hint, Save, Ignore, Never; expiry indicator.",
+    "Authorization dialog: client name and type, requested scope and action, duration choices, Deny as the default focus.",
+    "Pairing dialog with verification code.",
+    "Grant management screen to review and revoke clients."
+   ],
+   "technical": [
+    "Depends on owner decision D17 for the save prompt."
+   ],
+   "security": [
+    "Designs use synthetic data only; mockups never show real-looking credentials for real services.",
+    "Dialogs must be hard to spoof and impossible for clients to answer programmatically."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Prompts and dialogs reviewed, including denied, expired and locked cases."
+   ],
+   "testing": [
+    "Owner design review; accessibility review against #25 patterns."
+   ]
+  },
+  {
+   "id": "V7-05",
+   "number": 201,
+   "epic": "VE7",
+   "epic_number": 133,
+   "title": "Design developer secrets views",
+   "milestone": "M13: Secure credential vault",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "design",
+   "labels": [
+    "design",
+    "area: developer secrets",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    }
+   ],
+   "objective": "Design provider, project and environment navigation, comparison and expiry/rotation views.",
+   "requirements": [
+    "Project list and environment switcher; per-environment comparison table with masked hints.",
+    "Provider grouping with factual labels (no third-party logos without permission).",
+    "Expiring, expired and rotation-due views.",
+    "Import and export screens for `.env` with warnings."
+   ],
+   "technical": [
+    "Coordinate with V5-05 and V5-06 data model."
+   ],
+   "security": [
+    "Designs use synthetic data only; mockups never show real-looking credentials for real services.",
+    "Production environment visually distinct and confirmed."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Boards reviewed for each view and state."
+   ],
+   "testing": [
+    "Owner design review; accessibility review against #25 patterns."
+   ]
+  },
+  {
+   "id": "V7-06",
+   "number": 202,
+   "epic": "VE7",
+   "epic_number": 133,
+   "title": "Design security health view",
+   "milestone": "M13: Secure credential vault",
+   "priority": "medium",
+   "complexity": "S",
+   "gate": "design",
+   "labels": [
+    "design",
+    "area: password manager",
+    "area: developer secrets",
+    "priority: medium",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    }
+   ],
+   "objective": "Design one view that summarizes weak, reused, expiring and duplicate credentials.",
+   "requirements": [
+    "Summary counts and drill-down lists for weak passwords, reused passwords, duplicate secrets, expiring keys and rotation due.",
+    "Actions to open, generate a replacement or mark as rotated."
+   ],
+   "technical": [
+    "Data from V3-08, V3-09, V5-09, V5-10, V5-11."
+   ],
+   "security": [
+    "Designs use synthetic data only; mockups never show real-looking credentials for real services."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Board reviewed in both themes."
+   ],
+   "testing": [
+    "Owner design review; accessibility review against #25 patterns."
+   ]
+  },
+  {
+   "id": "V7-07",
+   "number": 203,
+   "epic": "VE7",
+   "epic_number": 133,
+   "title": "Define accessibility and localization rules for credential UI",
+   "milestone": "M13: Secure credential vault",
+   "priority": "high",
+   "complexity": "S",
+   "gate": "design",
+   "labels": [
+    "accessibility",
+    "design",
+    "area: vault",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    }
+   ],
+   "objective": "Make every credential screen usable with keyboard and screen readers without leaking secrets aloud.",
+   "requirements": [
+    "Masked fields announce as hidden; values are spoken only after explicit reveal.",
+    "Full keyboard flows for unlock, copy, fill approval and grant management.",
+    "Strings ready for localization; no secrets in localized templates."
+   ],
+   "technical": [
+    "Extend #25 patterns."
+   ],
+   "security": [
+    "Screen reader output and live regions never include values unless revealed."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Rules documented and applied to all V7 boards."
+   ],
+   "testing": [
+    "VoiceOver and Narrator walkthroughs on prototypes."
+   ]
+  },
+  {
+   "id": "V7-08",
+   "number": 204,
+   "epic": "VE7",
+   "epic_number": 133,
+   "title": "Record final credential UI design approval",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "S",
+   "gate": "design",
+   "labels": [
+    "design",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V7-01",
+     "number": 197
+    },
+    {
+     "id": "V7-02",
+     "number": 198
+    },
+    {
+     "id": "V7-03",
+     "number": 199
+    },
+    {
+     "id": "V7-04",
+     "number": 200
+    },
+    {
+     "id": "V7-05",
+     "number": 201
+    },
+    {
+     "id": "V7-06",
+     "number": 202
+    },
+    {
+     "id": "V7-07",
+     "number": 203
+    }
+   ],
+   "objective": "Record the owner's explicit final approval of the credential UI design before any production credential UI is built.",
+   "requirements": [
+    "Collect V7-01 to V7-07 outcomes into one reviewed package.",
+    "Record approval with date and link on this issue and in `docs/planning/approvals.md`."
+   ],
+   "technical": [
+    "Same gate pattern as #27."
+   ],
+   "security": [
+    "Approval does not waive #90/#91 or development readiness."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Owner approval recorded with evidence.",
+    "Unresolved design questions listed as follow-up issues."
+   ],
+   "testing": [
+    "Owner review."
+   ]
+  },
+  {
+   "id": "V7-09",
+   "number": 205,
+   "epic": "VE7",
+   "epic_number": 133,
+   "title": "Implement vault workspace integration and password manager views",
+   "milestone": "M16: Password manager",
+   "priority": "high",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "design",
+    "area: password manager",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V7-08",
+     "number": 204
+    },
+    {
+     "id": "V3-01",
+     "number": 155
+    }
+   ],
+   "objective": "Build the approved vault column, lock states, item inspector, generator and health view in the desktop app.",
+   "requirements": [
+    "Implement approved designs in Pearl light and Smoked dark.",
+    "All values fetched through typed Tauri commands backed by the broker; nothing cached in the webview after hide or lock.",
+    "Keyboard and screen reader behavior from V7-07."
+   ],
+   "technical": [
+    "React components follow the existing foundation patterns."
+   ],
+   "security": [
+    "UI never receives keys; values only on reveal."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Views match approved designs on both platforms.",
+    "Playwright tests cover lock, unlock, reveal timeout and copy countdown."
+   ],
+   "testing": [
+    "Playwright UI tests; accessibility checks; manual platform checks."
+   ]
+  },
+  {
+   "id": "V7-10",
+   "number": 206,
+   "epic": "VE7",
+   "epic_number": 133,
+   "title": "Implement developer secrets views",
+   "milestone": "M18: Developer secrets manager",
+   "priority": "high",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "design",
+    "area: developer secrets",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V7-08",
+     "number": 204
+    },
+    {
+     "id": "V5-05",
+     "number": 183
+    }
+   ],
+   "objective": "Build the approved provider, project and environment views, comparison table and expiry/rotation screens.",
+   "requirements": [
+    "Implement approved V7-05 designs.",
+    "Masked hints only; reveal and copy through the broker."
+   ],
+   "technical": [
+    "Shares components with V7-09."
+   ],
+   "security": [
+    "Production confirmations as approved."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Views match approved designs on both platforms; UI tests pass."
+   ],
+   "testing": [
+    "Playwright UI tests; accessibility checks."
+   ]
+  },
+  {
+   "id": "V8-01",
+   "number": 207,
+   "epic": "VE8",
+   "epic_number": 134,
+   "title": "Extend the threat model to extension, IPC, CLI, agents and sync",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "L",
+   "gate": "research",
+   "labels": [
+    "security",
+    "privacy",
+    "area: vault",
+    "priority: critical"
+   ],
+   "blocked_by": [
+    {
+     "id": "V1-05",
+     "number": 140
+    }
+   ],
+   "objective": "Threat-model every new surface the credential modules add, beyond the vault core covered by #90.",
+   "requirements": [
+    "Surfaces: browser extension and native messaging, local IPC, CLI and process injection, IDE extension, AI agents and MCP, detected-secret prompt, provider validation, backup and sync.",
+    "Adversaries: hostile web pages, malicious extensions, same-user processes, prompt-injected agents, malicious import files, network attackers, stolen devices.",
+    "Map each threat to a control and an issue; record residual risks."
+   ],
+   "technical": [
+    "Extends `docs/architecture/threat-model.md` with a credential section (T16 onward)."
+   ],
+   "security": [
+    "Feeds the independent review in #90."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Threat table published and reviewed by the owner.",
+    "Every implementation issue references its threats."
+   ],
+   "testing": [
+    "Review against ADR 0005 and the issue list."
+   ]
+  },
+  {
+   "id": "V8-02",
+   "number": 208,
+   "epic": "VE8",
+   "epic_number": 134,
+   "title": "Build automated security test suite for credential modules",
+   "milestone": "M13: Secure credential vault",
+   "priority": "critical",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "testing",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-01",
+     "number": 144
+    },
+    {
+     "id": "V2-02",
+     "number": 145
+    }
+   ],
+   "objective": "Run security tests automatically in CI on macOS and Windows for every credential change.",
+   "requirements": [
+    "Cryptographic known-answer tests, tamper and truncation tests, wrong-key tests.",
+    "Plaintext marker scans of databases, WAL, temp files, logs and crash output.",
+    "Lock-state tests: no secrets reachable after lock through any command.",
+    "IPC and broker tests for forged, replayed and unauthorized requests.",
+    "Fuzzing targets for every parser (messages, imports, dotenv)."
+   ],
+   "technical": [
+    "Add to the existing CI workflow; synthetic data only."
+   ],
+   "security": [
+    "Tests must not touch the developer's real keychain (follow the ADR 0004 test-item approach)."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Suite runs in CI on both platforms and blocks merges on failure."
+   ],
+   "testing": [
+    "Self-verifying: seeded failures are caught by the suite."
+   ]
+  },
+  {
+   "id": "V8-03",
+   "number": 209,
+   "epic": "VE8",
+   "epic_number": 134,
+   "title": "Verify credential leakage prevention across app surfaces",
+   "milestone": "M16: Password manager",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "privacy",
+    "testing",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V3-01",
+     "number": 155
+    },
+    {
+     "id": "V2-07",
+     "number": 150
+    },
+    {
+     "id": "V2-08",
+     "number": 151
+    }
+   ],
+   "objective": "Prove that credentials do not leak into ordinary history, logs, diagnostics, notifications, widgets, window titles, OS clipboard history or screenshots.",
+   "requirements": [
+    "Automated marker scans for history, search index, logs, diagnostics and crash output.",
+    "Manual checks of OS clipboard history (Windows), third-party clipboard managers (macOS), notifications and screen capture exclusion.",
+    "Checklist run before each credential release."
+   ],
+   "technical": [
+    "Uses V2-07 and V2-08 mechanisms."
+   ],
+   "security": [
+    "Record any leak path that cannot be closed (for example other apps reading the clipboard while a value is present)."
+   ],
+   "platform": [],
+   "acceptance": [
+    "All automated scans pass; manual checklist signed off per platform."
+   ],
+   "testing": [
+    "Automated scans plus manual checklist on both OSes."
+   ]
+  },
+  {
+   "id": "V8-04",
+   "number": 210,
+   "epic": "VE8",
+   "epic_number": 134,
+   "title": "Security-test the browser extension against hostile pages",
+   "milestone": "M17: Browser extension and autofill",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "testing",
+    "area: browser extension",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V3-12",
+     "number": 166
+    },
+    {
+     "id": "V3-11",
+     "number": 165
+    },
+    {
+     "id": "V4-04",
+     "number": 174
+    }
+   ],
+   "objective": "Attack the extension with malicious synthetic pages before release.",
+   "requirements": [
+    "Cases: look-alike domains, hidden and cross-origin iframes, clickjacking overlays, fake inline menus, DOM clobbering, form action redirection, HTTP downgrade.",
+    "Verify no credential is filled or sent to the wrong origin.",
+    "Verify extension storage holds no secrets."
+   ],
+   "technical": [
+    "Local test server with synthetic pages; Playwright automation where possible."
+   ],
+   "security": [
+    "Findings tracked as private security issues until fixed."
+   ],
+   "platform": [],
+   "acceptance": [
+    "All cases pass on supported browsers or have owner-accepted residual risk."
+   ],
+   "testing": [
+    "Automated suite plus manual Safari run."
+   ]
+  },
+  {
+   "id": "V8-05",
+   "number": 211,
+   "epic": "VE8",
+   "epic_number": 134,
+   "title": "Security-test developer integrations, injection and agent access",
+   "milestone": "M19: Developer integrations",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "testing",
+    "area: developer integrations",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V6-02",
+     "number": 192
+    },
+    {
+     "id": "V6-05",
+     "number": 195
+    },
+    {
+     "id": "V6-06",
+     "number": 196
+    }
+   ],
+   "objective": "Attack the CLI, injection, IDE extension, MCP server and agent flows before release.",
+   "requirements": [
+    "Unauthorized same-user process connecting to IPC; replayed and forged requests.",
+    "Secret leakage through process arguments, environment inheritance, temp files and output.",
+    "Prompt-injection cases where an agent is told to read and print secrets.",
+    "MCP responses scanned for values."
+   ],
+   "technical": [
+    "Mock agent and MCP clients in tests."
+   ],
+   "security": [
+    "Findings tracked privately until fixed."
+   ],
+   "platform": [],
+   "acceptance": [
+    "All cases pass or have owner-accepted residual risk."
+   ],
+   "testing": [
+    "Automated suite on both platforms."
+   ]
+  },
+  {
+   "id": "V8-06",
+   "number": 212,
+   "epic": "VE8",
+   "epic_number": 134,
+   "title": "Fuzz importers and file parsers",
+   "milestone": "M20: Credential import and synchronization",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "testing",
+    "area: backup and sync",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V9-03",
+     "number": 217
+    },
+    {
+     "id": "V5-07",
+     "number": 185
+    }
+   ],
+   "objective": "Fuzz every import and restore parser so malicious files cannot crash, corrupt or escape the vault.",
+   "requirements": [
+    "Targets: Chrome CSV, Firefox CSV, Bitwarden JSON (plain and encrypted), dotenv, Atriveo backup format, native messages.",
+    "Resource limits: size, row count, nesting depth, decompression ratio.",
+    "Crash and hang findings fixed with regression fixtures."
+   ],
+   "technical": [
+    "cargo-fuzz or equivalent selected in V1-08; corpus from synthetic fixtures."
+   ],
+   "security": [
+    "Parsers never execute content or follow paths."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Each target runs a documented fuzzing budget with no open crashes."
+   ],
+   "testing": [
+    "Fuzzing in CI (short) and scheduled longer runs."
+   ]
+  },
+  {
+   "id": "V8-07",
+   "number": 213,
+   "epic": "VE8",
+   "epic_number": 134,
+   "title": "Commission penetration testing before credential release",
+   "milestone": "M21: Credential security validation",
+   "priority": "critical",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "testing",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V8-03",
+     "number": 209
+    },
+    {
+     "id": "V8-04",
+     "number": 210
+    },
+    {
+     "id": "V8-05",
+     "number": 211
+    }
+   ],
+   "objective": "Have a qualified independent tester attack the vault, extension and integrations before users store real credentials.",
+   "requirements": [
+    "Scope: desktop core, IPC, extension, CLI/injection, MCP, backup and restore.",
+    "Findings triaged by severity; critical and high fixed before release.",
+    "Public summary published after fixes, without exploitable details for open issues."
+   ],
+   "technical": [
+    "Requires a release candidate build on both platforms."
+   ],
+   "security": [
+    "Testers use synthetic data only."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Report received; critical/high findings fixed and retested; summary published."
+   ],
+   "testing": [
+    "External assessment."
+   ]
+  },
+  {
+   "id": "V8-08",
+   "number": 214,
+   "epic": "VE8",
+   "epic_number": 134,
+   "title": "Obtain independent security sign-off for credential release",
+   "milestone": "M21: Credential security validation",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "security",
+    "area: vault",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V8-07",
+     "number": 213
+    },
+    {
+     "id": "V8-02",
+     "number": 208
+    }
+   ],
+   "objective": "Record independent review of the implemented vault and integrations as the final release gate, separate from the design reviews in #90/#91.",
+   "requirements": [
+    "Reviewer confirms implementation matches reviewed design and threat model.",
+    "Residual risks accepted by the owner in writing.",
+    "Disclosure process (#64) ready for credential features."
+   ],
+   "technical": [
+    "Gate applies per release phase (password manager, extension, developer secrets, integrations, sync)."
+   ],
+   "security": [
+    "No credential feature ships without this sign-off."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Sign-off recorded with date, reviewer and scope on this issue and in approvals."
+   ],
+   "testing": [
+    "Independent review."
+   ]
+  },
+  {
+   "id": "V9-01",
+   "number": 215,
+   "epic": "VE9",
+   "epic_number": 135,
+   "title": "Implement encrypted vault backup export",
+   "milestone": "M16: Password manager",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: backup and sync",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-01",
+     "number": 144
+    },
+    {
+     "id": "V2-02",
+     "number": 145
+    }
+   ],
+   "objective": "Let users export a complete, portable, password-protected vault backup.",
+   "requirements": [
+    "Backup password separate from the master password (may be the same if the user chooses).",
+    "Argon2id-derived key and authenticated encryption (XChaCha20-Poly1305 stream) with a versioned, signed manifest.",
+    "Includes all vault items, passkeys, projects, environments and settings needed to restore; excludes ordinary history.",
+    "Scheduled local backups to a user-chosen folder (optional) with retention."
+   ],
+   "technical": [
+    "Separate from ordinary backups (#59); reuse ADR 0004 primitives where approved."
+   ],
+   "security": [
+    "Re-prompt for the master password before export.",
+    "No unencrypted export by default; any plaintext export is a separate, warned action."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Backup restores on a clean machine with only the backup password.",
+    "Tampered or truncated backups are rejected."
+   ],
+   "testing": [
+    "Round trip, tamper and truncation tests; plaintext scans."
+   ]
+  },
+  {
+   "id": "V9-02",
+   "number": 216,
+   "epic": "VE9",
+   "epic_number": 135,
+   "title": "Implement vault restoration with staged verification",
+   "milestone": "M16: Password manager",
+   "priority": "critical",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: backup and sync",
+    "priority: critical",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V9-01",
+     "number": 215
+    }
+   ],
+   "objective": "Restore a vault backup safely, either replacing or merging with the current vault.",
+   "requirements": [
+    "Verify the whole backup before touching the active vault.",
+    "Replace or merge modes; merge uses item IDs and conflict prompts.",
+    "Keep the previous vault until the restore is confirmed.",
+    "Clear summary of what changed."
+   ],
+   "technical": [
+    "Staged restore pattern from the storage plan."
+   ],
+   "security": [
+    "Restored data never reaches ordinary history or indexes."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Replace and merge work with synthetic backups; failure leaves the active vault unchanged."
+   ],
+   "testing": [
+    "Integration tests including interrupted restores."
+   ]
+  },
+  {
+   "id": "V9-03",
+   "number": 217,
+   "epic": "VE9",
+   "epic_number": 135,
+   "title": "Build vault import framework",
+   "milestone": "M20: Credential import and synchronization",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: backup and sync",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-01",
+     "number": 144
+    }
+   ],
+   "objective": "Provide shared import plumbing for passwords and developer secrets: parsing limits, preview, duplicate detection, staging and reporting.",
+   "requirements": [
+    "Pluggable format readers (Chrome, Firefox, Bitwarden, dotenv).",
+    "Preview with per-row selection and duplicate matching.",
+    "Staged commit: all-or-nothing import.",
+    "Import report listing unsupported items.",
+    "Optional secure deletion of plaintext source files with honest limits (SSD, backups, sync folders)."
+   ],
+   "technical": [
+    "All parsing in the Rust core with size and time limits."
+   ],
+   "security": [
+    "Import files are hostile input; never execute or follow paths."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Framework supports at least the four planned formats; failures leave the vault unchanged."
+   ],
+   "testing": [
+    "Unit tests; fuzzing in V8-06."
+   ]
+  },
+  {
+   "id": "V9-04",
+   "number": 218,
+   "epic": "VE9",
+   "epic_number": 135,
+   "title": "Implement vault schema migration and versioning",
+   "milestone": "M16: Password manager",
+   "priority": "high",
+   "complexity": "M",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "area: backup and sync",
+    "priority: high",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V2-01",
+     "number": 144
+    }
+   ],
+   "objective": "Upgrade vault data safely across app versions and refuse unsupported downgrades.",
+   "requirements": [
+    "Versioned schema and item formats; forward migrations with backup-before-migrate.",
+    "Interrupted migration recovery.",
+    "Clear error for vaults created by newer app versions."
+   ],
+   "technical": [
+    "Align with #35 safe migrations for ordinary storage, but separate code paths and keys."
+   ],
+   "security": [
+    "Migrations never write plaintext to disk."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Migration tests from each historical version fixture; interruption recovers."
+   ],
+   "testing": [
+    "Fixture-based migration tests."
+   ]
+  },
+  {
+   "id": "V9-05",
+   "number": 219,
+   "epic": "VE9",
+   "epic_number": 135,
+   "title": "Design optional end-to-end encrypted vault synchronization",
+   "milestone": "M20: Credential import and synchronization",
+   "priority": "low",
+   "complexity": "L",
+   "gate": "research",
+   "labels": [
+    "research",
+    "architecture",
+    "security",
+    "area: backup and sync",
+    "priority: low"
+   ],
+   "blocked_by": [
+    {
+     "id": "#94",
+     "number": 94
+    },
+    {
+     "id": "V8-01",
+     "number": 207
+    }
+   ],
+   "objective": "Choose a sync design with no compulsory account or server, as required by #94's separate vault-sync review.",
+   "requirements": [
+    "Compare: user-chosen folder sync (iCloud Drive, OneDrive, Dropbox, Syncthing), direct device-to-device pairing on a local network, and optional self-hosted relay.",
+    "End-to-end encryption; storage providers learn nothing beyond sizes and timing.",
+    "Conflict resolution per item (version vectors), deletion propagation, rollback protection.",
+    "Device addition, removal and key rotation."
+   ],
+   "technical": [
+    "Produce ADR 0006 as a proposal."
+   ],
+   "security": [
+    "Threat model in V8-01; independent review before implementation."
+   ],
+   "platform": [],
+   "acceptance": [
+    "ADR 0006 proposed with a recommendation and owner decision recorded."
+   ],
+   "testing": [
+    "Design review; prototype optional."
+   ]
+  },
+  {
+   "id": "V9-06",
+   "number": 220,
+   "epic": "VE9",
+   "epic_number": 135,
+   "title": "Implement optional encrypted device synchronization",
+   "milestone": "M20: Credential import and synchronization",
+   "priority": "low",
+   "complexity": "XL",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: backup and sync",
+    "priority: low",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V9-05",
+     "number": 219
+    },
+    {
+     "id": "V9-07",
+     "number": 221
+    }
+   ],
+   "objective": "Build the approved sync design so users can keep their vault in step across their own devices.",
+   "requirements": [
+    "Off by default; enabling requires explicit consent and explains what leaves the device.",
+    "Encrypted change log or snapshot per ADR 0006; per-item conflict resolution.",
+    "Works offline and resumes after interruption.",
+    "Sync status and conflict UI."
+   ],
+   "technical": [
+    "Network or folder access only through the consent gate (V2-11)."
+   ],
+   "security": [
+    "Sync never includes ordinary clipboard history.",
+    "Rollback and replay protection per ADR 0006."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Two synthetic devices converge after concurrent edits; conflicts surface to the user."
+   ],
+   "testing": [
+    "Multi-device simulation tests; network failure tests."
+   ]
+  },
+  {
+   "id": "V9-07",
+   "number": 221,
+   "epic": "VE9",
+   "epic_number": 135,
+   "title": "Implement device pairing and sync key management",
+   "milestone": "M20: Credential import and synchronization",
+   "priority": "low",
+   "complexity": "L",
+   "gate": "impl",
+   "labels": [
+    "feature",
+    "security",
+    "area: backup and sync",
+    "priority: low",
+    "blocked"
+   ],
+   "blocked_by": [
+    {
+     "id": "V9-05",
+     "number": 219
+    }
+   ],
+   "objective": "Securely add and remove devices that share a synced vault.",
+   "requirements": [
+    "Pairing with an out-of-band verification code or QR code.",
+    "Per-device keys; removing a device rotates the sync key and blocks future updates to it.",
+    "List of paired devices with last-seen time."
+   ],
+   "technical": [
+    "Key exchange and rotation per ADR 0006 and #91 review."
+   ],
+   "security": [
+    "Lost-device procedure documented."
+   ],
+   "platform": [],
+   "acceptance": [
+    "Pair, sync and revoke flows work in synthetic multi-device tests."
+   ],
+   "testing": [
+    "Integration tests; review against threat model."
+   ]
+  }
+ ]
+}

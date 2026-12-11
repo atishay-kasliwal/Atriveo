@@ -216,3 +216,68 @@ flowchart TD
 The [readiness report](readiness-review.md) proposed a limited foundation authorization with synthetic content. The owner granted it for #33/#34 only on 2026-12-11 ([recorded in #32](https://github.com/atishay-kasliwal/Atriveo/issues/32#issuecomment-7611401784)); clipboard capture, persistent payloads and the vault remain unauthorized. Keep full issue dependencies intact. Unexecuted feature/installer tests remain explicit feature/release gates rather than falsely completed checks. Apache-2.0 is owner selected. Authored commits keep both Gmail identities; owner-approved normal GitHub account merge identity and GitHub committer metadata are permitted, with no assistant signatures. Policy PR #105 is merged; the earlier forced-email failure is resolved. Other PRs remain open. No diagram edit substitutes for readiness or merge authorization.
 
 Identity clarification review: lifecycle and storage Mermaid nodes are unchanged because this correction changes commit/merge metadata policy only. The contribution workflow still requires issues, PRs, verification and owner-authorized merges. Application readiness approval remains pending.
+
+## Proposed credential manager expansion (pending owner review)
+
+Status: **proposed, not approved.** The owner asked on 2026-12-11 for a plan to add a password manager and a developer secrets manager (#124). The charts below are proposals. They do not change the approved clipboard flow above, they do not grant design, stack, security or development approval, and the independent vault reviews (#90, #91) are still required before implementation. Details: [credential manager plan](credential-manager/README.md) and [proposed security architecture](credential-manager/security-architecture.md).
+
+### Where credential data would go
+
+```mermaid
+flowchart TD
+    A[You copy something] --> B{Local credential detection}
+    B -->|No match| C[Existing privacy check and history flow]
+    B -->|Likely credential| D[Excluded from ordinary history]
+    D --> E{Save prompt turned on?}
+    E -->|No| F[Discard]
+    E -->|Yes| G[Hold in memory and ask you]
+    G -->|Save| H[Unlock vault, then save]
+    G -->|Ignore or timeout| F
+    I[You add a password, note or API key yourself] --> H
+    H --> J[Isolated encrypted vault with its own keys]
+    J --> K[Encrypted vault backup, never with history]
+    J -.->|Optional, off by default| L[End-to-end encrypted device sync]
+```
+
+In plain language: **detected secrets never reach ordinary history.** If you turn on the save prompt, Atriveo holds the value in memory for a short time and asks whether to save it. Nothing is ever saved automatically. The approved "Where information goes" chart still says the vault takes manual entry only. If the owner approves this user-confirmed prompt (decision D17), that chart and the PRD will be updated in the same change. Detection misses some secrets, so pause, exclusions and private sessions (#61) stay necessary.
+
+### Who can ask the vault for a secret
+
+```mermaid
+flowchart LR
+    X[Browser extension] --> P[Paired local connection]
+    Y[CLI and terminal] --> P
+    Z[VS Code and Cursor] --> P
+    W[AI agents through MCP] --> P
+    P --> Q{Vault unlocked and client allowed?}
+    Q -->|No| R[Ask you in the desktop app]
+    R -->|Deny| S[Refuse]
+    R -->|Allow| T[Fill, inject or show metadata]
+    Q -->|Yes| T
+    T --> U[Record who asked and when, without the secret]
+```
+
+Every client must be paired and every request is checked by the desktop app. Browser fills only go to the exact site the login belongs to. AI agents get secrets injected into the commands they run, so the values do not enter the model's context. Locking the vault ends every grant.
+
+### Proposed credential programme gates
+
+```mermaid
+flowchart TD
+    A[Research, licensing and platform feasibility: Epic 1] --> B{Owner approves scope and D17}
+    B --> C[Architecture ADR 0005 and threat model V8-01]
+    C --> D{Independent reviews 90 and 91}
+    D --> E[Credential UI design: Epic 7]
+    E --> F{Final credential UI approval V7-08}
+    F --> G{Technology decisions V1-08 and explicit development authorization}
+    G --> H[Vault core and password manager: M13 and M16]
+    G --> I[Developer secrets manager: M18]
+    H --> J[Browser extension and autofill: M17]
+    I --> K[Developer integrations: M19]
+    H --> L[Import and sync: M20]
+    J --> M[Penetration test and independent sign-off: M21]
+    K --> M
+    L --> M
+    M --> N[Release credential features]
+```
+
+The credential programme runs separately from the clipboard release. It never blocks v1. Each phase ships only after its security validation in M21.

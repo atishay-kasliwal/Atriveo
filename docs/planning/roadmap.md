@@ -60,3 +60,19 @@ Owner accepted Tauri 2 / Rust / React+TypeScript / SQLite+FTS5 / app-managed att
 ## Backlog refinement and readiness review
 
 Owner accepted architecture/security directions and the Apache-2.0 license. The [readiness review](readiness-review.md) proposes #33/#34 foundation scope with synthetic content before later feature evidence. [Implementation backlog](implementation-backlog.md) sizes existing work without dates, preserves the native dependency graph and identifies proposed defaults. All application work remains blocked pending explicit scoped readiness authorization under #32. Policy #105 was merged after owner clarification of normal GitHub account identity; its former email blocker is resolved. Later PRs remain open.
+
+## Proposed credential manager milestones (pending owner review)
+
+Proposed on 2026-12-11 under #124. These milestones exist on GitHub to organize the backlog. They are future tracks and never block M12. Every implementation issue in them is labeled `blocked`.
+
+| Milestone | Dependency | Exit evidence |
+|---|---|---|
+| M13: Secure credential vault (existing, expanded) | M02 | Research, licensing and feasibility (Epic 1); ADR 0005; threat model; independent reviews #90/#91; credential UI approval; shared vault core (Epic 2) |
+| M16: Password manager | M13 | Desktop password features, encrypted backup and restore, leakage tests |
+| M17: Browser extension and autofill | M16, #96 | Extension on supported browsers, pairing, origin validation, autofill, passkeys, hostile-page tests |
+| M18: Developer secrets manager | M13 (can run alongside M16) | API key storage, detection, providers, environments, `.env`, expiry and rotation |
+| M19: Developer integrations | M18, #97 | CLI, injection, shell, VS Code/Cursor, agent and MCP access, integration security tests |
+| M20: Credential import and synchronization | M16, M18, #94 | Chrome/Firefox/Bitwarden imports, import fuzzing, optional encrypted sync |
+| M21: Credential security validation | Milestones being released | Penetration test and independent sign-off for each release phase |
+
+Proposed release phases: (1) desktop password manager, M13 + M16 + M21; (2) developer secrets manager, M18 + M21; (3) browser extension, M17 + M21; (4) developer integrations, M19 + M21; (5) imports and sync, M20 + M21. The owner may reorder phases. See the [credential manager plan](credential-manager/README.md) and the proposed gates chart in [flowchart.md](flowchart.md).
