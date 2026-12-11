@@ -49,7 +49,7 @@ These are execution slices within the existing milestone dependencies, not new b
 - [ ] Remaining interaction/accessibility design gaps assigned concrete acceptance evidence.
 - [ ] Security/disclosure and signing responsibilities assigned; unresolved critical/high risks handled.
 - [x] Preliminary backlog sizing and all 104 issues/148 native blocker links reviewed; no mismatches/cycles.
-- [ ] Inherited PRs integrated through authorized merge policy; #105 merge rejected requested author email.
+- [ ] Remaining PRs integrated through authorized merge policy; #105 is merged and the former email blocker is resolved.
 - [ ] Explicit owner development readiness authorization recorded under #32 after the review above.
 
 Prepared documents do not complete #29–#32 automatically. Implementation tests are intentionally not run for an unbuilt application. Before requesting final readiness, publish a factual evidence report distinguishing reviewed decisions, failed checks, deferred scope and unresolved blockers.

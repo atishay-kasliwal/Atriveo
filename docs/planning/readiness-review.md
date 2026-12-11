@@ -14,7 +14,7 @@ Status: backlog refinement prepared; explicit development authorization is pendi
 | macOS API feasibility | SDK header inspection and compile-only signature probe succeeded for arm64 macOS 14 target using SDK 27.2 | No general clipboard read/write, Keychain operation or permission prompt was executed |
 | Windows feasibility | Primary API documentation reviewed | No Windows execution environment or native pass claimed |
 | Dependency intake | [Direct-source/license/build review](../architecture/dependency-intake.md) prepared | No resolved lockfile, full SBOM, vulnerability-clean result or native linking proof |
-| Repository integration | PRs #105–#108 open; main remains 011a1cf3e511a575cbaf8ae46be8d24e79c1635c | No merge performed; identity exception approved; GitHub rejected requested merge author email |
+| Repository integration | Policy PR #105 merged at 8e2af9c9d5e8c9891134a4708977399774b93aeb; PRs #106–#109 remain open | Owner-account merge identity verified; prior forced-email failure resolved; later merges still require authorization |
 
 See the [public dependency-audit summary](readiness-dependency-audit.json), [platform evidence](../architecture/platform-evidence.md) and [refined implementation backlog](implementation-backlog.md). All test statuses distinguish source review, compile-only evidence and actual runtime execution.
 
@@ -42,7 +42,7 @@ The owner may require broader evidence before foundation. Without a recorded sco
 ## Decisions available for the owner
 
 - Approve or revise the limited first slice; this is the explicit development-readiness decision still required by the original project process and repository instructions.
-- The owner approved normal GitHub squash committer metadata while preserving Gmail authorship and prohibiting signatures. [Rule record](https://github.com/atishay-kasliwal/Atriveo/pull/105#issuecomment-7610964590). The authorized #105 merge failed: GitHub rejected authorEmail katishay@gmail.com as “Invalid email address”. [Failure record](https://github.com/atishay-kasliwal/Atriveo/pull/105#issuecomment-7610978174). The email-verification endpoint was unavailable with current credentials. Make the address eligible for merge authorship before retrying; no substitute email or protection bypass is permitted. PR #105 and dependent PRs remain open.
+- [Owner account-identity clarification](https://github.com/atishay-kasliwal/Atriveo/pull/105#issuecomment-7611281327) resolved the merge-author restriction. PR #105 was merged and verified under atishay-kasliwal with no assistant attribution. Authored branch commits keep both Gmail identities; GitHub merges may use normal owner-account/GitHub metadata. No email-settings action is required for this resolved blocker. Later PR merges require their own authorization.
 - Review proposed product defaults in the refined backlog before persistence work. No need to buy signing certificates or settle release hardware to create an empty synthetic foundation; those remain release/feature gates rather than invented passes.
 
 No native capture, Windows run, application test, benchmark or independent audit has been fabricated. No production application code was written during this refinement.

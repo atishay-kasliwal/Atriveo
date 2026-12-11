@@ -5340,9 +5340,11 @@ Tracked policy work for the required issue → branch → PR → review → merg
 
 [Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
 
-- [ ] Record owner-approved GitHub squash committer exception while preserving Gmail merge authorship and forbidding assistant signatures/attribution; track failed Invalid email address merge and no protection bypass.
+- [ ] Record owner-approved GitHub squash committer exception while preserving owner-account merge authorship and forbidding assistant signatures/attribution; record resolved forced-email failure, verified PR105 merge and no protection bypass.
 
 Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
+
+Owner account-identity clarification: https://github.com/atishay-kasliwal/Atriveo/pull/105#issuecomment-7611281327. PR #105 merged at 8e2af9c9d5e8c9891134a4708977399774b93aeb; former forced-email error resolved. Authored commits keep both Gmail identities and no assistant attribution/trailers.
 
 
 ## M15-03: [Design community extension boundaries and example extensions (#101)](https://github.com/atishay-kasliwal/Atriveo/issues/101)

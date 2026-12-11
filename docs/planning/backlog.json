@@ -3258,7 +3258,7 @@
         "Protect main with PR-only changes, resolved conversations, administrator enforcement, no force pushes or deletion, and linear history; disable automatic merging.",
         "Use recorded owner review in the solo-maintainer phase; require an independent GitHub approval once an eligible reviewer is appointed. Do not pretend that a PR author can approve their own PR.",
         "Keep chart/PRD/issues/inventories aligned and preserve the exact required commit identity; leave this broader issue open until code of conduct, contacts and remaining roadmap work are complete.",
-        "Record owner-approved GitHub squash committer exception while preserving Gmail merge authorship and forbidding assistant signatures/attribution; track failed Invalid email address merge and no protection bypass."
+        "Record owner-approved GitHub squash committer exception while preserving owner-account merge authorship and forbidding assistant signatures/attribution; record resolved forced-email failure, verified PR105 merge and no protection bypass."
       ],
       "github_number": 100,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/100",
@@ -3273,8 +3273,10 @@
         "Keep chart/PRD/issues/inventories aligned and preserve the exact required commit identity; leave this broader issue open until code of conduct, contacts and remaining roadmap work are complete."
       ],
       "readiness_refinement": [
-        "Record owner-approved GitHub squash committer exception while preserving Gmail merge authorship and forbidding assistant signatures/attribution; track failed Invalid email address merge and no protection bypass."
-      ]
+        "Record owner-approved GitHub squash committer exception while preserving owner-account merge authorship and forbidding assistant signatures/attribution; record resolved forced-email failure, verified PR105 merge and no protection bypass."
+      ],
+      "github_state": "closed",
+      "state_note": "Observed closed by owner account during policy integration; no state mutation made by this documentation update."
     },
     {
       "id": "M15-03",
@@ -3441,7 +3443,7 @@
       "mismatches": 0,
       "cycles": 0
     },
-    "merge_failure": "GitHub rejected authorEmail as Invalid email address; main unchanged",
+    "merge_failure": "resolved: owner allowed normal account merge identity; PR105 merged; later PRs remain open",
     "license": "Apache-2.0",
     "toolchain": "Rust version unverified; macOS compile-only API probe passed; no Windows execution"
   },
@@ -3449,7 +3451,8 @@
     "authored_author_email": "katishay@gmail.com",
     "authored_committer_email": "katishay@gmail.com",
     "github_squash_committer": "normal GitHub metadata permitted by owner",
-    "merge_author_email": "katishay@gmail.com",
-    "assistant_signatures_or_attribution": false
+    "merge_author_email": "normal authorized owner-account identity permitted; no forced rejected Gmail",
+    "assistant_signatures_or_attribution": false,
+    "policy_merge_commit": "8e2af9c9d5e8c9891134a4708977399774b93aeb"
   }
 }
