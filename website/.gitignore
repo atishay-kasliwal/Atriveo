@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.local-state/
+.shots/
+test-results/
+playwright-report/
+.wrangler/
+.env
+.env.*
+!.env.example

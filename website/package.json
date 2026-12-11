@@ -1,0 +1,32 @@
+{
+  "name": "atriveo-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": "26.10.x"
+  },
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4321",
+    "check": "astro check",
+    "build": "node scripts/generate-assets.mjs && astro build && node scripts/security-headers.mjs",
+    "preview": "astro preview --host 127.0.0.1 --port 4322",
+    "test": "node --test tests/*.test.mjs ../tools/community/tests/*.test.mjs",
+    "test:browser": "playwright test",
+    "validate": "npm run check && npm test && npm run build && node ../tools/community/cli.mjs site-check --dist dist"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "7.5.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.66.0",
+    "axe-core": "4.14.1",
+    "jsdom": "31.2.0",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "wrangler": "4.173.1"
+  }
+}
