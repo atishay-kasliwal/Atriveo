@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc"><title id="title">C — Glass with a detail inspector</title><desc id="desc">Original static Atriveo design study with simulated tinted glass, satin content, a single horizontal category row and a persistent minimized dock. No native material implementation is claimed.</desc>
+<defs>
+  <radialGradient id="warmGlow"><stop stop-color="#B98C77" stop-opacity=".5"/><stop offset=".48" stop-color="#CBA28F" stop-opacity=".26"/><stop offset="1" stop-color="#CBA28F" stop-opacity="0"/></radialGradient><radialGradient id="coolGlow"><stop stop-color="#778AAA" stop-opacity=".5"/><stop offset=".5" stop-color="#9EACBF" stop-opacity=".25"/><stop offset="1" stop-color="#9EACBF" stop-opacity="0"/></radialGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EDE8E1"/><stop offset=".52" stop-color="#E7E5E5"/><stop offset="1" stop-color="#D6DCE4"/></linearGradient>
+  <linearGradient id="night" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#28262D"/><stop offset=".55" stop-color="#282B35"/><stop offset="1" stop-color="#3A3032"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFDF9" stop-opacity=".86"/><stop offset=".6" stop-color="#F5F2ED" stop-opacity=".82"/><stop offset="1" stop-color="#E9EDF3" stop-opacity=".85"/></linearGradient>
+  <linearGradient id="smoke" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#302D33" stop-opacity=".91"/><stop offset=".55" stop-color="#24272F" stop-opacity=".92"/><stop offset="1" stop-color="#30303B" stop-opacity=".91"/></linearGradient>
+  <linearGradient id="control" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".82"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".42"/></linearGradient>
+  <linearGradient id="controlDark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".045"/></linearGradient>
+  <linearGradient id="dunes" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E6D4BD"/><stop offset="1" stop-color="#C6A98F"/></linearGradient>
+  <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#C6CEDC"/><stop offset="1" stop-color="#9DA8BF"/></linearGradient>
+  <filter id="ambient" x="-.6" y="-.6" width="2.2" height="2.2"><feGaussianBlur stdDeviation="75"/></filter>
+  <filter id="shadow" x="-.3" y="-.5" width="1.6" height="2"><feGaussianBlur stdDeviation="24"/></filter>
+  <filter id="cardshadow" x="-.1" y="-.2" width="1.2" height="1.4"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+<rect x="0" y="0" width="1600" height="1080" rx="0" fill="url(#paper)" opacity="1"/>
+<g opacity=".75"><ellipse cx="230" cy="420" rx="610" ry="550" fill="url(#warmGlow)"/><ellipse cx="1350" cy="590" rx="660" ry="590" fill="url(#coolGlow)"/></g>
+<text x="110" y="94" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" fill="#5D626A" font-weight="600" letter-spacing="1.7">ATRIVEO  /  MATERIAL STUDY 02</text>
+<text x="110" y="141" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="34" fill="#202124" font-weight="600" letter-spacing="-0.8">C — Glass with a detail inspector</text>
+<text x="110" y="170" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#5D626A" font-weight="400">Three category columns · complete item details · Windows controls</text>
+<rect x="124" y="249" width="1352" height="640" rx="25" fill="#14131B" opacity="0.18" filter="url(#shadow)"/>
+<rect x="110" y="218" width="1380" height="668" rx="23" fill="url(#glass)" opacity="1" stroke="#FFFFFF" stroke-width="0.8"/>
+<rect x="111" y="219" width="1378" height="666" rx="22" fill="none" opacity="0.55" stroke="#FFFFFF" stroke-width="0.6"/>
+<text x="138" y="249" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Atriveo</text>
+<text x="1395" y="250" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="15" fill="#5D626A" font-weight="400">—    □    ×</text>
+<rect x="136" y="272" width="1050" height="48" rx="13" fill="url(#control)" opacity="1" stroke="#FFFFFF" stroke-width="0.7"/>
+<path d="M14 14l4 4M15 8A6 6 0 113 8a6 6 0 0112 0" transform="translate(153,286)" fill="none" stroke="#5D626A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="185" y="302" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="16" fill="#5D626A" font-weight="400">Search anything you copied…</text>
+<rect x="1117" y="284" width="51" height="24" rx="6" fill="#FFFFFF" opacity="0.42"/>
+<text x="1126" y="301" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" fill="#5D626A" font-weight="400">Ctrl K</text>
+<rect x="1200" y="278" width="179" height="36" rx="18" fill="url(#control)" opacity="1"/>
+<circle cx="1218" cy="296" r="3" fill="#697A96"/>
+<text x="1230" y="301" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Monitoring on</text>
+<rect x="1392" y="278" width="70" height="36" rx="18" fill="url(#control)" opacity="1"/>
+<text x="1416" y="301" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="15" fill="#5D626A" font-weight="400">•••</text>
+<line x1="136" y1="337" x2="1464" y2="337" stroke="#BEB9B3" stroke-width="0.55" stroke-linecap="round"/>
+<path d="M3 4h14M10 4v13M6 17h8" transform="translate(139.0,352)" fill="none" stroke="#5D626A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="166.0" y="367" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="550">Text</text>
+<text x="401.3333333333333" y="367" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" fill="#5D626A" font-weight="400">3</text>
+<text x="425.3333333333333" y="367" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="16" fill="#5D626A" font-weight="400">−</text>
+<rect x="136.0" y="387" width="308.3333333333333" height="108" rx="13" fill="#1A1715" opacity="0.025" filter="url(#cardshadow)"/>
+<rect x="136.0" y="385" width="308.3333333333333" height="108" rx="12" fill="#FFFFFF" opacity="0.78" stroke="#526B95" stroke-width="1.1"/>
+<rect x="136.0" y="385" width="308.3333333333333" height="108" rx="12" fill="none" opacity="1" stroke="#526B95" stroke-width="1.2"/>
+<text x="150.0" y="410" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Notes for the next review</text>
+<text x="150.0" y="434" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Try the glass in light and dark.</text>
+<text x="150.0" y="453" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Keep the controls quiet.</text>
+<text x="150.0" y="480" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Pinned · Just now</text>
+<rect x="136.0" y="506" width="308.3333333333333" height="91" rx="13" fill="#1A1715" opacity="0.025" filter="url(#cardshadow)"/>
+<rect x="136.0" y="504" width="308.3333333333333" height="91" rx="12" fill="#FFFFFF" opacity="0.62" stroke="#FFFFFF" stroke-width="0.5"/>
+<text x="150.0" y="529" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">A line worth keeping</text>
+<text x="150.0" y="553" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Send the draft after the review.</text>
+<text x="150.0" y="582" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">2 min ago</text>
+<rect x="136.0" y="608" width="308.3333333333333" height="91" rx="13" fill="#1A1715" opacity="0.025" filter="url(#cardshadow)"/>
+<rect x="136.0" y="606" width="308.3333333333333" height="91" rx="12" fill="#FFFFFF" opacity="0.62" stroke="#FFFFFF" stroke-width="0.5"/>
+<text x="150.0" y="631" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Weekend reading</text>
+<text x="150.0" y="655" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">A few good links for later.</text>
+<text x="150.0" y="684" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Today</text>
+<line x1="452.3333333333333" y1="385" x2="452.3333333333333" y2="758" stroke="#BFBAB5" stroke-width="0.45" stroke-linecap="round"/>
+<path d="M7 5L2 10l5 5M13 5l5 5-5 5" transform="translate(463.3333333333333,352)" fill="none" stroke="#5D626A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="490.3333333333333" y="367" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="550">Code</text>
+<text x="725.6666666666666" y="367" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" fill="#5D626A" font-weight="400">2</text>
+<text x="749.6666666666666" y="367" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="16" fill="#5D626A" font-weight="400">−</text>
+<rect x="460.3333333333333" y="387" width="308.3333333333333" height="146" rx="13" fill="#1A1715" opacity="0.025" filter="url(#cardshadow)"/>
+<rect x="460.3333333333333" y="385" width="308.3333333333333" height="146" rx="12" fill="#FFFFFF" opacity="0.62" stroke="#FFFFFF" stroke-width="0.5"/>
+<text x="474.3333333333333" y="410" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">theme.ts</text>
+<text x="474.3333333333333" y="434" font-family="Menlo,Consolas,monospace" font-size="12" fill="#655C74" font-weight="400">const appearance = {</text>
+<text x="474.3333333333333" y="453" font-family="Menlo,Consolas,monospace" font-size="12" fill="#655C74" font-weight="400">  mode: &quot;system&quot;,</text>
+<text x="474.3333333333333" y="472" font-family="Menlo,Consolas,monospace" font-size="12" fill="#655C74" font-weight="400">  material: &quot;tinted&quot;</text>
+<text x="474.3333333333333" y="491" font-family="Menlo,Consolas,monospace" font-size="12" fill="#655C74" font-weight="400">};</text>
+<text x="474.3333333333333" y="518" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">TypeScript · Just now</text>
+<rect x="460.3333333333333" y="544" width="308.3333333333333" height="91" rx="13" fill="#1A1715" opacity="0.025" filter="url(#cardshadow)"/>
+<rect x="460.3333333333333" y="542" width="308.3333333333333" height="91" rx="12" fill="#FFFFFF" opacity="0.62" stroke="#FFFFFF" stroke-width="0.5"/>
+<text x="474.3333333333333" y="567" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">palette.json</text>
+<text x="474.3333333333333" y="591" font-family="Menlo,Consolas,monospace" font-size="12" fill="#655C74" font-weight="400">{ &quot;surface&quot;: &quot;warm&quot; }</text>
+<text x="474.3333333333333" y="620" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">JSON · Today</text>
+<line x1="776.6666666666666" y1="385" x2="776.6666666666666" y2="758" stroke="#BFBAB5" stroke-width="0.45" stroke-linecap="round"/>
+<path d="M7 13l6-6M6 10l-1 1a4 4 0 005 5l2-2M14 10l1-1a4 4 0 00-5-5L8 6" transform="translate(787.6666666666666,352)" fill="none" stroke="#5D626A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="814.6666666666666" y="367" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="550">Links</text>
+<text x="1050.0" y="367" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" fill="#5D626A" font-weight="400">3</text>
+<text x="1074.0" y="367" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="16" fill="#5D626A" font-weight="400">−</text>
+<rect x="784.6666666666666" y="387" width="308.3333333333333" height="91" rx="13" fill="#1A1715" opacity="0.025" filter="url(#cardshadow)"/>
+<rect x="784.6666666666666" y="385" width="308.3333333333333" height="91" rx="12" fill="#FFFFFF" opacity="0.62" stroke="#FFFFFF" stroke-width="0.5"/>
+<text x="798.6666666666666" y="410" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Designing with materials</text>
+<text x="798.6666666666666" y="434" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">example.org/materials</text>
+<text x="798.6666666666666" y="463" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Preview requests off</text>
+<rect x="784.6666666666666" y="489" width="308.3333333333333" height="91" rx="13" fill="#1A1715" opacity="0.025" filter="url(#cardshadow)"/>
+<rect x="784.6666666666666" y="487" width="308.3333333333333" height="91" rx="12" fill="#FFFFFF" opacity="0.62" stroke="#FFFFFF" stroke-width="0.5"/>
+<text x="798.6666666666666" y="512" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Workspace review</text>
+<text x="798.6666666666666" y="536" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">example.org/review</text>
+<text x="798.6666666666666" y="565" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Saved locally</text>
+<rect x="784.6666666666666" y="591" width="308.3333333333333" height="91" rx="13" fill="#1A1715" opacity="0.025" filter="url(#cardshadow)"/>
+<rect x="784.6666666666666" y="589" width="308.3333333333333" height="91" rx="12" fill="#FFFFFF" opacity="0.62" stroke="#FFFFFF" stroke-width="0.5"/>
+<text x="798.6666666666666" y="614" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">A useful reference</text>
+<text x="798.6666666666666" y="638" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">example.org/notes</text>
+<text x="798.6666666666666" y="667" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Today</text>
+<rect x="1114" y="349" width="350" height="412" rx="16" fill="#FFFFFF" opacity="0.74" stroke="#FFFFFF" stroke-width="0.8"/>
+<text x="1134" y="378" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="550">Item details</text>
+<text x="1430" y="379" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="18" fill="#5D626A" font-weight="400">×</text>
+<line x1="1134" y1="393" x2="1444" y2="393" stroke="#D8D3CE" stroke-width="0.7" stroke-linecap="round"/>
+<text x="1134" y="425" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="17" fill="#202124" font-weight="600">Notes for the next review</text>
+<text x="1134" y="460" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Try the glass in light and dark.</text>
+<text x="1134" y="485" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Keep the controls quiet.</text>
+<text x="1134" y="510" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400"></text>
+<text x="1134" y="535" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Text · Pinned</text>
+<text x="1134" y="560" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Saved just now</text>
+<rect x="1134" y="657" width="142" height="38" rx="12" fill="#30333B" opacity="1"/>
+<text x="1188" y="681" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#FFFFFF" font-weight="550">Copy</text>
+<rect x="1288" y="657" width="156" height="38" rx="12" fill="#FFFDFC" opacity="1" stroke="#8D8B90" stroke-width="0.6"/>
+<text x="1317" y="681" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#202124" font-weight="500">Save snippet</text>
+<text x="1134" y="729" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" fill="#5D626A" font-weight="400">Esc returns to the selected item</text>
+<rect x="482.0" y="798" width="636" height="55" rx="23" fill="#1D1820" opacity="0.07" filter="url(#cardshadow)"/>
+<rect x="482.0" y="794" width="636" height="55" rx="22" fill="url(#control)" opacity="1" stroke="#FFFFFF" stroke-width="0.7"/>
+<path d="M3 3h14v14H3zM3 13l4-4 4 4 3-3 3 3" transform="translate(505.0,812)" fill="none" stroke="#5D626A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="531.0" y="826" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Images</text>
+<path d="M10 2a8 8 0 100 16c3 0 2-3 4-3 5 0 6-10-4-13" transform="translate(623.0,812)" fill="none" stroke="#5D626A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="649.0" y="826" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Colors</text>
+<path d="M5 2h7l4 4v12H5zM12 2v5h4" transform="translate(741.0,812)" fill="none" stroke="#5D626A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="767.0" y="826" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Files</text>
+<path d="M4 3h12v14H4zM7 7h6M7 10h6M7 13h3" transform="translate(859.0,812)" fill="none" stroke="#5D626A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="885.0" y="826" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Snippets</text>
+<path d="M5 8V6a5 5 0 0110 0v2M3 8h14v10H3z" transform="translate(977.0,812)" fill="none" stroke="#5D626A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1003.0" y="826" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Vault · Later</text>
+<text x="138" y="862" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Hidden categories</text>
+<text x="1278" y="862" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Local only · Layout saved</text>
+<text x="110" y="958" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="17" fill="#202124" font-weight="550">Glass around the task. A quiet surface for the details.</text>
+<text x="110" y="989" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">The inspector stays readable and becomes an overlay in narrow windows.</text>
+<text x="110" y="1030" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" fill="#5D626A" font-weight="400">Static material study · synthetic content · final design and native implementation remain unapproved</text>
+</svg>

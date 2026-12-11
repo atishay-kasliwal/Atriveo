@@ -1,6 +1,6 @@
 # Atriveo product requirements
 
-Version: draft 0.1, 2026-12-10. Owner approval pending. Planning only; no application code, design selection, license or stack selected.
+Version: 0.2, 2026-12-10 (America/Chicago). Product scope approved in #18; detailed design proposals remain unapproved. Planning only; no application code, design selection, license or stack selected.
 
 ## Purpose and users
 
@@ -70,3 +70,19 @@ No production UI before design approval; stack evaluation follows product/design
 ## Contribution workflow
 
 Every change is tracked in an issue and published on a branch through a linked PR, verification, review and explicit owner merge authorization. Follow [CONTRIBUTING.md](../../CONTRIBUTING.md) and the corresponding flowchart. These contribution rules do not waive the existing stage approvals. Repository settings changes also require issue/PR evidence.
+
+## End-to-end design research
+
+The owner requested the Copy Haste UI feel and authorized [end-to-end UI/UX research](../design/ui-ux-research.md). The report includes three original concept directions, layout rules, journeys, states and a review checklist. It does not select the final interface or stack. See [approvals.md](approvals.md) and #22–#27.
+
+## Visual-direction refinement
+
+The owner requested warmer, premium, cozy Apple-like tinted glass after reviewing the initial concepts. [Revision 2](../design/material-direction.md) proposes restrained navigation/control glass, thicker readable content and a fully usable opaque fallback. Keep macOS/Windows differences, accessibility, battery cost and privacy constraints explicit. This request authorizes design revision, not final design or production implementation.
+
+## Broader visual review
+
+The owner requested 10–15 different experiments before finalization. [Twelve original directions](../design/experiments/README.md) now vary material, tint, geometry, typography, card treatment and density while retaining the required workspace behavior. Shortlist three and validate refinements before #27; the earlier A/B/C preference is not a selection.
+
+## Selected theme pair
+
+The owner selected [Pearl Glass light and Smoked Glass dark](../design/selected/README.md) with the integrated full-width bottom rail from experiments 04/06. Theme switching preserves layout and actions; platform chrome is independent of theme. Final component/state, accessibility and platform validation and #27 approval remain pending.

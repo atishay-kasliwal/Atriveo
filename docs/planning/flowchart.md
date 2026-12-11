@@ -1,6 +1,6 @@
 # How Atriveo works
 
-Status: proposed product flow, version 0.2, 2026-12-10. This chart describes the plan; it does not approve a stack, production UI or application development. Seven functional categories are planned for v1. The credential vault remains future scope.
+Status: product scope approved; detailed interface/data-flow choices remain proposals. Version 0.3, 2026-12-10 (America/Chicago). This chart describes the plan; it does not approve a stack, production UI or application development. Seven functional categories are planned for v1. The credential vault remains future scope.
 
 ## The everyday workflow
 
@@ -65,9 +65,10 @@ flowchart TD
     I --> J[macOS and Windows testing and performance validation]
     J --> K[Public beta]
     K --> L[Version 1.0 release]
+    style C fill:#EEF1F8,stroke:#315DDC
 ```
 
-**Current position:** planning/backlog published; product approval pending. Discussion of a technology candidate does not advance an approval gate. At every approval node, absence of approval means dependent work stays blocked. Vault and advanced integrations run as separately approved future tracks and never become prerequisites for v1.
+**Current position:** product scope approved under #18; UI research and three concept studies are prepared for review under #22. Final design approval, stack approval and explicit development readiness approval remain pending. Discussion of a technology candidate does not advance an approval gate. At every approval node, absence of approval means dependent work stays blocked. Vault and advanced integrations run as separately approved future tracks and never become prerequisites for v1.
 
 ## The change rule
 
@@ -125,3 +126,51 @@ The existing plan-change flow now takes place on an issue branch and is publishe
 - Independent vault encryption review: [#91](https://github.com/atishay-kasliwal/Atriveo/issues/91)
 
 References for candidate evaluation: [SQLite local application storage](https://www.sqlite.org/whentouse.html), [FTS5](https://www.sqlite.org/fts5.html), [consistent SQLite backups](https://www.sqlite.org/backup.html), [SQLCipher Community](https://www.zetetic.net/sqlcipher/), [Tauri](https://v2.tauri.app/start/).
+
+## UI research and design-review loop
+
+```mermaid
+flowchart LR
+    A[Product scope approved in issue 18] --> B[Explore twelve original visual directions]
+    B --> C[Review end-to-end document and static boards]
+    C --> D[Record owner feedback in issue and PR]
+    D --> E[Refine selected direction and validate prototype]
+    E --> F{Explicit final design approval in issue 27?}
+    F -->|No| D
+    F -->|Yes| G[Begin authorized stack evaluation]
+```
+
+The [UI/UX research package](../design/README.md) documents the reference evidence, original concepts, journeys, state rules and remaining tests. Static boards are design artifacts; they do not authorize production UI. Research acceptance is separate from final design approval. Keep this loop, issues #22–#27 and the review checklist synchronized.
+
+## Proposed appearance-material choice
+
+```mermaid
+flowchart TD
+    A[Choose light or dark appearance] --> B{Reduce transparency or increase contrast?}
+    B -->|Yes| C[Use an opaque readable treatment]
+    B -->|No| D{Supported material and acceptable rendering cost?}
+    D -->|Yes| E[Restrained tinted navigation and satin content]
+    D -->|No| C
+    C --> F[Same category layout, dock, actions and keyboard access]
+    E --> F
+```
+
+Revision 2 explores the owner's [warm tinted-glass direction](../design/material-direction.md) under #22/#24. Native macOS/Windows effects and power behavior remain feasibility work under #65/#66. Never add desktop capture or screen-recording permission merely for the visual finish. This appearance loop is proposed and does not change clipboard privacy/data flow or grant final design/development approval.
+
+## Broader visual exploration before selection
+
+```mermaid
+flowchart LR
+    A[Compare twelve visual recipes] --> B[Owner selects Pearl light and Smoked dark with integrated footer]
+    B --> C[Refine and compare in matched themes and window sizes]
+    C --> D[Validate interaction, accessibility and privacy states]
+    D --> E{Explicit final design approval in issue 27?}
+    E -->|No| B
+    E -->|Yes| F[Proceed through the stack and architecture gates]
+```
+
+The twelve experiments led to the [selected Pearl/Smoked theme pair](../design/selected/README.md) and the integrated footer rail from 04/06. All studies preserve the single horizontal workspace and minimized dock. Clipboard data/privacy flow is unchanged; no direction is final and no production UI is authorized.
+
+## Selected footer refinement
+
+Pearl Glass is the selected light direction and Smoked Glass the selected dark direction. Both use the full-width integrated footer from experiments 04/06: separator and left-aligned minimized categories, with the same restore/overflow/keyboard behavior. The twelve-experiment shortlist step is complete by owner selection; refine and validate this pair before #27. No clipboard data/privacy-flow change or production authorization is implied.

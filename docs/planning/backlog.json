@@ -234,12 +234,18 @@
       "github_number": 18,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/18",
       "github_node_id": "I_kwDOWO0owc8AAAABnTRe_Q",
-      "project_status": "Needs decision",
+      "project_status": "Done",
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY60s",
       "planning_refinement": [
         "Review the everyday workflow, storage boundaries and approval sequence in flowchart.md as part of product approval.",
         "Confirm seven functional launch categories and the separate future vault; diagrams must not imply stack or development approval."
-      ]
+      ],
+      "github_state": "closed",
+      "approval": {
+        "status": "approved",
+        "scope": "Product scope and UI exploration only",
+        "source": "https://github.com/atishay-kasliwal/Atriveo/issues/18#issuecomment-7604550216"
+      }
     },
     {
       "id": "M00-03",
@@ -316,7 +322,7 @@
         "epic"
       ],
       "depends_on": [
-        "E00"
+        "M00-02"
       ],
       "parent": null,
       "scope": "Coordinate ui and ux design and review the linked child outcomes.",
@@ -327,7 +333,7 @@
       "github_number": 2,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/2",
       "github_node_id": "I_kwDOWO0owc8AAAABnTQGRw",
-      "project_status": "Backlog",
+      "project_status": "In progress",
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY6-Q"
     },
     {
@@ -336,7 +342,8 @@
       "milestone": "M01",
       "priority": "high",
       "labels": [
-        "design"
+        "design",
+        "research"
       ],
       "depends_on": [
         "M00-02"
@@ -346,13 +353,39 @@
       "criteria": [
         "Produce at least three original concepts with one through eight column states, persistent bottom dock, independent vertical scrolling and narrow-window horizontal navigation.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Review the sourced end-to-end UI/UX report, three original concepts and one-through-eight/narrow-window study against the owner\u2019s Copy Haste feel preference.",
+        "Distinguish observed images, vendor claims, original proposals and unverified native behavior; validate static render quality without claiming interactive tests.",
+        "Record owner feedback before final design selection; leave this issue open for review.",
+        "Review revision 2 of the existing concepts for the owner\u2019s premium/cozy tinted-glass direction, including light, dark and opaque variants.",
+        "Keep all visuals static proposals and obtain owner feedback before final design approval.",
+        "Review twelve distinct original visual directions and their numbered comparison sheet before selecting a final style.",
+        "Record the owner-selected Pearl light/Smoked dark pair and refine it in matched layouts/window sizes; do not treat starting-direction selection as final design approval.",
+        "Refine the owner-selected starting pair: 01 Pearl Glass for light and 02 Smoked Glass for dark.",
+        "Use the integrated full-width bottom rail from 04/06 with a thin separator and left-aligned minimized categories, preserving horizontal workspace behavior."
       ],
       "github_number": 22,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/22",
       "github_node_id": "I_kwDOWO0owc8AAAABnTRnCg",
-      "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7AY"
+      "project_status": "In review",
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7AY",
+      "ui_research_refinement": [
+        "Review the sourced end-to-end UI/UX report, three original concepts and one-through-eight/narrow-window study against the owner\u2019s Copy Haste feel preference.",
+        "Distinguish observed images, vendor claims, original proposals and unverified native behavior; validate static render quality without claiming interactive tests.",
+        "Record owner feedback before final design selection; leave this issue open for review."
+      ],
+      "material_refinement": [
+        "Review revision 2 of the existing concepts for the owner\u2019s premium/cozy tinted-glass direction, including light, dark and opaque variants.",
+        "Keep all visuals static proposals and obtain owner feedback before final design approval."
+      ],
+      "visual_experiments": [
+        "Review twelve distinct original visual directions and their numbered comparison sheet before selecting a final style.",
+        "Record the owner-selected Pearl light/Smoked dark pair and refine it in matched layouts/window sizes; do not treat starting-direction selection as final design approval."
+      ],
+      "selected_theme_refinement": [
+        "Refine the owner-selected starting pair: 01 Pearl Glass for light and 02 Smoked Glass for dark.",
+        "Use the integrated full-width bottom rail from 04/06 with a thin separator and left-aligned minimized categories, preserving horizontal workspace behavior."
+      ]
     },
     {
       "id": "M01-02",
@@ -370,13 +403,19 @@
       "criteria": [
         "Cover seven launch categories, empty/loading/error states, editing, context menus, bulk actions, search, settings and history management.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Use the report\u2019s category-card matrix, journeys, search/selection/detail behavior and failure states as the first design specification.",
+        "Refine and validate interactive card, editing, bulk/queue, permission and recovery flows before treating the design as final."
       ],
       "github_number": 23,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/23",
       "github_node_id": "I_kwDOWO0owc8AAAABnTRpFw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7C8"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7C8",
+      "ui_research_refinement": [
+        "Use the report\u2019s category-card matrix, journeys, search/selection/detail behavior and failure states as the first design specification.",
+        "Refine and validate interactive card, editing, bulk/queue, permission and recovery flows before treating the design as final."
+      ]
     },
     {
       "id": "M01-03",
@@ -394,13 +433,37 @@
       "criteria": [
         "Use neutral colors, compact readable density and original assets; include light/dark/system, small windows and large monitors on both platforms.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Review the original light/dark concept boards, native chrome differences and proposed typography/spacing/density tokens; they are Atriveo proposals, not extracted proprietary tokens.",
+        "Use the checked solid-color contrast pairs as a starting point and validate all rendered states, scaling and transparency in the next design pass.",
+        "Use restrained tinted glass in navigation/controls, thicker satin content, soft depth, original line icons and a floating minimized dock; avoid glass lenses on every content card.",
+        "Validate light/dark/opaque appearance, legibility, focus, inactive state and visual hierarchy; the native effect is not selected by the mockups.",
+        "Compare material, tint, geometry, typography, card treatment and density as separate design variables across the twelve studies.",
+        "Use the same synthetic content and preserve the horizontal category row/dock; allow combining the strongest aspects after owner feedback.",
+        "Use the same layout, content, category/dock order and semantics in Pearl light and Smoked dark; theme does not determine platform chrome.",
+        "Preserve Light/Dark/System appearance, reduced-transparency fallback, narrow-window overflow and pending accessibility/platform validation."
       ],
       "github_number": 24,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/24",
       "github_node_id": "I_kwDOWO0owc8AAAABnTRrNg",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7FI"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7FI",
+      "ui_research_refinement": [
+        "Review the original light/dark concept boards, native chrome differences and proposed typography/spacing/density tokens; they are Atriveo proposals, not extracted proprietary tokens.",
+        "Use the checked solid-color contrast pairs as a starting point and validate all rendered states, scaling and transparency in the next design pass."
+      ],
+      "material_refinement": [
+        "Use restrained tinted glass in navigation/controls, thicker satin content, soft depth, original line icons and a floating minimized dock; avoid glass lenses on every content card.",
+        "Validate light/dark/opaque appearance, legibility, focus, inactive state and visual hierarchy; the native effect is not selected by the mockups."
+      ],
+      "visual_experiments": [
+        "Compare material, tint, geometry, typography, card treatment and density as separate design variables across the twelve studies.",
+        "Use the same synthetic content and preserve the horizontal category row/dock; allow combining the strongest aspects after owner feedback."
+      ],
+      "selected_theme_refinement": [
+        "Use the same layout, content, category/dock order and semantics in Pearl light and Smoked dark; theme does not determine platform chrome.",
+        "Preserve Light/Dark/System appearance, reduced-transparency fallback, narrow-window overflow and pending accessibility/platform validation."
+      ]
     },
     {
       "id": "M01-04",
@@ -418,13 +481,31 @@
       "criteria": [
         "Document focus order, shortcuts, visible focus, zoom, contrast, reduced motion, localization and RTL behavior; no drag-only controls.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Review keyboard/focus semantics, non-drag controls, global-shortcut conflicts, accessibility announcements, text scaling, IME and RTL behavior in the report.",
+        "Keep VoiceOver/NVDA/Narrator/native tests and formative study outcomes marked unverified until actually performed.",
+        "Honor reduced transparency/increased contrast with an opaque alternative that preserves all layout, actions and keyboard semantics.",
+        "Validate composited material contrast over light/dark/busy backgrounds; previous solid-color checks do not prove dynamic material conformance.",
+        "Validate the shortlisted visual recipes for reading comfort, target size, focus, scaling, keyboard use and reduced transparency/increased contrast.",
+        "Do not treat a small contact sheet, static render or preference statement as native accessibility/usability evidence."
       ],
       "github_number": 25,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/25",
       "github_node_id": "I_kwDOWO0owc8AAAABnTRtSg",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7Ho"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7Ho",
+      "ui_research_refinement": [
+        "Review keyboard/focus semantics, non-drag controls, global-shortcut conflicts, accessibility announcements, text scaling, IME and RTL behavior in the report.",
+        "Keep VoiceOver/NVDA/Narrator/native tests and formative study outcomes marked unverified until actually performed."
+      ],
+      "material_refinement": [
+        "Honor reduced transparency/increased contrast with an opaque alternative that preserves all layout, actions and keyboard semantics.",
+        "Validate composited material contrast over light/dark/busy backgrounds; previous solid-color checks do not prove dynamic material conformance."
+      ],
+      "visual_experiments": [
+        "Validate the shortlisted visual recipes for reading comfort, target size, focus, scaling, keyboard use and reduced transparency/increased contrast.",
+        "Do not treat a small contact sheet, static render or preference statement as native accessibility/usability evidence."
+      ]
     },
     {
       "id": "M01-05",
@@ -442,13 +523,19 @@
       "criteria": [
         "Explore developer/designer/student/general presets; clearly label vault as unavailable in v1 with no credential entry; layout never implies unlocked access.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Review the developer/designer/student/general preset table and a clear unavailable future-vault state.",
+        "Decide whether the future vault roadmap slot appears in v1; it must not accept credentials or imply functional encryption."
       ],
       "github_number": 26,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/26",
       "github_node_id": "I_kwDOWO0owc8AAAABnTRvMw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7KU"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7KU",
+      "ui_research_refinement": [
+        "Review the developer/designer/student/general preset table and a clear unavailable future-vault state.",
+        "Decide whether the future vault roadmap slot appears in v1; it must not accept credentials or imply functional encryption."
+      ]
     },
     {
       "id": "M01-06",
@@ -471,13 +558,19 @@
       "criteria": [
         "Review concepts and complete interaction specifications; obtain explicit owner approval before any production UI.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Treat research acceptance, selected design direction and final design approval as separate records.",
+        "Before closing this approval gate, resolve the review checklist, inspect the selected prototype, validate critical keyboard/privacy/responsive states and record explicit owner approval."
       ],
       "github_number": 27,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/27",
       "github_node_id": "I_kwDOWO0owc8AAAABnTRxRQ",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7M4"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7M4",
+      "ui_research_refinement": [
+        "Treat research acceptance, selected design direction and final design approval as separate records.",
+        "Before closing this approval gate, resolve the review checklist, inspect the selected prototype, validate critical keyboard/privacy/responsive states and record explicit owner approval."
+      ]
     },
     {
       "id": "E02",
@@ -1686,13 +1779,19 @@
       "criteria": [
         "Independently investigate pasteboard types, change observation, file references/bookmarks, permissions, Accessibility direct paste, shortcuts, startup, notifications, menu bar and secure storage.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Evaluate macOS materials through the approved stack after final design approval, including accessibility settings, active/inactive appearance and rendering cost.",
+        "Do not add desktop capture or screen-recording permission to fake glass; retain an opaque fallback."
       ],
       "github_number": 65,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/65",
       "github_node_id": "I_kwDOWO0owc8AAAABnTTVUQ",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9WA"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9WA",
+      "material_refinement": [
+        "Evaluate macOS materials through the approved stack after final design approval, including accessibility settings, active/inactive appearance and rendering cost.",
+        "Do not add desktop capture or screen-recording permission to fake glass; retain an opaque fallback."
+      ]
     },
     {
       "id": "M09-02",
@@ -1712,13 +1811,19 @@
       "criteria": [
         "Independently investigate formats, delayed rendering, clipboard locks/events, file lists, integrity boundaries, global hotkeys, startup, notifications, tray and secure storage.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Evaluate supported Windows materials separately, including system transparency/high-contrast/power behavior and an opaque fallback.",
+        "Do not promise identical Apple material behavior or use app desktop capture to emulate it; keep performance/privacy requirements intact."
       ],
       "github_number": 66,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/66",
       "github_node_id": "I_kwDOWO0owc8AAAABnTTXZA",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9X8"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9X8",
+      "material_refinement": [
+        "Evaluate supported Windows materials separately, including system transparency/high-contrast/power behavior and an opaque fallback.",
+        "Do not promise identical Apple material behavior or use app desktop capture to emulate it; keep performance/privacy requirements intact."
+      ]
     },
     {
       "id": "M09-03",
@@ -2797,5 +2902,33 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY_U8"
     }
   ],
-  "project_url": "https://github.com/users/atishay-kasliwal/projects/1"
+  "project_url": "https://github.com/users/atishay-kasliwal/projects/1",
+  "approval_status": {
+    "product": "approved",
+    "ui_research": "authorized; review pending",
+    "final_design": "pending",
+    "stack": "pending",
+    "development_readiness": "pending",
+    "visual_direction": "Pearl light and Smoked dark selected for refinement; integrated footer from 04/06"
+  },
+  "design_direction": {
+    "status": "selected_for_refinement",
+    "light": {
+      "experiment": "01",
+      "name": "Pearl Glass"
+    },
+    "dark": {
+      "experiment": "02",
+      "name": "Smoked Glass"
+    },
+    "footer": {
+      "references": [
+        "04",
+        "06"
+      ],
+      "treatment": "Full-width integrated rail, thin separator, left-aligned minimized categories; no floating pill"
+    },
+    "selection_source": "https://github.com/atishay-kasliwal/Atriveo/issues/22#issuecomment-7610232122",
+    "final_design_approved": false
+  }
 }

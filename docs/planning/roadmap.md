@@ -1,6 +1,6 @@
 # Atriveo roadmap and approval gates
 
-Status: proposed, no dates committed. M00 is the only active stage; the GitHub backlog is published and product approval is pending.
+Status: proposed, no dates committed. Product scope is approved in #18 and M01 UI research/exploration is active. Remaining M00 follow-ups remain tracked; final design, stack and development approvals are pending.
 
 | Milestone | Dependency | Exit evidence |
 |---|---|---|
@@ -36,3 +36,15 @@ Use [flowchart.md](flowchart.md) as the visual guide. Update it alongside any ch
 ## Contribution workflow
 
 Every change is tracked in an issue and published on a branch through a linked PR, verification, review and explicit owner merge authorization. Follow [CONTRIBUTING.md](../../CONTRIBUTING.md) and the corresponding flowchart. These contribution rules do not waive the existing stage approvals. Repository settings changes also require issue/PR evidence.
+
+The M01 research gate is the explicit product approval in #18. The design epic now records that direct native blocker. Review the [UI/UX report](../design/ui-ux-research.md) and [approval register](approvals.md); research review does not authorize final design or production code.
+
+M01 revision 2 adds a [tinted-glass material study](../design/material-direction.md) and reduced-transparency comparison. Review the visual direction under #22/#24; retain accessibility validation #25 and platform feasibility #65/#66 before selecting native effects. Final design approval remains #27.
+
+## Broader visual review
+
+The owner requested 10–15 different experiments before finalization. [Twelve original directions](../design/experiments/README.md) now vary material, tint, geometry, typography, card treatment and density while retaining the required workspace behavior. Shortlist three and validate refinements before #27; the earlier A/B/C preference is not a selection.
+
+## Selected theme pair
+
+The owner selected [Pearl Glass light and Smoked Glass dark](../design/selected/README.md) with the integrated full-width bottom rail from experiments 04/06. Theme switching preserves layout and actions; platform chrome is independent of theme. Final component/state, accessibility and platform validation and #27 approval remain pending.

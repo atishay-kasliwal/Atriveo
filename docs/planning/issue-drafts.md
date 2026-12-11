@@ -150,6 +150,11 @@ Proposed details for evaluation; existing approval gates remain in force. Follow
 - [ ] Confirm seven functional launch categories and the separate future vault; diagrams must not imply stack or development approval.
 
 
+### Owner approval
+
+Approved in the project session on 2026-12-10: seven-category v1 scope, privacy principles and UI exploration. See the approval comment in this issue. Final design, technology stack, security/readiness and production application development remain unapproved.
+
+
 ## M00-03: [Evaluate open source licenses and dependency compatibility (#19)](https://github.com/atishay-kasliwal/Atriveo/issues/19)
 
 <!-- atriveo-planning-id: M00-03 -->
@@ -317,7 +322,7 @@ Unapproved technology decisions, unrelated functionality and work beyond the cur
 - [ ] Dependencies and gate evidence are recorded; no scope is silently promoted into v1.
 
 ### Dependencies
-[E00 · #1](https://github.com/atishay-kasliwal/Atriveo/issues/1) See roadmap for milestone-level gates. Epic children: [M01-01 · #22](https://github.com/atishay-kasliwal/Atriveo/issues/22), [M01-02 · #23](https://github.com/atishay-kasliwal/Atriveo/issues/23), [M01-03 · #24](https://github.com/atishay-kasliwal/Atriveo/issues/24), [M01-04 · #25](https://github.com/atishay-kasliwal/Atriveo/issues/25), [M01-05 · #26](https://github.com/atishay-kasliwal/Atriveo/issues/26), [M01-06 · #27](https://github.com/atishay-kasliwal/Atriveo/issues/27).
+[M00-02 · #18](https://github.com/atishay-kasliwal/Atriveo/issues/18). See roadmap for milestone-level gates. Epic children: [M01-01 · #22](https://github.com/atishay-kasliwal/Atriveo/issues/22), [M01-02 · #23](https://github.com/atishay-kasliwal/Atriveo/issues/23), [M01-03 · #24](https://github.com/atishay-kasliwal/Atriveo/issues/24), [M01-04 · #25](https://github.com/atishay-kasliwal/Atriveo/issues/25), [M01-05 · #26](https://github.com/atishay-kasliwal/Atriveo/issues/26), [M01-06 · #27](https://github.com/atishay-kasliwal/Atriveo/issues/27).
 
 ### Platform considerations
 macOS and Windows are first-class targets. Record platform differences; do not promise unsupported parity. Platform-specific tasks must record implications for the other OS.
@@ -335,6 +340,9 @@ M01: UI and UX design; priority: high; labels: epic, priority: high.
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+The owner approved product scope and UI exploration in #18. Remaining M00 follow-ups stay tracked; they do not override this explicit research authorization. Final design and development gates remain open.
 
 
 ## M01-01: [Explore multiple horizontal workspace concepts (#22)](https://github.com/atishay-kasliwal/Atriveo/issues/22)
@@ -383,6 +391,43 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
+### End-to-end UI research refinement
+
+Owner authorized UI research and requested the Copy Haste feel. [Review document](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/ui-ux-research.md).
+
+- [ ] Review the sourced end-to-end UI/UX report, three original concepts and one-through-eight/narrow-window study against the owner’s Copy Haste feel preference.
+- [ ] Distinguish observed images, vendor claims, original proposals and unverified native behavior; validate static render quality without claiming interactive tests.
+- [ ] Record owner feedback before final design selection; leave this issue open for review.
+
+Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
+
+### Tinted-glass material revision
+
+Owner requested a warmer premium/cozy Apple-like finish. [Material direction](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/material-direction.md), in existing PR #106.
+
+- [ ] Review revision 2 of the existing concepts for the owner’s premium/cozy tinted-glass direction, including light, dark and opaque variants.
+- [ ] Keep all visuals static proposals and obtain owner feedback before final design approval.
+
+No final design, stack, native material implementation or application development is approved.
+
+### Twelve-direction visual exploration
+
+Owner requested 10–15 experiments before finalization. [Current twelve-direction gallery](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/experiments/README.md), in existing PR #106.
+
+- [ ] Review twelve distinct original visual directions and their numbered comparison sheet before selecting a final style.
+- [ ] Record the owner-selected Pearl light/Smoked dark pair and refine it in matched layouts/window sizes; do not treat starting-direction selection as final design approval.
+
+No final visual direction, native material or production UI is approved.
+
+### Owner-selected theme pair and footer
+
+[Owner selection record](https://github.com/atishay-kasliwal/Atriveo/issues/22#issuecomment-7610232122). [Current pair](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/selected/README.md), in PR #106.
+
+- [ ] Refine the owner-selected starting pair: 01 Pearl Glass for light and 02 Smoked Glass for dark.
+- [ ] Use the integrated full-width bottom rail from 04/06 with a thin separator and left-aligned minimized categories, preserving horizontal workspace behavior.
+
+This is selection for refinement, not final design approval under #27 or application-development approval.
+
 
 ## M01-02: [Design content cards, details and management flows (#23)](https://github.com/atishay-kasliwal/Atriveo/issues/23)
 
@@ -429,6 +474,15 @@ M01: UI and UX design; priority: high; labels: design, priority: high.
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+### End-to-end UI research refinement
+
+Owner authorized UI research and requested the Copy Haste feel. [Review document](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/ui-ux-research.md).
+
+- [ ] Use the report’s category-card matrix, journeys, search/selection/detail behavior and failure states as the first design specification.
+- [ ] Refine and validate interactive card, editing, bulk/queue, permission and recovery flows before treating the design as final.
+
+Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
 
 
 ## M01-03: [Design themes, typography and native platform adaptations (#24)](https://github.com/atishay-kasliwal/Atriveo/issues/24)
@@ -477,6 +531,42 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
+### End-to-end UI research refinement
+
+Owner authorized UI research and requested the Copy Haste feel. [Review document](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/ui-ux-research.md).
+
+- [ ] Review the original light/dark concept boards, native chrome differences and proposed typography/spacing/density tokens; they are Atriveo proposals, not extracted proprietary tokens.
+- [ ] Use the checked solid-color contrast pairs as a starting point and validate all rendered states, scaling and transparency in the next design pass.
+
+Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
+
+### Tinted-glass material revision
+
+Owner requested a warmer premium/cozy Apple-like finish. [Material direction](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/material-direction.md), in existing PR #106.
+
+- [ ] Use restrained tinted glass in navigation/controls, thicker satin content, soft depth, original line icons and a floating minimized dock; avoid glass lenses on every content card.
+- [ ] Validate light/dark/opaque appearance, legibility, focus, inactive state and visual hierarchy; the native effect is not selected by the mockups.
+
+No final design, stack, native material implementation or application development is approved.
+
+### Twelve-direction visual exploration
+
+Owner requested 10–15 experiments before finalization. [Current twelve-direction gallery](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/experiments/README.md), in existing PR #106.
+
+- [ ] Compare material, tint, geometry, typography, card treatment and density as separate design variables across the twelve studies.
+- [ ] Use the same synthetic content and preserve the horizontal category row/dock; allow combining the strongest aspects after owner feedback.
+
+No final visual direction, native material or production UI is approved.
+
+### Owner-selected theme pair and footer
+
+[Owner selection record](https://github.com/atishay-kasliwal/Atriveo/issues/22#issuecomment-7610232122). [Current pair](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/selected/README.md), in PR #106.
+
+- [ ] Use the same layout, content, category/dock order and semantics in Pearl light and Smoked dark; theme does not determine platform chrome.
+- [ ] Preserve Light/Dark/System appearance, reduced-transparency fallback, narrow-window overflow and pending accessibility/platform validation.
+
+This is selection for refinement, not final design approval under #27 or application-development approval.
+
 
 ## M01-04: [Design keyboard, screen-reader and internationalized flows (#25)](https://github.com/atishay-kasliwal/Atriveo/issues/25)
 
@@ -523,6 +613,33 @@ M01: UI and UX design; priority: high; labels: accessibility, priority: high.
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+### End-to-end UI research refinement
+
+Owner authorized UI research and requested the Copy Haste feel. [Review document](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/ui-ux-research.md).
+
+- [ ] Review keyboard/focus semantics, non-drag controls, global-shortcut conflicts, accessibility announcements, text scaling, IME and RTL behavior in the report.
+- [ ] Keep VoiceOver/NVDA/Narrator/native tests and formative study outcomes marked unverified until actually performed.
+
+Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
+
+### Tinted-glass material revision
+
+Owner requested a warmer premium/cozy Apple-like finish. [Material direction](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/material-direction.md), in existing PR #106.
+
+- [ ] Honor reduced transparency/increased contrast with an opaque alternative that preserves all layout, actions and keyboard semantics.
+- [ ] Validate composited material contrast over light/dark/busy backgrounds; previous solid-color checks do not prove dynamic material conformance.
+
+No final design, stack, native material implementation or application development is approved.
+
+### Twelve-direction visual exploration
+
+Owner requested 10–15 experiments before finalization. [Current twelve-direction gallery](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/experiments/README.md), in existing PR #106.
+
+- [ ] Validate the shortlisted visual recipes for reading comfort, target size, focus, scaling, keyboard use and reduced transparency/increased contrast.
+- [ ] Do not treat a small contact sheet, static render or preference statement as native accessibility/usability evidence.
+
+No final visual direction, native material or production UI is approved.
 
 
 ## M01-05: [Explore workspace presets and locked vault roadmap states (#26)](https://github.com/atishay-kasliwal/Atriveo/issues/26)
@@ -571,6 +688,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
+### End-to-end UI research refinement
+
+Owner authorized UI research and requested the Copy Haste feel. [Review document](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/ui-ux-research.md).
+
+- [ ] Review the developer/designer/student/general preset table and a clear unavailable future-vault state.
+- [ ] Decide whether the future vault roadmap slot appears in v1; it must not accept credentials or imply functional encryption.
+
+Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
+
 
 ## M01-06: [Record final design approval (#27)](https://github.com/atishay-kasliwal/Atriveo/issues/27)
 
@@ -617,6 +743,15 @@ M01: UI and UX design; priority: critical; labels: design, priority: critical.
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+### End-to-end UI research refinement
+
+Owner authorized UI research and requested the Copy Haste feel. [Review document](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/ui-ux-research.md).
+
+- [ ] Treat research acceptance, selected design direction and final design approval as separate records.
+- [ ] Before closing this approval gate, resolve the review checklist, inspect the selected prototype, validate critical keyboard/privacy/responsive states and record explicit owner approval.
+
+Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
 
 
 ## E02: [[Epic] M02: Technical architecture and security (#3)](https://github.com/atishay-kasliwal/Atriveo/issues/3)
@@ -2879,6 +3014,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 **Research exception:** This is technology-neutral platform feasibility research in M02, before stack selection and development readiness. Its M09 milestone groups platform delivery; it does not defer necessary research until implementation.
 
+### Tinted-glass material revision
+
+Owner requested a warmer premium/cozy Apple-like finish. [Material direction](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/material-direction.md), in existing PR #106.
+
+- [ ] Evaluate macOS materials through the approved stack after final design approval, including accessibility settings, active/inactive appearance and rendering cost.
+- [ ] Do not add desktop capture or screen-recording permission to fake glass; retain an opaque fallback.
+
+No final design, stack, native material implementation or application development is approved.
+
 
 ## M09-02: [Validate Windows clipboard and integration compatibility (#66)](https://github.com/atishay-kasliwal/Atriveo/issues/66)
 
@@ -2928,6 +3072,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 
 **Research exception:** This is technology-neutral platform feasibility research in M02, before stack selection and development readiness. Its M09 milestone groups platform delivery; it does not defer necessary research until implementation.
+
+### Tinted-glass material revision
+
+Owner requested a warmer premium/cozy Apple-like finish. [Material direction](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/material-direction.md), in existing PR #106.
+
+- [ ] Evaluate supported Windows materials separately, including system transparency/high-contrast/power behavior and an opaque fallback.
+- [ ] Do not promise identical Apple material behavior or use app desktop capture to emulate it; keep performance/privacy requirements intact.
+
+No final design, stack, native material implementation or application development is approved.
 
 
 ## M09-03: [Implement macOS menu bar, startup and permission guidance (#67)](https://github.com/atishay-kasliwal/Atriveo/issues/67)

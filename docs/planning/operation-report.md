@@ -153,3 +153,19 @@ Added flowchart.md with everyday workflow, local storage, approval gates and pla
 Governance work is tracked under existing #100, #99 and #34; no new issues were created. CONTRIBUTING.md, a planned-work issue form, CODEOWNERS and the expanded PR checklist are proposed through an issue-numbered branch and linked PR. The chart, instructions and inventories are updated together. The PR records verified branch-protection/settings evidence and remains open for owner review; it does not close the broader conduct/onboarding/CI issues. Current required CI checks remain empty because no workflow exists. The solo-maintainer phase uses recorded owner review and zero required independent approvals; add an independent approval requirement when an eligible reviewer is appointed.
 
 Policy changes are proposed in [governance PR #105](https://github.com/atishay-kasliwal/Atriveo/pull/105). See [verified settings and review status](contribution-policy-status.md). Main remains unchanged; the PR is intentionally unmerged pending owner authorization.
+
+## UI research review package
+
+Owner product approval is recorded in #18, which is closed as completed. The owner authorized deep Copy Haste UI research under #22. The review package contains an end-to-end report, three original layout concepts, a narrow-window/one-through-eight study, rendered PNGs, source register and review checklist. Existing #2 and #22–#27 are refined; no duplicate issues are created. The design epic now depends directly on approved #18, preserving the final design/development gates. Research remains open for owner review and does not approve production UI or the stack.
+
+## UI material revision
+
+Owner feedback requested a more premium/cozy Apple-like tinted-glass feel. Existing PR #106 is revised with warm/smoked concepts and a glass/opaque comparison, keeping the same issue-first process and commit identity. Existing #22/#24/#25/#65/#66 receive material, accessibility and platform criteria. No new issue, production code, native glass implementation or final approval is claimed.
+
+## Twelve-direction exploration
+
+The owner requested broader experimentation before final design selection. Existing #22/#24 and PR #106 now contain twelve original visual recipes, individual SVG/PNG boards and a numbered comparison sheet. Existing #25 tracks accessibility validation of shortlisted directions. No duplicate issues, native implementation or final design approval is claimed. The flowchart now includes shortlisting and matched-theme refinement.
+
+## Selected direction and bottom-rail refinement
+
+Owner selected 01 for light, 02 for dark and the integrated bottom treatment from 04/06. Existing #22/#24 and PR #106 record the selection. A matched pair and review sheet replace the floating pill with a full-width separator/left-aligned category rail. Starting-direction selection is recorded separately from pending final design/development approval; no new issues or production code were created.
