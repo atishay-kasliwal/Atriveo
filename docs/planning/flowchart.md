@@ -1,6 +1,6 @@
 # How Atriveo works
 
-Status: proposed product flow, version 0.2, 2026-12-10. This chart describes the plan; it does not approve a stack, production UI or application development. Seven functional categories are planned for v1. The credential vault remains future scope.
+Status: product scope approved; detailed interface/data-flow choices remain proposals. Version 0.3, 2026-12-10 (America/Chicago). This chart describes the plan; it does not approve a stack, production UI or application development. Seven functional categories are planned for v1. The credential vault remains future scope.
 
 ## The everyday workflow
 
@@ -65,9 +65,10 @@ flowchart TD
     I --> J[macOS and Windows testing and performance validation]
     J --> K[Public beta]
     K --> L[Version 1.0 release]
+    style C fill:#EEF1F8,stroke:#315DDC
 ```
 
-**Current position:** planning/backlog published; product approval pending. Discussion of a technology candidate does not advance an approval gate. At every approval node, absence of approval means dependent work stays blocked. Vault and advanced integrations run as separately approved future tracks and never become prerequisites for v1.
+**Current position:** product scope approved under #18; UI research and three concept studies are prepared for review under #22. Final design approval, stack approval and explicit development readiness approval remain pending. Discussion of a technology candidate does not advance an approval gate. At every approval node, absence of approval means dependent work stays blocked. Vault and advanced integrations run as separately approved future tracks and never become prerequisites for v1.
 
 ## The change rule
 
@@ -125,3 +126,18 @@ The existing plan-change flow now takes place on an issue branch and is publishe
 - Independent vault encryption review: [#91](https://github.com/atishay-kasliwal/Atriveo/issues/91)
 
 References for candidate evaluation: [SQLite local application storage](https://www.sqlite.org/whentouse.html), [FTS5](https://www.sqlite.org/fts5.html), [consistent SQLite backups](https://www.sqlite.org/backup.html), [SQLCipher Community](https://www.zetetic.net/sqlcipher/), [Tauri](https://v2.tauri.app/start/).
+
+## UI research and design-review loop
+
+```mermaid
+flowchart LR
+    A[Product scope approved in issue 18] --> B[Research reference and draft three concepts]
+    B --> C[Review end-to-end document and static boards]
+    C --> D[Record owner feedback in issue and PR]
+    D --> E[Refine selected direction and validate prototype]
+    E --> F{Explicit final design approval in issue 27?}
+    F -->|No| D
+    F -->|Yes| G[Begin authorized stack evaluation]
+```
+
+The [UI/UX research package](../design/README.md) documents the reference evidence, original concepts, journeys, state rules and remaining tests. Static boards are design artifacts; they do not authorize production UI. Research acceptance is separate from final design approval. Keep this loop, issues #22–#27 and the review checklist synchronized.

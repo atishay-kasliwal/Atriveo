@@ -4,7 +4,7 @@ Research date: 2026-12-10. Desk research from primary product pages/repositories
 
 | Product | Evidence-based observation | Implication for Atriveo |
 |---|---|---|
-| Copy Haste | Advertises seven purpose-built columns, local code classification, compact keyboard mode and optional-network link previews; macOS product with free/premium tiers | Categorization is established; differentiate through user-controlled columns/dock, equal Windows support and free core, rather than claiming invention |
+| Copy Haste | Advertises categorized clipboard content, search, previews and pins; macOS product with free/premium tiers | Categorization is established; differentiate through user-controlled columns/dock, equal Windows support and free core, rather than claiming invention |
 | Paste | Presents a visual clipboard timeline, search, reusable pinboards and Apple-device sync; offers paid plans | Visual retrieval is established; an offline cross-platform workspace can serve a different need without compulsory payment |
 | Maccy | Official repository describes a lightweight native, keyboard-first, free/open-source macOS manager with pinning and ignore controls | Treat fast summon and keyboard use as baseline quality; avoid utility sprawl that degrades speed |
 | CopyQ | Official site documents customizable tabs, editing, filtering, shortcuts, scripting and Windows/macOS/Linux support | Open-source cross-platform customization already exists; prove simpler discoverability and workspace ergonomics through usability tests |
@@ -31,3 +31,7 @@ These are product hypotheses. Conduct scenario-based testing with developers/des
 ## Open evidence gaps
 
 No binaries executed; no comparative benchmarks, security audits, accessibility tests or complete feature-absence claims. Verify current license texts, OS requirements and actual network behavior before copying dependencies or publishing a comparison. Product names and claims may change.
+
+## Current-source update
+
+The current Copy Haste support/privacy/changelog pages were retrieved directly during the UI research follow-up on 2026-12-10–11 UTC. The privacy text now describes opt-in pin/settings sync and direct website requests for metadata; earlier blanket no-sync/no-network interpretations must not be treated as current facts. [Current privacy policy](https://www.copyhaste.app/privacy). See the [end-to-end UI/UX report](../design/ui-ux-research.md) and [source register](../design/research/sources.md) for observed visuals, reported behavior, original proposals and unverified areas.

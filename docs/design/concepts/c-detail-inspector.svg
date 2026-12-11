@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc"><title id="title">Concept C — Columns with a detail inspector</title><desc id="desc">Original Atriveo light workspace with three horizontal columns and a separate detail inspector.</desc><rect width="1600" height="1080" fill="#ECECEF"/>
+<text x="64" y="59" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="29" fill="#202124" font-weight="650">C — Columns with a detail inspector</text>
+<text x="64" y="87" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="15" fill="#5D626A" font-weight="400">Preview alternative · Windows study · three category columns plus a non-category inspector</text>
+<rect x="64" y="118" width="1472" height="824" rx="14" fill="#F5F5F6" stroke="#D4D5D8" stroke-width="1"/>
+<text x="1430" y="148" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="17" fill="#5D626A" font-weight="400">—    □    ×</text>
+<text x="84" y="148" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="650">Atriveo</text>
+<rect x="84" y="169" width="1004" height="42" rx="8" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="101" y="196" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#5D626A" font-weight="400">Search all history, collections and OCR text</text>
+<text x="1044" y="196" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Ctrl K</text>
+<text x="1110" y="195" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Monitoring on</text>
+<rect x="1320" y="169" width="104" height="42" rx="8" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="1334" y="196" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#202124" font-weight="400">Workspace</text>
+<text x="1450" y="196" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="19" fill="#202124" font-weight="400">•••</text>
+<line x1="84" y1="226" x2="1516" y2="226" stroke="#D4D5D8" stroke-width="1"/>
+<text x="92.0" y="255" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="650">Text</text>
+<text x="357.3333333333333" y="255" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">4   −</text>
+<rect x="84.0" y="278" width="343.3333333333333" height="108" rx="8" fill="#EEF1F8" stroke="#315DDC" stroke-width="2"/>
+<text x="97.0" y="303" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Release checklist</text>
+<text x="97.0" y="327" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Review scope and acceptance criteria.</text>
+<text x="97.0" y="349" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Verify changes before publishing.</text>
+<text x="345.3333333333333" y="375" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" fill="#315DDC" font-weight="600">Selected</text>
+<rect x="84.0" y="396" width="343.3333333333333" height="108" rx="8" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="97.0" y="421" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Stand-up notes</text>
+<text x="97.0" y="445" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Yesterday: reviewed the workspace.</text>
+<text x="97.0" y="467" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Today: compare layout concepts.</text>
+<rect x="84.0" y="514" width="343.3333333333333" height="86" rx="8" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="97.0" y="539" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Useful wording</text>
+<text x="97.0" y="563" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Keep the interface quiet and readable.</text>
+<rect x="84.0" y="610" width="343.3333333333333" height="86" rx="8" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="97.0" y="635" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Research summary</text>
+<text x="97.0" y="659" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Find it quickly. Reuse it confidently.</text>
+<line x1="433.3333333333333" y1="270" x2="433.3333333333333" y2="833" stroke="#D4D5D8" stroke-width="1"/>
+<text x="447.3333333333333" y="255" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="650">Code</text>
+<text x="712.6666666666666" y="255" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">3   −</text>
+<rect x="439.3333333333333" y="278" width="343.3333333333333" height="130" rx="8" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="452.3333333333333" y="303" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">formatDate.ts</text>
+<text x="452.3333333333333" y="327" font-family="Menlo,Consolas,monospace" font-size="12" fill="#5D626A" font-weight="400">const formatDate = (value) =&gt;</text>
+<text x="452.3333333333333" y="349" font-family="Menlo,Consolas,monospace" font-size="12" fill="#5D626A" font-weight="400">  new Intl.DateTimeFormat(&quot;en&quot;)</text>
+<text x="452.3333333333333" y="371" font-family="Menlo,Consolas,monospace" font-size="12" fill="#5D626A" font-weight="400">    .format(value);</text>
+<rect x="439.3333333333333" y="418" width="343.3333333333333" height="152" rx="8" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="452.3333333333333" y="443" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">settings.json</text>
+<text x="452.3333333333333" y="467" font-family="Menlo,Consolas,monospace" font-size="12" fill="#5D626A" font-weight="400">{</text>
+<text x="452.3333333333333" y="489" font-family="Menlo,Consolas,monospace" font-size="12" fill="#5D626A" font-weight="400">  &quot;appearance&quot;: &quot;system&quot;,</text>
+<text x="452.3333333333333" y="511" font-family="Menlo,Consolas,monospace" font-size="12" fill="#5D626A" font-weight="400">  &quot;metadataRequests&quot;: false</text>
+<text x="452.3333333333333" y="533" font-family="Menlo,Consolas,monospace" font-size="12" fill="#5D626A" font-weight="400">}</text>
+<rect x="439.3333333333333" y="580" width="343.3333333333333" height="108" rx="8" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="452.3333333333333" y="605" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Local validation</text>
+<text x="452.3333333333333" y="629" font-family="Menlo,Consolas,monospace" font-size="12" fill="#5D626A" font-weight="400">JSON is valid</text>
+<text x="452.3333333333333" y="651" font-family="Menlo,Consolas,monospace" font-size="12" fill="#5D626A" font-weight="400">No code is executed.</text>
+<line x1="788.6666666666666" y1="270" x2="788.6666666666666" y2="833" stroke="#D4D5D8" stroke-width="1"/>
+<text x="802.6666666666666" y="255" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="650">Links</text>
+<text x="1068.0" y="255" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">3   −</text>
+<rect x="794.6666666666666" y="278" width="343.3333333333333" height="108" rx="8" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="807.6666666666666" y="303" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Design reference</text>
+<text x="807.6666666666666" y="327" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">example.org/design</text>
+<text x="807.6666666666666" y="349" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Preview requests are off</text>
+<rect x="794.6666666666666" y="396" width="343.3333333333333" height="108" rx="8" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="807.6666666666666" y="421" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Reading list</text>
+<text x="807.6666666666666" y="445" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">example.org/reading</text>
+<text x="807.6666666666666" y="467" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Saved without a network request</text>
+<rect x="794.6666666666666" y="514" width="343.3333333333333" height="108" rx="8" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="807.6666666666666" y="539" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#202124" font-weight="600">Documentation</text>
+<text x="807.6666666666666" y="563" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">example.org/docs</text>
+<text x="807.6666666666666" y="585" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Original URL remains available</text>
+<rect x="1162" y="240" width="354" height="586" rx="10" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="1182" y="269" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="15" fill="#202124" font-weight="650">Item details</text>
+<text x="1485" y="269" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="18" fill="#5D626A" font-weight="400">×</text>
+<line x1="1180" y1="286" x2="1498" y2="286" stroke="#D4D5D8" stroke-width="1"/>
+<text x="1182" y="316" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="16" fill="#202124" font-weight="600">Release checklist</text>
+<text x="1182" y="352" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Review scope and acceptance criteria.</text>
+<text x="1182" y="380" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Verify changes before publishing.</text>
+<text x="1182" y="408" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400"></text>
+<text x="1182" y="436" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Type: Text</text>
+<text x="1182" y="464" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Source: synthetic example</text>
+<text x="1182" y="492" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Saved: Just now</text>
+<text x="1182" y="520" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Retention: follows history policy</text>
+<rect x="1182" y="637" width="146" height="38" rx="7" fill="#202124"/>
+<text x="1230" y="662" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#FFFFFF" font-weight="600">Copy</text>
+<rect x="1340" y="637" width="154" height="38" rx="7" fill="#FFFFFF" stroke="#7A7D84" stroke-width="1"/>
+<text x="1369" y="662" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#202124" font-weight="400">Save snippet</text>
+<text x="1182" y="712" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Direct paste requires permission</text>
+<text x="1182" y="741" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Esc closes details first</text>
+<line x1="84" y1="850" x2="1516" y2="850" stroke="#D4D5D8" stroke-width="1"/>
+<text x="88" y="879" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" fill="#5D626A" font-weight="400">Hidden categories</text>
+<rect x="88" y="891" width="112" height="32" rx="7" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="101" y="912" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Images</text>
+<rect x="210" y="891" width="112" height="32" rx="7" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="223" y="912" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Colors</text>
+<rect x="332" y="891" width="112" height="32" rx="7" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="345" y="912" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Files</text>
+<rect x="454" y="891" width="112" height="32" rx="7" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="467" y="912" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Snippets</text>
+<rect x="576" y="891" width="142" height="32" rx="7" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="589" y="912" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Vault · Later</text>
+<text x="1177" y="911" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Local only  ·  Layout saved</text>
+<text x="64" y="984" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="16" fill="#202124" font-weight="500">Three category columns and a separate detail inspector.</text>
+<text x="64" y="1014" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#5D626A" font-weight="400">On narrow windows, details become an overlay.</text>
+</svg>

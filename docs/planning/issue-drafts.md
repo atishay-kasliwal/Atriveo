@@ -150,6 +150,11 @@ Proposed details for evaluation; existing approval gates remain in force. Follow
 - [ ] Confirm seven functional launch categories and the separate future vault; diagrams must not imply stack or development approval.
 
 
+### Owner approval
+
+Approved in the project session on 2026-12-10: seven-category v1 scope, privacy principles and UI exploration. See the approval comment in this issue. Final design, technology stack, security/readiness and production application development remain unapproved.
+
+
 ## M00-03: [Evaluate open source licenses and dependency compatibility (#19)](https://github.com/atishay-kasliwal/Atriveo/issues/19)
 
 <!-- atriveo-planning-id: M00-03 -->
@@ -317,7 +322,7 @@ Unapproved technology decisions, unrelated functionality and work beyond the cur
 - [ ] Dependencies and gate evidence are recorded; no scope is silently promoted into v1.
 
 ### Dependencies
-[E00 · #1](https://github.com/atishay-kasliwal/Atriveo/issues/1) See roadmap for milestone-level gates. Epic children: [M01-01 · #22](https://github.com/atishay-kasliwal/Atriveo/issues/22), [M01-02 · #23](https://github.com/atishay-kasliwal/Atriveo/issues/23), [M01-03 · #24](https://github.com/atishay-kasliwal/Atriveo/issues/24), [M01-04 · #25](https://github.com/atishay-kasliwal/Atriveo/issues/25), [M01-05 · #26](https://github.com/atishay-kasliwal/Atriveo/issues/26), [M01-06 · #27](https://github.com/atishay-kasliwal/Atriveo/issues/27).
+[M00-02 · #18](https://github.com/atishay-kasliwal/Atriveo/issues/18). See roadmap for milestone-level gates. Epic children: [M01-01 · #22](https://github.com/atishay-kasliwal/Atriveo/issues/22), [M01-02 · #23](https://github.com/atishay-kasliwal/Atriveo/issues/23), [M01-03 · #24](https://github.com/atishay-kasliwal/Atriveo/issues/24), [M01-04 · #25](https://github.com/atishay-kasliwal/Atriveo/issues/25), [M01-05 · #26](https://github.com/atishay-kasliwal/Atriveo/issues/26), [M01-06 · #27](https://github.com/atishay-kasliwal/Atriveo/issues/27).
 
 ### Platform considerations
 macOS and Windows are first-class targets. Record platform differences; do not promise unsupported parity. Platform-specific tasks must record implications for the other OS.
@@ -335,6 +340,9 @@ M01: UI and UX design; priority: high; labels: epic, priority: high.
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+
+The owner approved product scope and UI exploration in #18. Remaining M00 follow-ups stay tracked; they do not override this explicit research authorization. Final design and development gates remain open.
 
 
 ## M01-01: [Explore multiple horizontal workspace concepts (#22)](https://github.com/atishay-kasliwal/Atriveo/issues/22)
@@ -383,6 +391,16 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
+### End-to-end UI research refinement
+
+Owner authorized UI research and requested the Copy Haste feel. [Review document](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/ui-ux-research.md).
+
+- [ ] Review the sourced end-to-end UI/UX report, three original concepts and one-through-eight/narrow-window study against the owner’s Copy Haste feel preference.
+- [ ] Distinguish observed images, vendor claims, original proposals and unverified native behavior; validate static render quality without claiming interactive tests.
+- [ ] Record owner feedback before final design selection; leave this issue open for review.
+
+Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
+
 
 ## M01-02: [Design content cards, details and management flows (#23)](https://github.com/atishay-kasliwal/Atriveo/issues/23)
 
@@ -429,6 +447,15 @@ M01: UI and UX design; priority: high; labels: design, priority: high.
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+### End-to-end UI research refinement
+
+Owner authorized UI research and requested the Copy Haste feel. [Review document](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/ui-ux-research.md).
+
+- [ ] Use the report’s category-card matrix, journeys, search/selection/detail behavior and failure states as the first design specification.
+- [ ] Refine and validate interactive card, editing, bulk/queue, permission and recovery flows before treating the design as final.
+
+Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
 
 
 ## M01-03: [Design themes, typography and native platform adaptations (#24)](https://github.com/atishay-kasliwal/Atriveo/issues/24)
@@ -477,6 +504,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
+### End-to-end UI research refinement
+
+Owner authorized UI research and requested the Copy Haste feel. [Review document](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/ui-ux-research.md).
+
+- [ ] Review the original light/dark concept boards, native chrome differences and proposed typography/spacing/density tokens; they are Atriveo proposals, not extracted proprietary tokens.
+- [ ] Use the checked solid-color contrast pairs as a starting point and validate all rendered states, scaling and transparency in the next design pass.
+
+Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
+
 
 ## M01-04: [Design keyboard, screen-reader and internationalized flows (#25)](https://github.com/atishay-kasliwal/Atriveo/issues/25)
 
@@ -523,6 +559,15 @@ M01: UI and UX design; priority: high; labels: accessibility, priority: high.
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+### End-to-end UI research refinement
+
+Owner authorized UI research and requested the Copy Haste feel. [Review document](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/ui-ux-research.md).
+
+- [ ] Review keyboard/focus semantics, non-drag controls, global-shortcut conflicts, accessibility announcements, text scaling, IME and RTL behavior in the report.
+- [ ] Keep VoiceOver/NVDA/Narrator/native tests and formative study outcomes marked unverified until actually performed.
+
+Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
 
 
 ## M01-05: [Explore workspace presets and locked vault roadmap states (#26)](https://github.com/atishay-kasliwal/Atriveo/issues/26)
@@ -571,6 +616,15 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
+### End-to-end UI research refinement
+
+Owner authorized UI research and requested the Copy Haste feel. [Review document](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/ui-ux-research.md).
+
+- [ ] Review the developer/designer/student/general preset table and a clear unavailable future-vault state.
+- [ ] Decide whether the future vault roadmap slot appears in v1; it must not accept credentials or imply functional encryption.
+
+Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
+
 
 ## M01-06: [Record final design approval (#27)](https://github.com/atishay-kasliwal/Atriveo/issues/27)
 
@@ -617,6 +671,15 @@ M01: UI and UX design; priority: critical; labels: design, priority: critical.
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+### End-to-end UI research refinement
+
+Owner authorized UI research and requested the Copy Haste feel. [Review document](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/ui-ux-research.md).
+
+- [ ] Treat research acceptance, selected design direction and final design approval as separate records.
+- [ ] Before closing this approval gate, resolve the review checklist, inspect the selected prototype, validate critical keyboard/privacy/responsive states and record explicit owner approval.
+
+Product approval is recorded in #18. Final design, stack and application-development approval remain outstanding.
 
 
 ## E02: [[Epic] M02: Technical architecture and security (#3)](https://github.com/atishay-kasliwal/Atriveo/issues/3)

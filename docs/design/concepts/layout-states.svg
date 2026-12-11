@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc"><title id="title">Layout states — one through eight categories and narrow windows</title><desc id="desc">Original schematic showing a single row for every category count, a narrow horizontally scrolling workspace, and the persistent dock.</desc><rect width="1600" height="1080" fill="#ECECEF"/>
+<text x="64" y="59" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="29" fill="#202124" font-weight="650">Layout states — one row at every size</text>
+<text x="64" y="87" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="15" fill="#5D626A" font-weight="400">Structural study · blocks are categories, not final card designs · eighth category remains unavailable in v1</text>
+<text x="64" y="152" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">1 expanded</text>
+<rect x="188.0" y="126" width="1300.0" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="200.0" y="152" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">1</text>
+<text x="64" y="216" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">2 expanded</text>
+<rect x="188.0" y="190" width="645.0" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="200.0" y="216" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">1</text>
+<rect x="843.0" y="190" width="645.0" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="855.0" y="216" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">2</text>
+<text x="64" y="280" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">3 expanded</text>
+<rect x="188.0" y="254" width="426.6666666666667" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="200.0" y="280" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">1</text>
+<rect x="624.6666666666667" y="254" width="426.6666666666667" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="636.6666666666667" y="280" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">2</text>
+<rect x="1061.3333333333335" y="254" width="426.6666666666667" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="1073.3333333333335" y="280" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">3</text>
+<text x="64" y="344" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">4 expanded</text>
+<rect x="188.0" y="318" width="317.5" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="200.0" y="344" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">1</text>
+<rect x="515.5" y="318" width="317.5" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="527.5" y="344" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">2</text>
+<rect x="843.0" y="318" width="317.5" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="855.0" y="344" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">3</text>
+<rect x="1170.5" y="318" width="317.5" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="1182.5" y="344" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">4</text>
+<text x="64" y="408" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">5 expanded</text>
+<rect x="188.0" y="382" width="252.0" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="200.0" y="408" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">1</text>
+<rect x="450.0" y="382" width="252.0" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="462.0" y="408" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">2</text>
+<rect x="712.0" y="382" width="252.0" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="724.0" y="408" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">3</text>
+<rect x="974.0" y="382" width="252.0" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="986.0" y="408" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">4</text>
+<rect x="1236.0" y="382" width="252.0" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="1248.0" y="408" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">5</text>
+<text x="64" y="472" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">6 expanded</text>
+<rect x="188.0" y="446" width="208.33333333333334" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="200.0" y="472" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">1</text>
+<rect x="406.33333333333337" y="446" width="208.33333333333334" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="418.33333333333337" y="472" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">2</text>
+<rect x="624.6666666666667" y="446" width="208.33333333333334" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="636.6666666666667" y="472" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">3</text>
+<rect x="843.0" y="446" width="208.33333333333334" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="855.0" y="472" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">4</text>
+<rect x="1061.3333333333335" y="446" width="208.33333333333334" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="1073.3333333333335" y="472" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">5</text>
+<rect x="1279.6666666666667" y="446" width="208.33333333333334" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="1291.6666666666667" y="472" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">6</text>
+<text x="64" y="536" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">7 expanded</text>
+<rect x="188.0" y="510" width="177.14285714285714" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="200.0" y="536" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">1</text>
+<rect x="375.1428571428571" y="510" width="177.14285714285714" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="387.1428571428571" y="536" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">2</text>
+<rect x="562.2857142857142" y="510" width="177.14285714285714" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="574.2857142857142" y="536" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">3</text>
+<rect x="749.4285714285714" y="510" width="177.14285714285714" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="761.4285714285714" y="536" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">4</text>
+<rect x="936.5714285714286" y="510" width="177.14285714285714" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="948.5714285714286" y="536" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">5</text>
+<rect x="1123.7142857142858" y="510" width="177.14285714285714" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="1135.7142857142858" y="536" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">6</text>
+<rect x="1310.857142857143" y="510" width="177.14285714285714" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="1322.857142857143" y="536" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">7</text>
+<text x="64" y="600" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">8 expanded</text>
+<rect x="188.0" y="574" width="153.75" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="200.0" y="600" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">1</text>
+<rect x="351.75" y="574" width="153.75" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="363.75" y="600" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">2</text>
+<rect x="515.5" y="574" width="153.75" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="527.5" y="600" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">3</text>
+<rect x="679.25" y="574" width="153.75" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="691.25" y="600" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">4</text>
+<rect x="843.0" y="574" width="153.75" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="855.0" y="600" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">5</text>
+<rect x="1006.75" y="574" width="153.75" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="1018.75" y="600" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">6</text>
+<rect x="1170.5" y="574" width="153.75" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="1182.5" y="600" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">7</text>
+<rect x="1334.25" y="574" width="153.75" height="42" rx="6" fill="#FFFFFF" stroke="#A1A4AB" stroke-width="1"/>
+<text x="1346.25" y="600" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Later</text>
+<text x="64" y="688" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="16" fill="#202124" font-weight="600">Narrow window: preserve column widths and scroll horizontally; do not wrap or silently hide categories.</text>
+<rect x="64" y="719" width="740" height="230" rx="12" fill="#F5F5F6" stroke="#A1A4AB" stroke-width="1"/>
+<rect x="82" y="736" width="704" height="33" rx="6" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="96" y="758" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#5D626A" font-weight="400">Search all content</text>
+<defs><clipPath id="narrow"><rect x="82" y="784" width="704" height="91"/></clipPath></defs><g clip-path="url(#narrow)">
+<rect x="82" y="784" width="248" height="91" rx="7" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="94" y="810" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#202124" font-weight="600">Text</text>
+<text x="94" y="838" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Independent vertical stack</text>
+<rect x="342" y="784" width="248" height="91" rx="7" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="354" y="810" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#202124" font-weight="600">Code</text>
+<text x="354" y="838" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Independent vertical stack</text>
+<rect x="602" y="784" width="248" height="91" rx="7" fill="#FFFFFF" stroke="#D4D5D8" stroke-width="1"/>
+<text x="614" y="810" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="13" fill="#202124" font-weight="600">Links</text>
+<text x="614" y="838" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Independent vertical stack</text>
+</g>
+<rect x="82" y="886" width="528" height="4" rx="2" fill="#7A7D84"/>
+<text x="82" y="924" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" fill="#5D626A" font-weight="400">Dock: Images  ·  Colors  ·  Files  ·  Snippets  ·  Vault later</text>
+<text x="946" y="755" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="16" fill="#202124" font-weight="600">Proposed width floors</text>
+<text x="946" y="793" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#5D626A" font-weight="400">Standard column: 240 logical px</text>
+<text x="946" y="822" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#5D626A" font-weight="400">Compact column: 200 logical px</text>
+<text x="946" y="851" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#5D626A" font-weight="400">Values need usability validation.</text>
+<text x="946" y="880" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#5D626A" font-weight="400">Focus scrolls its category into view.</text>
+<text x="946" y="909" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#5D626A" font-weight="400">Dock overflow has explicit More control.</text>
+<text x="64" y="1009" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="14" fill="#5D626A" font-weight="400">These are schematic layout studies. They do not approve the interface, stack, dimensions or application development.</text>
+</svg>

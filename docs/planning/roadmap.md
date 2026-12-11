@@ -1,6 +1,6 @@
 # Atriveo roadmap and approval gates
 
-Status: proposed, no dates committed. M00 is the only active stage; the GitHub backlog is published and product approval is pending.
+Status: proposed, no dates committed. Product scope is approved in #18 and M01 UI research/exploration is active. Remaining M00 follow-ups remain tracked; final design, stack and development approvals are pending.
 
 | Milestone | Dependency | Exit evidence |
 |---|---|---|
@@ -36,3 +36,5 @@ Use [flowchart.md](flowchart.md) as the visual guide. Update it alongside any ch
 ## Contribution workflow
 
 Every change is tracked in an issue and published on a branch through a linked PR, verification, review and explicit owner merge authorization. Follow [CONTRIBUTING.md](../../CONTRIBUTING.md) and the corresponding flowchart. These contribution rules do not waive the existing stage approvals. Repository settings changes also require issue/PR evidence.
+
+The M01 research gate is the explicit product approval in #18. The design epic now records that direct native blocker. Review the [UI/UX report](../design/ui-ux-research.md) and [approval register](approvals.md); research review does not authorize final design or production code.
