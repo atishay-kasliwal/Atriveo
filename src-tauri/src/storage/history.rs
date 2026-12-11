@@ -14,7 +14,7 @@ use super::blobstore::{self, BlobStore};
 use super::database::EncryptedDatabase;
 use super::keys::{KeyBundle, SecretKey};
 use super::keystore::KeyStore;
-use super::schema;
+use super::recovery;
 use super::{Result, StorageError};
 use rusqlite::{OptionalExtension, TransactionBehavior, params};
 use std::collections::HashSet;
@@ -162,7 +162,7 @@ impl Dataset {
     /// Open with an already-loaded key bundle.
     pub fn open_with(root: &Path, keys: &KeyBundle, created: bool) -> Result<(Self, OpenReport)> {
         let mut database = EncryptedDatabase::open(&root.join(DATABASE_FILE), &keys.database)?;
-        schema::migrate(database.connection_mut())?;
+        recovery::migrate_safely(&mut database, &root.join(DATABASE_FILE), &keys.database)?;
         let blobs = BlobStore::open(root)?;
         let dataset = Self {
             database: Mutex::new(database),

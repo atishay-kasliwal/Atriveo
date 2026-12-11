@@ -11,6 +11,7 @@ pub mod database;
 pub mod history;
 pub mod keys;
 pub mod keystore;
+pub mod recovery;
 pub mod schema;
 
 /// Content-free storage errors. Messages never include payloads, paths or keys.
