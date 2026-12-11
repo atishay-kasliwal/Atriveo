@@ -1,6 +1,6 @@
 # Dependency and build intake
 
-Status: direct-source review for #19/#31/#34; 2026-12-10. Architecture direction accepted; exact published versions and build results remain pending. No packages were installed and no lockfile was generated. Mutable upstream branch manifests below establish available integration options, not approved release pins.
+Status: direct-source review for #19/#31/#34, 2026-12-10. Foundation dependencies were pinned, locked and checked on 2026-12-11; see [Foundation dependency evidence](#foundation-dependency-evidence-34) below. The table below still describes candidates for later slices, not approved pins.
 
 | Component | Observed source and licensing | Planned integration / required evidence |
 |---|---|---|
@@ -22,3 +22,28 @@ The [SQLCipher design](https://www.zetetic.net/sqlcipher/design/) documents jour
 Review direct and transitive packages, build scripts, optional features, native source archives, licenses/notices and known advisories. Minimize renderer authority and dependency count. Use verified source and fixed releases; no unpinned main/master/dev Git dependencies. A lockfile pins resolution, but does not by itself validate a native download performed by a build script. Record hashes/provenance for that source too. Review supply-chain risk of CI actions and pin trusted action revisions under #34.
 
 Generate an SBOM/license inventory from the actual resolved build and ship required third-party notices in a user-accessible place. Apache-2.0 applies to Atriveo-owned work, not a relicensing of third-party code/assets. Project license selection does not prove every possible future package is compatible. Dependency updates follow issue/branch/PR review, build checks and relevant regression tests. No clean-advisory or whole-graph compatibility certification is claimed here.
+
+## Foundation dependency evidence (#34)
+
+Recorded 2026-12-11 for the foundation slice only.
+
+**Pins.** Node 26.10 and npm 11.19.1 are set through `.node-version` and `engines` (`engine-strict`). Rust 1.100.1 is set in `rust-toolchain.toml`. Direct dependencies use exact versions (`save-exact`, `=` in Cargo). `package-lock.json` and `src-tauri/Cargo.lock` are committed, and CI uses `npm ci` and `--locked`. npm install scripts are disabled (`ignore-scripts`). GitHub Actions are pinned to full commit SHAs that were checked against their release tags.
+
+**Resolved graph.** 406 Cargo packages, counted across all target platforms, and 89 npm packages. Seven npm packages are runtime dependencies (two of them, `@types/react` and `csstype`, are type definitions only); the rest are build and test tools.
+
+**Licenses.** `scripts/check-licenses.mjs` evaluates every package's SPDX expression against an allowlist: 0BSD, Apache-2.0 (including the LLVM exception), BSD-2/3-Clause, CC0-1.0, ISC, MIT, MIT-0, MPL-2.0, Unicode-3.0, Unlicense and Zlib. It fails on a missing or disallowed license, and CI uploads the full inventory as an artifact. Result: all pass.
+
+- MPL-2.0-only crates in the shipped graph: `cssparser`, `cssparser-macros`, `dtoa-short`, `option-ext` and `selectors`. MPL-2.0 is file-level copyleft. They are used unmodified, and release notices must include the MPL-2.0 text and a source link.
+- `lightningcss` (MPL-2.0) is a build-time tool only.
+- A full third-party notices file is a release requirement (#64). It is not produced yet.
+
+**Build scripts.** All 76 Cargo build scripts in the resolved graph were searched for network access (HTTP clients, sockets, curl/wget/git downloads). None download anything. External commands are limited to `rustc` version probes, `emcc` (WebAssembly targets only), `freebsd-version`, and one local `git rev-parse` in `wasm-bindgen-shared` that only reads version metadata. On Linux, native GTK/WebKit libraries come from the system through pkg-config. macOS uses system frameworks, and Windows uses the system WebView2 runtime.
+
+**Advisories.** CI runs `npm audit --audit-level=high` and `cargo audit` (cargo-audit 0.23.0, installed with `--locked`) on every push and pull request. Known vulnerabilities fail the job. Unmaintained-crate warnings are reported but don't fail it, because the current ones come from Tauri's Linux-only GTK dependencies. Revisit this before any Linux support. Local result on 2026-12-11: npm 0 vulnerabilities. The cargo audit result comes from CI.
+
+**Release secrets and provenance (planned, not implemented).** There are no signing keys or release secrets yet. When signing is introduced (#64):
+
+- Keys live only in a protected `release` GitHub environment with required owner approval, and are never exposed to `pull_request` workflows.
+- Release artifacts are built in CI from a tagged commit and get GitHub build-provenance attestations.
+- Updater keys stay separate from code-signing keys and from user data keys.
+
