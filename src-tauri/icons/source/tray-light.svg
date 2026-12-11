@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Windows tray, light taskbar -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#f1eeea"/>
+  <rect x="10" y="8" width="25" height="30" rx="6" fill="none" stroke="#62636e" stroke-opacity=".6" stroke-width="3.5"/>
+  <rect x="21" y="18" width="30" height="36" rx="6.5" fill="#fbf9f6" stroke="#3a3b44" stroke-width="3.5"/>
+  <g fill="none" stroke="#687e9f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="30" cy="34" r="4.5"/>
+    <path d="M34.5 34H44M42 34V38.5M44 34V39.5"/>
+  </g>
+</svg>
