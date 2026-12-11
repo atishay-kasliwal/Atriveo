@@ -364,6 +364,43 @@ impl Dataset {
         }
     }
 
+    /// Apps excluded from capture, sorted.
+    pub fn exclusions(&self) -> Result<Vec<String>> {
+        let database = self.lock();
+        let mut statement = database
+            .connection()
+            .prepare("SELECT app FROM capture_exclusions ORDER BY app COLLATE NOCASE")?;
+        let apps = statement
+            .query_map([], |row| row.get(0))?
+            .collect::<rusqlite::Result<Vec<String>>>()?;
+        Ok(apps)
+    }
+
+    pub fn set_excluded(&self, app: &str, excluded: bool) -> Result<()> {
+        let app = app.trim();
+        let valid = !app.is_empty()
+            && app.len() <= 200
+            && app
+                .chars()
+                .all(|c| c.is_alphanumeric() || " ._-+()".contains(c));
+        if !valid {
+            return Err(StorageError::InvalidInput);
+        }
+        let database = self.lock();
+        if excluded {
+            database.connection().execute(
+                "INSERT OR IGNORE INTO capture_exclusions(app) VALUES (?1)",
+                [app],
+            )?;
+        } else {
+            database.connection().execute(
+                "DELETE FROM capture_exclusions WHERE app = ?1 COLLATE NOCASE",
+                [app],
+            )?;
+        }
+        Ok(())
+    }
+
     pub fn count(&self) -> Result<u64> {
         let database = self.lock();
         let count: i64 =
@@ -816,6 +853,37 @@ mod tests {
         }
         assert!(dataset.search("   ", 10).unwrap().is_empty());
         assert_eq!(dataset.list(None, None, 10).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn exclusions_are_stored_encrypted_validated_and_removable() {
+        let fixture = Fixture::new("exclusions");
+        let (dataset, _) = fixture.open();
+        dataset.set_excluded("com.example.Vault", true).unwrap();
+        dataset.set_excluded("KeePassXC.exe", true).unwrap();
+        dataset.set_excluded("com.example.Vault", true).unwrap();
+        assert_eq!(
+            dataset.exclusions().unwrap(),
+            vec!["com.example.Vault", "KeePassXC.exe"]
+        );
+        for bad in ["", "   ", "../x", "a;b", &"x".repeat(201)] {
+            assert!(
+                matches!(
+                    dataset.set_excluded(bad, true),
+                    Err(StorageError::InvalidInput)
+                ),
+                "{bad}"
+            );
+        }
+        dataset.set_excluded("COM.EXAMPLE.VAULT", false).unwrap();
+        assert_eq!(dataset.exclusions().unwrap(), vec!["KeePassXC.exe"]);
+        drop(dataset);
+        assert!(
+            !tree_contains(&fixture.root, b"KeePassXC"),
+            "never stored in plaintext"
+        );
+        let (dataset, _) = fixture.open();
+        assert_eq!(dataset.exclusions().unwrap(), vec!["KeePassXC.exe"]);
     }
 
     #[test]

@@ -13,6 +13,8 @@ fn main() {
             "read_item_text",
             "copy_item",
             "delete_item",
+            "list_exclusions",
+            "set_exclusion",
         ]),
     ))
     .expect("unable to validate the Atriveo desktop configuration");

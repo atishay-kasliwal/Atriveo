@@ -47,6 +47,9 @@ enum Request {
 pub struct CaptureRuntime {
     enabled: AtomicBool,
     paused: AtomicBool,
+    /// Set when exclusions change; the thread reloads them from history.
+    policy_dirty: AtomicBool,
+    recent_sources: Mutex<Vec<String>>,
     status: Mutex<CaptureStatus>,
     requests: Mutex<Sender<Request>>,
 }
@@ -69,6 +72,8 @@ impl CaptureRuntime {
         let runtime = Arc::new(Self {
             enabled: AtomicBool::new(enabled),
             paused: AtomicBool::new(false),
+            policy_dirty: AtomicBool::new(true),
+            recent_sources: Mutex::new(Vec::new()),
             status: Mutex::new(CaptureStatus {
                 state: CaptureState::Off,
                 stored: 0,
@@ -94,6 +99,18 @@ impl CaptureRuntime {
 
     pub fn set_paused(&self, paused: bool) {
         self.paused.store(paused, Ordering::SeqCst);
+    }
+
+    /// Reload exclusions before the next capture.
+    pub fn exclusions_changed(&self) {
+        self.policy_dirty.store(true, Ordering::SeqCst);
+    }
+
+    pub fn recent_sources(&self) -> Vec<String> {
+        self.recent_sources
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .clone()
     }
 
     pub fn status(&self) -> CaptureStatus {
@@ -141,6 +158,20 @@ impl CaptureRuntime {
             while let Ok(Request::Copy(text, reply)) = requests.try_recv() {
                 let _ = reply.send(coordinator.write_text(&text).is_ok());
             }
+            if self.policy_dirty.swap(false, Ordering::SeqCst) {
+                let excluded = history
+                    .with_dataset(|dataset| dataset.exclusions())
+                    .and_then(Result::ok);
+                match excluded {
+                    Some(excluded_apps) => coordinator.set_policy(CapturePolicy {
+                        paused: false,
+                        excluded_apps,
+                        screen_secrets: true,
+                    }),
+                    // Retry later rather than capturing without exclusions.
+                    None => self.policy_dirty.store(true, Ordering::SeqCst),
+                }
+            }
             let wanted = self.enabled.load(Ordering::SeqCst);
             let paused = self.paused.load(Ordering::SeqCst);
             match (wanted, coordinator.state()) {
@@ -167,7 +198,8 @@ impl CaptureRuntime {
             }
 
             let mut changed = false;
-            if coordinator.state() == State::On {
+            let policy_ready = !self.policy_dirty.load(Ordering::SeqCst);
+            if coordinator.state() == State::On && policy_ready {
                 let outcome = history.with_dataset(|dataset| coordinator.poll(dataset, now_ms()));
                 match outcome {
                     Some(Outcome::Stored(_) | Outcome::Refreshed(_)) => {
@@ -187,6 +219,10 @@ impl CaptureRuntime {
                 State::Paused => CaptureState::Paused,
                 State::Denied => CaptureState::PermissionNeeded,
             };
+            *self
+                .recent_sources
+                .lock()
+                .unwrap_or_else(|p| p.into_inner()) = coordinator.recent_sources.clone();
             let skipped = coordinator.counters.skipped.values().sum();
             self.publish(
                 state,
