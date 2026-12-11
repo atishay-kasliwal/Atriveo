@@ -1,4 +1,4 @@
-# Encrypted history storage (#37, with #35/#62 groundwork)
+# Encrypted history storage (#37, #35, with #62 groundwork)
 
 Status: implemented as a library in `src-tauri/src/storage/` and tested with synthetic data. **It is not wired into the app, and nothing is captured from the clipboard.** Capture (#36 onward) needs its own approval. Built on the ADR 0004 libraries.
 
@@ -28,6 +28,9 @@ Tables are `STRICT`, with CHECK constraints on category and representation shape
 | Database exists but keys are missing | `KeysMissing`: recovery only. A new empty history is never created over the old one |
 | Database from a newer app version | `NewerSchema`; the file is left untouched |
 | Migration fails part-way | That migration's transaction rolls back; the database stays at the previous version |
+| Every open | `PRAGMA quick_check`. Damage → `Damaged`, and the file is left as it is |
+| Before migrating an existing schema (version ≥ 1) | Full check: SQLCipher `cipher_integrity_check` (HMAC of every page) plus `integrity_check`. Then an encrypted safety copy `history.pre-migration-v<N>.db` is made with `sqlcipher_export`, under the same key and never in plaintext. The copy is removed only after the migrated database passes a full check. A copy left by an interrupted attempt is never overwritten |
+| History cannot be opened (missing keys, wrong key, damage) | Only on an explicit user action, `recovery::set_aside` moves `history.*`, `blobs/` and `staging/` into `recovery-<time>/` so a new history can start. Nothing is deleted, and preferences stay. The set-aside copy still opens with its original keys |
 | Insert | Large formats are encrypted to `staging/`, flushed and renamed into `blobs/`. Then one SQL transaction adds the item, its representations and its search text. The item is visible only after commit |
 | Crash after a file is written but before commit | The unreferenced file and any staging leftovers are removed on the next open (`OpenReport.orphan_files_removed`) |
 | Referenced attachment file missing | The item still lists. Reading that format reports `BlobMissing`; browsing never crashes |
@@ -45,7 +48,7 @@ Limits that remain proposals for #39 and #70: the 64 KiB inline threshold, 100 i
 
 ## Evidence
 
-43 Rust tests, run on macOS locally and in CI on macOS and Windows. The storage tests cover:
+48 Rust tests, run on macOS locally and in CI on macOS and Windows. The storage tests cover:
 
 - Inline and attachment round trips, plus a plaintext marker scan of every file during and after the session.
 - Paging across 250 items with no duplicates, and category filtering.
@@ -58,3 +61,8 @@ Limits that remain proposals for #39 and #70: the 64 KiB inline threshold, 100 i
 - Wrong keys failing closed.
 - Destroy removing everything.
 - Schema migration atomicity and newer-version refusal.
+- Recovery (#35):
+  - Healthy history passes both checks.
+  - A tampered page is detected and the file is left unchanged.
+  - The encrypted safety copy contains no plaintext, opens only with the right key and is never overwritten.
+  - Set-aside moves history without deleting it.
