@@ -1,6 +1,6 @@
 # Atriveo product requirements
 
-Version: 0.2, 2026-12-10 (America/Chicago). Product scope approved in #18; detailed design proposals remain unapproved. Planning only; visual design and the stack baseline are owner approved; project license and development readiness remain open.
+Version: 0.2, 2026-12-10 (America/Chicago). Product scope approved in #18; selected visual design approved; remaining interaction/platform validation is tracked. Planning only; visual design and the stack baseline are owner approved; project license and development readiness remain open.
 
 ## Purpose and users
 
@@ -81,12 +81,16 @@ The owner requested warmer, premium, cozy Apple-like tinted glass after reviewin
 
 ## Broader visual review
 
-The owner requested 10–15 different experiments before finalization. [Twelve original directions](../design/experiments/README.md) now vary material, tint, geometry, typography, card treatment and density while retaining the required workspace behavior. Shortlist three and validate refinements before #27; the earlier A/B/C preference is not a selection.
+The owner requested 10–15 different experiments before finalization. [Twelve original directions](../design/experiments/README.md) now vary material, tint, geometry, typography, card treatment and density while retaining the required workspace behavior. The owner selected Pearl light / Smoked dark and approved the revised pair; the twelve experiments remain references.
 
 ## Selected theme pair
 
-The owner selected [Pearl Glass light and Smoked Glass dark](../design/selected/README.md) with the integrated full-width bottom rail from experiments 04/06. Theme switching preserves layout and actions; platform chrome is independent of theme. Final component/state, accessibility and platform validation and #27 approval remain pending.
+The owner selected [Pearl Glass light and Smoked Glass dark](../design/selected/README.md) with the integrated full-width bottom rail from experiments 04/06. Theme switching preserves layout and actions; platform chrome is independent of theme. The revised pair is owner approved; component/state, accessibility and platform validation remains outstanding under #27.
 
 ## Approved stack and remaining gates
 
 The owner accepted [ADR 0001](../architecture/decisions/0001-desktop-stack.md) on 2026-12-10. Proceed to architecture/security #29–#31 and backlog refinement; explicit readiness approval #32 is still required before application development. Both platform feasibility and outstanding design validation remain tracked.
+
+## Architecture/security review proposal
+
+Review [the architecture package](../architecture/README.md) under #29–#32. Proposed boundaries include stable bounded snapshots, pre-persistence privacy screening, generation barriers, encrypted ordinary history/attachments, OS-protected keys, immutable blob publication with reconciliation, portable encrypted backups and staged recovery. These refine requirements without selecting cryptographic bindings or claiming native verification. Retention defaults, supported OS/CPU matrix and explicit development readiness remain unresolved. Future vault data stays isolated and independently reviewed.

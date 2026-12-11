@@ -1,6 +1,6 @@
 # How Atriveo works
 
-Status: product scope approved; detailed interface/data-flow choices remain proposals. Version 0.3, 2026-12-10 (America/Chicago). This chart describes the plan; it does not approve a stack, production UI or application development. Seven functional categories are planned for v1. The credential vault remains future scope.
+Status: product scope approved; detailed interface/data-flow choices remain proposals. Version 0.4, 2026-12-10 (America/Chicago). The selected visual design and stack are owner approved; this architecture revision remains proposed and does not authorize development. Seven functional categories are planned for v1. The credential vault remains future scope.
 
 ## The everyday workflow
 
@@ -178,3 +178,23 @@ Pearl Glass is the selected light direction and Smoked Glass the selected dark d
 ## Approved stack handoff
 
 Owner approval advances the project from stack evaluation to architecture/security planning. The data-flow charts retain logical services rather than unapproved schemas or encryption. Platform feasibility, threat modeling, storage/key design and refined acceptance criteria precede #32 development readiness approval. No application implementation is authorized.
+
+## Proposed protected-storage publication and recovery
+
+```mermaid
+flowchart TD
+    A[Eligible normal content and unlocked keys] --> B[Encrypt payload in private staging]
+    B --> C[Finish and flush immutable blob]
+    C --> D[Rename to final owned location]
+    D --> E{Privacy generation still valid?}
+    E -->|No| F[Discard and reconcile unreferenced blob]
+    E -->|Yes| G[Commit records and FTS references in one transaction]
+    G --> H[Publish item and queue bounded derived work]
+    R[Restart after interruption] --> S[Validate keys and dataset]
+    S --> T[Resume purge and reconcile owned blobs]
+    T --> U{Usable consistent dataset?}
+    U -->|Yes| V[Enable capture]
+    U -->|No| W[Stop capture and show recovery without overwriting data]
+```
+
+The [architecture/security package](../architecture/README.md) proposes encrypted ordinary history, authenticated external payloads and OS-protected keys. SQLite and filesystem publication are not one atomic transaction: recovery explicitly handles orphan/missing blobs. Private sessions bypass all persistent staging, indexes and backup. A generation barrier prevents late jobs after pause/private/lock/purge. Backup pins a consistent snapshot and immutable blob set; portable encryption and staged restore are detailed in the storage plan. These remain proposals under #29–#31; architecture/security acceptance and #32 readiness approval are pending. No native validation or crypto implementation is claimed.

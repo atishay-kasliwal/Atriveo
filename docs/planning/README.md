@@ -1,6 +1,6 @@
 # Atriveo planning package
 
-Published to [atishay-kasliwal/Atriveo](https://github.com/atishay-kasliwal/Atriveo). Planning only; owner approval for UI exploration is pending.
+Published to [atishay-kasliwal/Atriveo](https://github.com/atishay-kasliwal/Atriveo). Planning only; product, selected visual design and stack are owner approved. Architecture/security proposals are ready for review; development is not authorized.
 
 - [Product requirements](prd.md)
 - [Competitor research and primary sources](competitor-research.md)
@@ -25,4 +25,6 @@ All changes follow the [issue, branch, PR, review and merge rules](../../CONTRIB
 
 [Contribution policy settings and review status](contribution-policy-status.md) records the live protections and pending policy PR.
 
-Review the [end-to-end UI/UX research and original concepts](../design/README.md). Product scope is approved; final design and development approvals remain pending.
+Review the [end-to-end UI/UX research and original concepts](../design/README.md). Product and selected visual design are approved; remaining design validation and development readiness are pending.
+
+Review the [architecture/security package](../architecture/README.md) and its explicit remaining decisions before #32 development readiness.
