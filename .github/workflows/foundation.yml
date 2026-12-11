@@ -110,6 +110,13 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
       - run: rustc --version && cargo --version
+      # SQLCipher on Windows builds OpenSSL from source, which needs a full Perl.
+      # Git Bash's Perl lacks required modules; use the runner's Strawberry Perl.
+      - name: Use Strawberry Perl for OpenSSL
+        if: runner.os == 'Windows'
+        run: |
+          test -x /c/Strawberry/perl/bin/perl.exe
+          echo "OPENSSL_SRC_PERL=C:/Strawberry/perl/bin/perl.exe" >> "$GITHUB_ENV"
       - run: npm run build
       - run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
       - run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
