@@ -142,3 +142,11 @@ kbd { display: inline-flex; align-items: center; justify-content: center; gap: 3
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
 @media (prefers-reduced-transparency: reduce) { .dialog::backdrop { backdrop-filter: none; } .app-shell { background: var(--surface-solid); } .content-card { background: var(--surface-solid); } }
 @media (forced-colors: active) { .app-shell, .content-card, .dialog, .search-field { border: 1px solid CanvasText; } .status-dot { background: CanvasText; } .appearance-options button.is-selected { outline: 2px solid Highlight; } }
+.background-section { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.switch { position: relative; flex-shrink: 0; width: 38px; height: 22px; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.switch span[aria-hidden] { position: absolute; inset: 0; border-radius: 11px; background: var(--input-line); transition: background-color 120ms ease; pointer-events: none; }
+.switch span[aria-hidden]::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface-solid); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); transition: transform 120ms ease; }
+.switch input:checked + span[aria-hidden] { background: var(--focus); }
+.switch input:checked + span[aria-hidden]::after { transform: translateX(16px); }
+.switch input:focus-visible + span[aria-hidden] { box-shadow: 0 0 0 2px var(--focus-halo); }

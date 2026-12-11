@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+pub const PROTOCOL_VERSION: u16 = 1;
+
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct StatusRequest {
@@ -18,16 +20,22 @@ pub struct StatusResponse {
     pub external_processing: bool,
 }
 
+/// Every command checks the calling window and protocol version on each call.
+pub fn authorize(window_label: &str, protocol_version: u16) -> Result<(), &'static str> {
+    if window_label != "main" {
+        return Err("window not authorized");
+    }
+    if protocol_version != PROTOCOL_VERSION {
+        return Err("unsupported protocol version");
+    }
+    Ok(())
+}
+
 pub fn read_status(
     window_label: &str,
     request: StatusRequest,
 ) -> Result<StatusResponse, &'static str> {
-    if window_label != "main" {
-        return Err("window not authorized");
-    }
-    if request.protocol_version != 1 {
-        return Err("unsupported protocol version");
-    }
+    authorize(window_label, request.protocol_version)?;
     Ok(StatusResponse {
         protocol_version: 1,
         app_version: env!("CARGO_PKG_VERSION"),

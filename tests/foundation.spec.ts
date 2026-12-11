@@ -101,3 +101,62 @@ test('an invalid native status never enables or claims privileged features', asy
   await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('No additional access has been enabled.');
 });
+
+type MockSettings = { appearance: string; expandedCategories: string[]; keepRunningInBackground: boolean };
+
+async function mockDesktop(page: import('@playwright/test').Page, storage: string, settings: MockSettings) {
+  await page.addInitScript(({ storage, settings }) => {
+    const saved: unknown[] = [];
+    (window as unknown as { __savedSettings: unknown[] }).__savedSettings = saved;
+    const status = { protocolVersion: 1, mode: 'foundation', clipboardAccess: false, persistentPayloads: false, externalProcessing: false, appVersion: '0.1.0', platform: 'macos' };
+    Object.defineProperty(window, '__TAURI_INTERNALS__', { value: { invoke: async (command: string, args: { request: { settings?: unknown } }) => {
+      if (command === 'foundation_status') return status;
+      if (command === 'read_settings') return { protocolVersion: 1, settings, storage };
+      if (command === 'save_settings') { saved.push(args.request.settings); return { protocolVersion: 1, settings: args.request.settings, storage: storage === 'firstRun' ? 'saved' : storage }; }
+      throw new Error(`Unexpected command ${command}`);
+    } } });
+    Object.defineProperty(window, 'isTauri', { value: true });
+  }, { storage, settings });
+}
+
+test('restores saved layout and appearance, and saves changes through the core', async ({ page }) => {
+  await mockDesktop(page, 'saved', { appearance: 'dark', expandedCategories: ['colors', 'text'], keepRunningInBackground: true });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('region', { name: /^(Text|Code|Links|Images|Colors) category$/ })).toHaveCount(2);
+  await page.getByRole('button', { name: 'Minimize Colors category' }).click();
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  await page.getByRole('switch', { name: 'Keep Atriveo running in the background' }).uncheck();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __savedSettings: unknown[] }).__savedSettings.at(-1))).toEqual({ appearance: 'dark', expandedCategories: ['text'], keepRunningInBackground: false });
+  await expect(page.getByRole('dialog')).toContainText('saved on this device');
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+});
+
+test('a first run starts with defaults and does not save until something changes', async ({ page }) => {
+  await mockDesktop(page, 'firstRun', { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true });
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: /^(Text|Code|Links|Images) category$/ })).toHaveCount(4);
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => (window as unknown as { __savedSettings: unknown[] }).__savedSettings.length)).toBe(0);
+});
+
+for (const [storage, message] of [
+  ['recovered', 'The unreadable file was kept aside, not deleted.'],
+  ['unavailable', 'Changes last until Atriveo quits.'],
+] as const) {
+  test(`explains ${storage} preferences without losing the workspace`, async ({ page }) => {
+    await mockDesktop(page, storage, { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true });
+    await page.goto('/');
+    await expect(page.getByRole('status')).not.toHaveText('');
+    await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+    await expect(page.getByRole('dialog')).toContainText(message);
+    await expect(page.getByRole('region', { name: 'Text category', exact: true })).toBeVisible();
+  });
+}
+
+test('the browser preview has no background setting and says preferences reset', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('reset when this preview reloads');
+  await expect(page.getByRole('switch')).toHaveCount(0);
+});

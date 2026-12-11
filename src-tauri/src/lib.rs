@@ -1,6 +1,14 @@
+mod lifecycle;
+mod settings;
 mod status;
 
+use lifecycle::InstanceGuard;
+use serde::{Deserialize, Serialize};
+use settings::{Settings, SettingsStore, StorageState};
 use status::{StatusRequest, StatusResponse};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Manager, State, WindowEvent};
 
 #[tauri::command]
 fn foundation_status(
@@ -10,9 +18,196 @@ fn foundation_status(
     status::read_status(window.label(), request)
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ReadSettingsRequest {
+    protocol_version: u16,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct SaveSettingsRequest {
+    protocol_version: u16,
+    settings: Settings,
+}
+
+/// Preferences and a content-free storage state; never a filesystem path.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SettingsResponse {
+    protocol_version: u16,
+    settings: Settings,
+    storage: StorageState,
+}
+
+impl From<(Settings, StorageState)> for SettingsResponse {
+    fn from((settings, storage): (Settings, StorageState)) -> Self {
+        Self {
+            protocol_version: status::PROTOCOL_VERSION,
+            settings,
+            storage,
+        }
+    }
+}
+
+#[tauri::command]
+fn read_settings(
+    window: tauri::WebviewWindow,
+    store: State<'_, SettingsStore>,
+    request: ReadSettingsRequest,
+) -> Result<SettingsResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    Ok(store.snapshot().into())
+}
+
+#[tauri::command]
+fn save_settings(
+    window: tauri::WebviewWindow,
+    store: State<'_, SettingsStore>,
+    request: SaveSettingsRequest,
+) -> Result<SettingsResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    Ok(store.update(request.settings)?.into())
+}
+
+/// Whether closing the window can safely hide it: there must be a way back.
+struct BackgroundAvailable(bool);
+
+fn show_main(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+}
+
+fn create_tray(app: &AppHandle) -> tauri::Result<()> {
+    let show = MenuItem::with_id(app, "show", "Show Atriveo", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit Atriveo", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&show, &PredefinedMenuItem::separator(app)?, &quit])?;
+    let mut tray = TrayIconBuilder::with_id("atriveo")
+        .tooltip("Atriveo")
+        .menu(&menu)
+        // macOS menu bar convention opens the menu; Windows opens it on right click.
+        .show_menu_on_left_click(cfg!(target_os = "macos"))
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "show" => show_main(app),
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if cfg!(target_os = "macos") {
+                return;
+            }
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                show_main(tray.app_handle());
+            }
+        });
+    if let Some(icon) = app.default_window_icon() {
+        tray = tray.icon(icon.clone());
+    }
+    tray.build(app)?;
+    Ok(())
+}
+
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![foundation_status])
-        .run(tauri::generate_context!())
-        .expect("unable to start Atriveo");
+        .setup(|app| {
+            let data_dir = app
+                .path()
+                .app_local_data_dir()
+                .ok()
+                .and_then(|dir| lifecycle::prepare_data_dir(dir).ok());
+            match data_dir.as_deref().map(lifecycle::acquire_instance_lock) {
+                Some(InstanceGuard::Primary(lock)) => {
+                    app.manage(lock);
+                }
+                Some(InstanceGuard::AlreadyRunning) => {
+                    // The window is created hidden, so nothing flashes on screen.
+                    eprintln!("Atriveo is already running.");
+                    std::process::exit(0);
+                }
+                Some(InstanceGuard::Unchecked) | None => {
+                    eprintln!("Atriveo could not verify that it is the only running copy.");
+                }
+            }
+            app.manage(SettingsStore::open(data_dir));
+
+            let tray_ready = create_tray(app.handle()).is_ok();
+            // macOS can always return through the Dock icon.
+            app.manage(BackgroundAvailable(tray_ready || cfg!(target_os = "macos")));
+
+            show_main(app.handle());
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                let background = window
+                    .try_state::<BackgroundAvailable>()
+                    .is_some_and(|state| state.0);
+                let keep = window
+                    .try_state::<SettingsStore>()
+                    .is_some_and(|store| store.snapshot().0.keep_running_in_background);
+                if background && keep {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            foundation_status,
+            read_settings,
+            save_settings
+        ])
+        .build(tauri::generate_context!())
+        .expect("unable to start Atriveo")
+        .run(|app, event| {
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = event {
+                show_main(app);
+            }
+            #[cfg(not(target_os = "macos"))]
+            let _ = (app, event);
+        });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn settings_requests_reject_paths_and_unknown_fields() {
+        for input in [
+            r#"{"protocolVersion":1,"path":"/synthetic/example"}"#,
+            r#"{"protocolVersion":"1"}"#,
+            r#"{}"#,
+        ] {
+            assert!(serde_json::from_str::<ReadSettingsRequest>(input).is_err());
+        }
+        for input in [
+            r#"{"protocolVersion":1}"#,
+            r#"{"protocolVersion":1,"settings":{"appearance":"dark","expandedCategories":["text"],"keepRunningInBackground":true,"dir":"/x"}}"#,
+            r#"{"protocolVersion":1,"settings":{"appearance":"sepia","expandedCategories":["text"],"keepRunningInBackground":true}}"#,
+            r#"{"protocolVersion":1,"settings":{"appearance":"dark","expandedCategories":"text","keepRunningInBackground":true}}"#,
+        ] {
+            assert!(serde_json::from_str::<SaveSettingsRequest>(input).is_err());
+        }
+    }
+
+    #[test]
+    fn settings_response_contains_no_path() {
+        let value = serde_json::to_value(SettingsResponse::from((
+            Settings::default(),
+            StorageState::FirstRun,
+        )))
+        .unwrap();
+        assert_eq!(value["storage"], "firstRun");
+        assert_eq!(value.as_object().unwrap().len(), 3);
+        assert_eq!(value["settings"].as_object().unwrap().len(), 3);
+    }
 }
