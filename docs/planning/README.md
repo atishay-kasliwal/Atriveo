@@ -25,7 +25,7 @@ All changes follow the [issue, branch, PR, review and merge rules](../../CONTRIB
 
 [Contribution policy settings and review status](contribution-policy-status.md) records the live protections and pending policy PR.
 
-Review the [end-to-end UI/UX research and original concepts](../design/README.md). Product and selected visual design are approved; remaining design validation and development readiness are pending.
+Review the [end-to-end UI/UX research and original concepts](../design/README.md). Product and selected visual design are approved; remaining design validation is pending. Development is authorized only for the #33/#34 foundation slice.
 
 Review the [architecture/security package](../architecture/README.md) and its explicit remaining decisions before #32 development readiness.
 

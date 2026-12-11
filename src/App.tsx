@@ -1,0 +1,221 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monitor, Moon, Palette, Pin, Plus, Search, Settings2, ShieldCheck, StickyNote, Sun, Type, X, type LucideIcon } from 'lucide-react';
+import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
+import { readFoundationStatus, readSettings, saveSettings, type FoundationStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
+
+const STORAGE_NOTES: Record<SettingsStorage, string> = {
+  browser: 'Layout and appearance reset when this preview reloads.',
+  saved: 'Layout and appearance are saved on this device. Clipboard content is never saved by this build.',
+  firstRun: 'Layout and appearance are saved on this device. Clipboard content is never saved by this build.',
+  recovered: 'Saved preferences could not be read, so defaults were restored. The unreadable file was kept aside, not deleted.',
+  unavailable: 'Preferences cannot be saved on this device right now. Changes last until Atriveo quits.',
+};
+
+const ICONS: Record<CategoryId, LucideIcon> = { text: Type, code: Code, links: Link, images: Image, colors: Palette, files: Files, snippets: StickyNote };
+
+function Artwork({ kind }: { kind: 'dunes' | 'paper' }) {
+  return kind === 'dunes' ? (
+    <svg viewBox="0 0 400 164" role="img" aria-label="Soft sand and clay dunes" preserveAspectRatio="xMidYMid slice">
+      <rect width="400" height="164" fill="#e1ceb5" />
+      <path d="M0 112Q176 0 400 74V164H0Z" fill="#b99b85" />
+      <path d="M0 150Q224 30 400 100V164H0Z" fill="#9d8377" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 400 164" role="img" aria-label="Layered ivory and clay paper on slate blue" preserveAspectRatio="xMidYMid slice">
+      <rect width="400" height="164" fill="#bac3d3" />
+      <rect x="82" y="27" width="155" height="137" rx="10" fill="#f0e5d1" />
+      <rect x="108" y="44" width="155" height="137" rx="10" fill="#d5c1ad" />
+      <rect x="134" y="62" width="155" height="137" rx="10" fill="#ab9185" />
+    </svg>
+  );
+}
+
+function Dialog({ title, children, onClose, className = '' }: { title: string; children: ReactNode; onClose: () => void; className?: string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => { dialog?.close(); };
+  }, []);
+  return (
+    <dialog ref={ref} className={`dialog ${className}`} aria-label={title} onClose={(event) => { if (!event.currentTarget.open) onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) ref.current?.close(); }}>
+      <div className="dialog-heading"><h2>{title}</h2><button type="button" className="icon-button" aria-label="Close dialog" onClick={() => ref.current?.close()}><X size={17} /></button></div>
+      {children}
+    </dialog>
+  );
+}
+
+function ItemCard({ item, onOpen, compact = false }: { item: WorkspaceItem; onOpen: (item: WorkspaceItem) => void; compact?: boolean }) {
+  const Icon = ICONS[item.category];
+  return (
+    <button type="button" className={`content-card ${item.pinned ? 'is-pinned' : ''} ${compact ? 'search-card' : ''}`} onClick={() => onOpen(item)} aria-label={`Preview ${item.title}`}>
+      {compact && <span className="result-category"><Icon size={13} />{CATEGORIES[item.category].label}</span>}
+      {item.artwork && <div className="card-artwork"><Artwork kind={item.artwork} /></div>}
+      {item.swatch && <div className="color-swatch" style={{ backgroundColor: item.swatch }} />}
+      {item.category === 'files' && <span className="file-mark"><FileText size={23} strokeWidth={1.4} /></span>}
+      <span className="card-title">{item.title}{item.pinned && <Pin size={12} className="pin-mark" aria-label="Pinned sample" />}</span>
+      {!item.artwork && <span className={`card-content ${item.category === 'code' ? 'code-content' : ''} ${item.swatch ? 'color-value' : ''}`}>{item.category === 'links' ? item.content.replace('https://', '') : item.content}</span>}
+      <span className="card-meta">{item.meta}</span>
+    </button>
+  );
+}
+
+function App() {
+  const [items, setItems] = useState<readonly WorkspaceItem[]>([]);
+  const [expanded, setExpanded] = useState<readonly CategoryId[]>(['text', 'code', 'links', 'images']);
+  const [appearance, setAppearance] = useState<Appearance>('system');
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<WorkspaceItem | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [status, setStatus] = useState<FoundationStatus | null>(null);
+  const [statusFailed, setStatusFailed] = useState(false);
+  const [keepRunning, setKeepRunning] = useState(true);
+  const [storage, setStorage] = useState<SettingsStorage>('browser');
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const lastSaved = useRef('');
+  const search = useRef<HTMLInputElement>(null);
+  const dark = appearance === 'dark' || (appearance === 'system' && systemDark);
+  const results = searchItems(items, query);
+  const searching = query.trim().length > 0;
+  const hidden = CATEGORY_IDS.filter((id) => !expanded.includes(id));
+  const modifier = navigator.platform.toLowerCase().includes('mac') ? '⌘' : 'Ctrl';
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => setSystemDark(media.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, [dark]);
+  useEffect(() => {
+    let active = true;
+    readFoundationStatus().then((value) => { if (active) setStatus(value); }).catch(() => { if (active) setStatusFailed(true); });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    let active = true;
+    readSettings().then((result) => {
+      if (!active || !result) return;
+      const { settings } = result;
+      setAppearance(settings.appearance);
+      setExpanded(settings.expandedCategories);
+      setKeepRunning(settings.keepRunningInBackground);
+      setStorage(result.storage);
+      lastSaved.current = JSON.stringify(settings);
+      setSettingsLoaded(true);
+      if (result.storage === 'recovered') setNotice('Saved preferences could not be read. Defaults were restored.');
+      if (result.storage === 'unavailable') setNotice('Preferences cannot be saved on this device right now.');
+    }).catch(() => { if (active) setStorage('unavailable'); });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    const next: WorkspaceSettings = { appearance, expandedCategories: expanded, keepRunningInBackground: keepRunning };
+    const key = JSON.stringify(next);
+    if (key === lastSaved.current) return;
+    lastSaved.current = key;
+    saveSettings(next).then((result) => setStorage(result.storage)).catch(() => setStorage('unavailable'));
+  }, [settingsLoaded, appearance, expanded, keepRunning]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !selected && !settingsOpen) {
+        event.preventDefault();
+        search.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selected, settingsOpen]);
+
+  function toggleSamples() {
+    const clear = items.length > 0;
+    setItems(clear ? [] : SAMPLE_ITEMS);
+    setQuery('');
+    setSelected(null);
+    setNotice(clear ? 'Sample content cleared.' : 'Sample workspace loaded. Your clipboard is untouched.');
+  }
+
+  function minimize(id: CategoryId) {
+    if (expanded.length <= 1) return;
+    setExpanded((current) => current.filter((value) => value !== id));
+    setNotice(`${CATEGORIES[id].label} moved to the bottom dock.`);
+  }
+
+  function restore(id: CategoryId) {
+    setExpanded((current) => [...current, id]);
+    setNotice(`${CATEGORIES[id].label} restored to the workspace.`);
+  }
+
+  const ThemeIcon = appearance === 'system' ? Monitor : dark ? Moon : Sun;
+  return (
+    <main className="app-shell" aria-label="Atriveo workspace">
+      <header className="app-chrome">
+        <span className="brand"><span className="brand-mark" aria-hidden="true"><span /><span /></span>Atriveo</span>
+        <span className="preview-label">Foundation preview</span>
+        <button type="button" className="sample-toggle" onClick={toggleSamples}>{items.length > 0 ? 'Clear samples' : 'Try sample content'}<span aria-hidden="true">{items.length > 0 ? '↺' : '↗'}</span></button>
+      </header>
+
+      <div className="search-toolbar">
+        <div className="search-field">
+          <Search size={19} strokeWidth={1.6} aria-hidden="true" />
+          <input ref={search} type="search" aria-label="Search workspace" placeholder="Search anything in your workspace…" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); setQuery(''); } }} autoComplete="off" spellCheck={false} />
+          {query ? <button type="button" className="search-clear" aria-label="Clear search" onClick={() => { setQuery(''); search.current?.focus(); }}><X size={15} /></button> : <kbd>{modifier} K</kbd>}
+        </div>
+        <span className={`capture-status ${statusFailed ? 'status-unavailable' : ''}`}><span className="status-dot" />{statusFailed ? 'Status unavailable' : 'Clipboard access off'}</span>
+        <button type="button" className="icon-button appearance-trigger" aria-label={`Appearance: ${appearance}. Open settings`} onClick={() => setSettingsOpen(true)}><ThemeIcon size={18} strokeWidth={1.6} /></button>
+        <button type="button" className="icon-button" aria-label="Workspace settings" onClick={() => setSettingsOpen(true)}><Settings2 size={18} strokeWidth={1.6} /></button>
+      </div>
+
+      <section className="workspace-body" aria-label={searching ? 'Search results' : 'Category workspace'}>
+        {searching ? <div className="search-results">
+          <div className="results-heading"><h1>Search results <span>{results.length}</span></h1><span>Across all categories</span></div>
+          {results.length > 0 ? <div className="results-list">{results.map((item) => <ItemCard key={item.id} item={item} onOpen={setSelected} compact />)}</div> : <div className="empty-search"><Search size={28} strokeWidth={1.2} /><h2>No matches this time</h2><p>{items.length > 0 ? 'Try a different word or a shorter search.' : 'Try the sample workspace to explore search.'}</p>{items.length === 0 && <button type="button" className="subtle-button" onClick={toggleSamples}>Load sample workspace</button>}</div>}
+        </div> : <div className="columns" style={{ gridTemplateColumns: `repeat(${expanded.length}, minmax(246px, 1fr))`, minWidth: expanded.length * 246 + (expanded.length - 1) * 16 }}>
+          {expanded.map((id) => {
+            const Icon = ICONS[id];
+            const categoryItems = items.filter((item) => item.category === id);
+            return <section className="category-column" aria-label={`${CATEGORIES[id].label} category`} key={id}>
+              <header className="column-heading"><h2><Icon size={18} strokeWidth={1.6} /><span>{CATEGORIES[id].label}</span><span className="item-count">{categoryItems.length}</span></h2><button type="button" className="minimize-button" aria-label={`Minimize ${CATEGORIES[id].label} category`} title={expanded.length === 1 ? 'Keep at least one category open' : `Minimize ${CATEGORIES[id].label}`} disabled={expanded.length === 1} onClick={() => minimize(id)}><Minus size={16} /></button></header>
+              <div className="column-stack" tabIndex={0} aria-label={`Scrollable ${CATEGORIES[id].label} cards`}>
+                {categoryItems.length > 0 ? categoryItems.map((item) => <ItemCard item={item} key={item.id} onOpen={setSelected} />) : <div className="empty-column"><span className="empty-icon"><Icon size={24} strokeWidth={1.1} /></span><h3>{id === 'text' ? 'Room for your next thought' : `No ${CATEGORIES[id].label.toLowerCase()} yet`}</h3><p>{CATEGORIES[id].hint}</p>{id === 'text' && <button type="button" className="subtle-button" onClick={toggleSamples}>Explore with samples <Plus size={13} /></button>}</div>}
+              </div>
+            </section>;
+          })}
+        </div>}
+      </section>
+
+      <section className="category-dock" aria-label="Minimized categories">
+        <span className="dock-label">Hidden</span>
+        <div className="dock-items">
+          {hidden.map((id) => { const Icon = ICONS[id]; return <button type="button" className="dock-item" key={id} aria-label={`Restore ${CATEGORIES[id].label} category`} onClick={() => restore(id)}><Icon size={18} strokeWidth={1.5} /><span>{CATEGORIES[id].label}</span><Plus className="dock-restore" size={12} /></button>; })}
+          <button type="button" className="dock-item vault-item" disabled aria-label="Password vault unavailable; future release"><LockKeyhole size={18} strokeWidth={1.5} /><span>Vault</span><span className="later-label">Later</span></button>
+        </div>
+        <span className="local-status"><ShieldCheck size={14} strokeWidth={1.5} />Local only</span>
+      </section>
+      <span role="status" className="sr-only">{notice}</span>
+
+      {selected && <Dialog title={selected.title} onClose={() => setSelected(null)} className="detail-dialog"><span className="detail-category">{CATEGORIES[selected.category].label} · Sample content</span>{selected.artwork && <div className="detail-artwork"><Artwork kind={selected.artwork} /></div>}{selected.swatch && <div className="detail-swatch" style={{ backgroundColor: selected.swatch }} />}<pre className={`detail-content ${selected.category === 'code' ? 'code-content' : ''}`}>{selected.content}</pre><p className="dialog-note">Read-only sample. Nothing is copied, opened, or saved.</p></Dialog>}
+
+      {settingsOpen && <Dialog title="Workspace settings" onClose={() => setSettingsOpen(false)}>
+        <section className="settings-section"><h3>Appearance</h3><p>A softer space, day or night.</p><div className="appearance-options" role="radiogroup" aria-label="Appearance">{(['light', 'dark', 'system'] as const).map((value) => { const Icon = value === 'light' ? Sun : value === 'dark' ? Moon : Monitor; return <button type="button" role="radio" aria-checked={appearance === value} tabIndex={appearance === value ? 0 : -1} className={appearance === value ? 'is-selected' : ''} key={value} onClick={() => setAppearance(value)} onKeyDown={(event) => {
+          const values: Appearance[] = ['light', 'dark', 'system'];
+          const current = values.indexOf(value);
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : ['ArrowRight', 'ArrowDown'].includes(event.key) ? (current + 1) % 3 : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? (current + 2) % 3 : -1;
+          if (next < 0) return;
+          event.preventDefault();
+          const nextValue = values[next];
+          if (nextValue) setAppearance(nextValue);
+          (event.currentTarget.parentElement?.children[next] as HTMLButtonElement | undefined)?.focus();
+        }}><Icon size={20} strokeWidth={1.5} /><span>{value.slice(0, 1).toUpperCase() + value.slice(1)}</span></button>; })}</div></section>
+        <section className="settings-section shortcut-section"><div><h3>Find your way</h3><p>Search while the workspace is focused.</p></div><kbd>{modifier === '⌘' ? <Command size={12} /> : 'Ctrl'} K</kbd></section>
+        {settingsLoaded && <section className="settings-section background-section"><div><h3>When the window closes</h3><p id="keep-running-hint">{status?.platform === 'macos' ? 'Atriveo stays in the menu bar and Dock. Quit from the menu bar icon or with ⌘ Q.' : 'Atriveo stays in the system tray. Quit from the tray icon menu.'}</p></div><label className="switch"><input type="checkbox" role="switch" checked={keepRunning} aria-describedby="keep-running-hint" onChange={(event) => setKeepRunning(event.target.checked)} /><span aria-hidden="true" /><span className="sr-only">Keep Atriveo running in the background</span></label></section>}
+        <section className="foundation-note"><ShieldCheck size={18} strokeWidth={1.5} /><div><h3>Your clipboard is untouched</h3><p>This foundation uses optional sample content. Clipboard access and external processing are off. {STORAGE_NOTES[storage]}</p>{statusFailed && <p className="connection-note">Native status could not be verified. No additional access has been enabled.</p>}</div></section>
+        <div className="settings-footer"><span>Atriveo {status?.appVersion ?? '0.1.0'}</span><span>Foundation preview</span></div>
+      </Dialog>}
+    </main>
+  );
+}
+
+export default App;

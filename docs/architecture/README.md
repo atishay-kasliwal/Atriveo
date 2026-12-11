@@ -7,6 +7,7 @@ The approved stack is Tauri 2, Rust, React/TypeScript, SQLite/FTS5 and local man
 | Review artifact | What it resolves | Tracking |
 |---|---|---|
 | [System architecture](system-design.md) | Responsibilities, command boundaries, lifecycle and concurrency | #29 |
+| [Application lifecycle and local data](application-lifecycle.md) | Implemented data directory, preferences, single instance and background behavior; platform differences and evidence | #33 |
 | [Storage and key management](storage-security.md) | Data model, consistency, encryption alternatives, backups and deletion | #31, #37, #59, #62 |
 | [Threat model](threat-model.md) | Assets, attackers, trust boundaries, controls and residual risk | #30 |
 | [Platform plan](platform-compatibility.md) | Separate OS APIs, constraints and required evidence | #65, #66 |

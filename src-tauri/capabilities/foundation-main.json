@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "foundation-main",
+  "description": "Foundation status and validated workspace preferences in the bundled main window; no clipboard, arbitrary files, shell, network or database access.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-foundation-status",
+    "allow-read-settings",
+    "allow-save-settings"
+  ]
+}
