@@ -9,6 +9,7 @@ The approved stack is Tauri 2, Rust, React/TypeScript, SQLite/FTS5 and local man
 | [System architecture](system-design.md) | Responsibilities, command boundaries, lifecycle and concurrency | #29 |
 | [Application lifecycle and local data](application-lifecycle.md) | Implemented data directory, preferences, single instance and background behavior; platform differences and evidence | #33 |
 | [Storage and key management](storage-security.md) | Data model, consistency, encryption alternatives, backups and deletion | #31, #37, #59, #62 |
+| [ADR 0004: storage crypto dependencies](decisions/0004-storage-crypto-dependencies.md) | Proposed SQLCipher, attachment-encryption and key-store libraries, pins and spike plan (owner decision pending) | #31 |
 | [Threat model](threat-model.md) | Assets, attackers, trust boundaries, controls and residual risk | #30 |
 | [Platform plan](platform-compatibility.md) | Separate OS APIs, constraints and required evidence | #65, #66 |
 | [Verification and readiness](verification-readiness.md) | Acceptance scenarios, benchmarks, execution order and remaining gates | #32, #70–#79 |
