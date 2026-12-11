@@ -29,3 +29,7 @@ The owner clarified the normal GitHub squash-committer exception while prohibiti
 ## Account identity clarification
 
 The owner subsequently authorized using the existing GitHub account identity for pushes/merges without forcing the rejected Gmail merge-author email: “you cna push as me doibnt worry about that just dont leave your signanure”. Authored branch commits retain Atishay Kasliwal <katishay@gmail.com> as author and committer. GitHub-created squash merges may use the owner account's normal author identity and GitHub committer metadata. No assistant signature, attribution or co-author trailer is permitted. The prior Invalid email address failure is historical evidence, not a reason to substitute an unrelated identity or bypass branch protection.
+
+## Verified merge and identity
+
+PR #105 was squash-merged through the protected PR workflow at 8e2af9c9d5e8c9891134a4708977399774b93aeb after the owner permitted normal GitHub account merge identity. Read back the merged PR, commit and main ref: the merge author is Atishay Kasliwal / atishay-kasliwal, the commit has one parent, and no assistant attribution or co-author trailer appears. The earlier requested-email failure is resolved. Authored branch commits retain both Gmail identities. Other PRs remain open pending their own authorization; no application development was authorized by this policy merge.

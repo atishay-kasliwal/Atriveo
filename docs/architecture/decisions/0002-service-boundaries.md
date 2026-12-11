@@ -1,6 +1,6 @@
 # ADR 0002: Rust service ownership and constrained UI
 
-Status: proposed, 2026-12-10. Refs #29/#30. Depends on accepted ADR 0001; requires architecture/security review.
+Status: accepted by owner as an architecture direction, 2026-12-10. Refs #29/#30. Depends on accepted ADR 0001; owner review recorded in #29; implementation evidence remains required.
 
 Recommend the boundaries and generation/barrier contracts in [system-design.md](../system-design.md). Rust owns capture, privacy, storage and explicit OS actions; the React webview gets narrow validated commands. Isolate untrusted decode/OCR from history keys and networking with proven OS restrictions or disable the affected feature. Immutable blob publication and a single writer make recovery states explicit.
 

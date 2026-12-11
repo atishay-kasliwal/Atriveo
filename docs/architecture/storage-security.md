@@ -1,6 +1,6 @@
-# Proposed storage, encryption and recovery
+# Storage, encryption and recovery plan
 
-Status: proposal for #31; related #35/#37/#39/#59/#61/#62. No cryptographic implementation or key exists in this package. [ADR 0003](decisions/0003-history-protection.md) records the recommended choice, still awaiting review.
+Status: owner-accepted encryption/storage direction for #31; related #35/#37/#39/#59/#61/#62. No cryptographic implementation or key exists in this package. [ADR 0003](decisions/0003-history-protection.md) records the accepted direction; exact libraries/providers and build/runtime evidence remain pending.
 
 ## Logical dataset
 

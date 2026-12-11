@@ -1,6 +1,6 @@
-# Proposed system architecture
+# System architecture
 
-Status: proposed; Refs #29, #35–#40, #53, #60–#63. Read [ADR 0001](decisions/0001-desktop-stack.md), the [threat model](threat-model.md) and [storage plan](storage-security.md). Native integrations and guarantees described here are requirements for future verification, not implemented behavior.
+Status: owner-accepted architecture direction; implementation not started; Refs #29, #35–#40, #53, #60–#63. Read [ADR 0001](decisions/0001-desktop-stack.md), the [threat model](threat-model.md) and [storage plan](storage-security.md). Native integrations and guarantees described here are requirements for future verification, not implemented behavior.
 
 ## Components and trust boundaries
 

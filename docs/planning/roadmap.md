@@ -1,6 +1,6 @@
 # Atriveo roadmap and approval gates
 
-Status: proposed, no dates committed. Product scope is approved in #18 and M01 UI research/exploration is active. Remaining M00 follow-ups remain tracked. The selected visual design and stack baseline are owner approved; architecture/security and development readiness remain open.
+Status: proposed, no dates committed. Product scope is approved in #18 and M01 UI research/exploration is active. Remaining M00 follow-ups remain tracked. The selected visual design and stack baseline are owner approved; architecture direction is accepted; runtime evidence and development readiness remain open.
 
 | Milestone | Dependency | Exit evidence |
 |---|---|---|
@@ -56,3 +56,7 @@ Owner accepted Tauri 2 / Rust / React+TypeScript / SQLite+FTS5 / app-managed att
 ## Architecture/security review handoff
 
 [Proposed system/storage/threat/platform plans](../architecture/README.md) and [verification/readiness checklist](../architecture/verification-readiness.md) refine M02 and existing implementation/test issues. Existing native blocker relationships are unchanged. ADR 0002/0003 require review; no development, cryptographic dependency or platform-validation completion is implied. Implementation slices follow milestone dependencies after explicit #32 approval.
+
+## Backlog refinement and readiness review
+
+Owner accepted architecture/security directions and the Apache-2.0 license. The [readiness review](readiness-review.md) proposes #33/#34 foundation scope with synthetic content before later feature evidence. [Implementation backlog](implementation-backlog.md) sizes existing work without dates, preserves the native dependency graph and identifies proposed defaults. All application work remains blocked pending explicit scoped readiness authorization under #32. Policy #105 was merged after owner clarification of normal GitHub account identity; its former email blocker is resolved. Later PRs remain open.

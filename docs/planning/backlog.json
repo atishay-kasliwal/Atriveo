@@ -261,13 +261,17 @@
       "criteria": [
         "Compare MIT, Apache-2.0 and GPL-3.0 using authoritative texts; document patent, attribution and redistribution tradeoffs before owner selection.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "Record owner-selected Apache-2.0 and official LICENSE; actual resolved dependency/license notices audit remains under #34."
       ],
       "github_number": 19,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/19",
       "github_node_id": "I_kwDOWO0owc8AAAABnTRg7g",
       "project_status": "Needs decision",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY63E"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY63E",
+      "readiness_refinement": [
+        "Record owner-selected Apache-2.0 and official LICENSE; actual resolved dependency/license notices audit remains under #34."
+      ]
     },
     {
       "id": "M00-04",
@@ -652,7 +656,8 @@
         "Every plan change updates affected diagrams/explanations and the related PRD, roadmap, applicable ADRs, issues, inventory and manifest; record a reviewed-no-change reason when diagrams are unaffected.",
         "Resolve chart/document/backlog conflicts before dependent implementation; chart edits do not grant approval.",
         "Review Rust-owned privacy/storage/actions, narrow validated UI commands and restricted decoder boundary; record acceptance or revisions in ADR 0002.",
-        "Define bounded multi-format snapshot, generation/revision checks, writer barriers, backpressure and no stale-job resurrection; no native behavior is claimed tested."
+        "Define bounded multi-format snapshot, generation/revision checks, writer barriers, backpressure and no stale-job resurrection; no native behavior is claimed tested.",
+        "Record owner acceptance of ADR 0002 service boundaries; retain native/platform evidence and complete issue definition of done before closure."
       ],
       "github_number": 29,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/29",
@@ -667,6 +672,9 @@
       "architecture_refinement": [
         "Review Rust-owned privacy/storage/actions, narrow validated UI commands and restricted decoder boundary; record acceptance or revisions in ADR 0002.",
         "Define bounded multi-format snapshot, generation/revision checks, writer barriers, backpressure and no stale-job resurrection; no native behavior is claimed tested."
+      ],
+      "readiness_refinement": [
+        "Record owner acceptance of ADR 0002 service boundaries; retain native/platform evidence and complete issue definition of done before closure."
       ]
     },
     {
@@ -689,7 +697,8 @@
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
         "Document macOS and Windows behavior, privacy limits and any approved deviation.",
         "Review threats T01–T15, trust boundaries, controls, test mappings and residual risks with an accountable maintainer.",
-        "Explicitly retain limits for unmarked secrets, source attribution, active-account compromise, OS swap/clipboard and valid-backup rollback; vault independent review remains separate."
+        "Explicitly retain limits for unmarked secrets, source attribution, active-account compromise, OS swap/clipboard and valid-backup rollback; vault independent review remains separate.",
+        "Record owner acceptance of the initial threat-model direction; no implementation validation, independent audit or blanket residual-risk acceptance claimed."
       ],
       "github_number": 30,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/30",
@@ -699,6 +708,9 @@
       "architecture_refinement": [
         "Review threats T01–T15, trust boundaries, controls, test mappings and residual risks with an accountable maintainer.",
         "Explicitly retain limits for unmarked secrets, source attribution, active-account compromise, OS swap/clipboard and valid-backup rollback; vault independent review remains separate."
+      ],
+      "readiness_refinement": [
+        "Record owner acceptance of the initial threat-model direction; no implementation validation, independent audit or blanket residual-risk acceptance claimed."
       ]
     },
     {
@@ -722,7 +734,8 @@
         "Evaluate encryption for database, external attachments, thumbnails, OCR, indexes, journals, temporary files and backups together; database encryption alone is insufficient for separate files.",
         "Compare SQLCipher Community and established attachment-encryption libraries; document key storage, OS unlock behavior, recovery, performance and licensing without custom cryptography or premature selection.",
         "Review ADR 0003: SQLCipher Community plus authenticated attachment encryption and OS-protected key bundle; approve or revise before implementation.",
-        "Verify provider/binding maintenance and licenses, temp/WAL/FTS/thumbnail coverage, lock/key-loss behavior, rotation and portable backup KDF/envelope before adopting dependencies."
+        "Verify provider/binding maintenance and licenses, temp/WAL/FTS/thumbnail coverage, lock/key-loss behavior, rotation and portable backup KDF/envelope before adopting dependencies.",
+        "Record owner acceptance of ADR 0003 encryption direction; review candidate binding/provider source and licenses, then verify actual builds/temp/key/backup behavior before persistent payloads."
       ],
       "github_number": 31,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/31",
@@ -736,6 +749,9 @@
       "architecture_refinement": [
         "Review ADR 0003: SQLCipher Community plus authenticated attachment encryption and OS-protected key bundle; approve or revise before implementation.",
         "Verify provider/binding maintenance and licenses, temp/WAL/FTS/thumbnail coverage, lock/key-loss behavior, rotation and portable backup KDF/envelope before adopting dependencies."
+      ],
+      "readiness_refinement": [
+        "Record owner acceptance of ADR 0003 encryption direction; review candidate binding/provider source and licenses, then verify actual builds/temp/key/backup behavior before persistent payloads."
       ]
     },
     {
@@ -762,7 +778,9 @@
         "Read back the flowcharts against approved product/design/stack/security decisions and native GitHub dependencies before requesting readiness approval.",
         "Require the chart-maintenance check in change review; record explicit owner authorization before application development.",
         "Review documented delivery slices, decisions, risk owners and remaining readiness checklist; assign estimates with confidence after platform/binding evidence.",
-        "Do not mark development ready until architecture/security decisions, platform matrix, dependency/license review, outstanding design checks and explicit owner readiness authorization are recorded."
+        "Do not mark development ready until architecture/security decisions, platform matrix, dependency/license review, outstanding design checks and explicit owner readiness authorization are recorded.",
+        "Review readiness-review.md and implementation-backlog.md, including relative sizes, verified 104-issue/148-edge graph and proposed foundation scope #33/#34.",
+        "Require an explicit scoped owner development authorization; report GitHub author-email merge failure and preserve all existing native blockers."
       ],
       "github_number": 32,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/32",
@@ -776,6 +794,10 @@
       "architecture_refinement": [
         "Review documented delivery slices, decisions, risk owners and remaining readiness checklist; assign estimates with confidence after platform/binding evidence.",
         "Do not mark development ready until architecture/security decisions, platform matrix, dependency/license review, outstanding design checks and explicit owner readiness authorization are recorded."
+      ],
+      "readiness_refinement": [
+        "Review readiness-review.md and implementation-backlog.md, including relative sizes, verified 104-issue/148-edge graph and proposed foundation scope #33/#34.",
+        "Require an explicit scoped owner development authorization; report GitHub author-email merge failure and preserve all existing native blockers."
       ]
     },
     {
@@ -817,13 +839,24 @@
       "criteria": [
         "Only after readiness approval, establish application lifecycle, configuration, local data directories, background/foreground behavior and offline first run.",
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
-        "Document macOS and Windows behavior, privacy limits and any approved deviation."
+        "Document macOS and Windows behavior, privacy limits and any approved deviation.",
+        "After explicit #32 scoped approval, implement only synthetic foundation/lifecycle and narrow validated command boundary; no clipboard read, persistent payload, decoder, vault, external fetch or update download in first slice.",
+        "Document both-platform build/launch/offline behavior and clear failed/unavailable states without marking native clipboard behavior validated."
       ],
       "github_number": 33,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/33",
       "github_node_id": "I_kwDOWO0owc8AAAABnTR-Jw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7ic"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7ic",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      },
+      "readiness_refinement": [
+        "After explicit #32 scoped approval, implement only synthetic foundation/lifecycle and narrow validated command boundary; no clipboard read, persistent payload, decoder, vault, external fetch or update download in first slice.",
+        "Document both-platform build/launch/offline behavior and clear failed/unavailable states without marking native clipboard behavior validated."
+      ]
     },
     {
       "id": "M03-02",
@@ -845,7 +878,9 @@
         "Plan automated checks for linked issues, issue/PR completeness, branch naming, approved commit identity, forbidden attribution trailers, chart alignment and appropriate platform tests.",
         "Add required status-check contexts only after real checks exist and have passed. No CI check is currently configured; manual evidence is required and must not be described as an automated pass.",
         "Repository policy automation may be planned before app development; application build/test pipelines remain subject to the existing readiness gate.",
-        "Plan pinned dependencies, actual CI checks, signed release-secret handling and license notices; do not invent green CI or require nonexistent check contexts."
+        "Plan pinned dependencies, actual CI checks, signed release-secret handling and license notices; do not invent green CI or require nonexistent check contexts.",
+        "After explicit #32 approval, pin published stable tooling/dependencies and both lockfiles, inspect build-script source downloads and record resolved notices/SBOM/advisories.",
+        "Run actual macOS/Windows build checks; require only observed existing CI contexts. Rust toolchain readiness is currently unverified; no compile success is claimed."
       ],
       "github_number": 34,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/34",
@@ -859,6 +894,15 @@
       ],
       "architecture_refinement": [
         "Plan pinned dependencies, actual CI checks, signed release-secret handling and license notices; do not invent green CI or require nonexistent check contexts."
+      ],
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      },
+      "readiness_refinement": [
+        "After explicit #32 approval, pin published stable tooling/dependencies and both lockfiles, inspect build-script source downloads and record resolved notices/SBOM/advisories.",
+        "Run actual macOS/Windows build checks; require only observed existing CI contexts. Rust toolchain readiness is currently unverified; no compile success is claimed."
       ]
     },
     {
@@ -893,7 +937,12 @@
       ],
       "architecture_refinement": [
         "Test interruption at encrypted blob staging/rename/SQL commit, purge, migration and restore activation boundaries; preserve the active or last valid dataset without plaintext recovery copies."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "E04",
@@ -951,7 +1000,12 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY7t8",
       "architecture_refinement": [
         "Capture one stable supported multi-format snapshot, recheck sequence tokens, suppress only matching self-writes, bound retries/queues and report skips without payload logs."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M04-02",
@@ -989,7 +1043,12 @@
       ],
       "architecture_refinement": [
         "Publish immutable encrypted blobs before committing references; reconcile unreferenced/missing blobs, recheck privacy generation before commit and never expose phantom items on disk-full/denied writes."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M04-03",
@@ -1014,7 +1073,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/38",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSKBg",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY75c"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY75c",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M04-04",
@@ -1036,7 +1100,8 @@
         "Document macOS and Windows behavior, privacy limits and any approved deviation.",
         "Account for records, attachments and derived caches when enforcing storage budgets; state whether permanent collections and pins have separate quotas.",
         "Expiration removes owned attachments, thumbnails, OCR and search entries without deleting external originals or accidentally removing permanent saved content.",
-        "Review age/item/byte defaults and explicit pin/permanent versus favorite semantics; when protected data fills quota pause new persistence rather than silently delete it."
+        "Review age/item/byte defaults and explicit pin/permanent versus favorite semantics; when protected data fills quota pause new persistence rather than silently delete it.",
+        "Review proposed 30-day/10,000 ordinary-item/1-GiB dataset defaults before persistence; protected permanent content at quota pauses new persistence, favorites alone do not exempt expiry."
       ],
       "github_number": 39,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/39",
@@ -1049,6 +1114,14 @@
       ],
       "architecture_refinement": [
         "Review age/item/byte defaults and explicit pin/permanent versus favorite semantics; when protected data fills quota pause new persistence rather than silently delete it."
+      ],
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      },
+      "readiness_refinement": [
+        "Review proposed 30-day/10,000 ordinary-item/1-GiB dataset defaults before persistence; protected permanent content at quota pauses new persistence, favorites alone do not exempt expiry."
       ]
     },
     {
@@ -1098,7 +1171,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/40",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSOhg",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8BQ"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8BQ",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M05-02",
@@ -1122,7 +1200,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/41",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSYHw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8FY"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8FY",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M05-03",
@@ -1146,7 +1229,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/42",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSaew",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8HU"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8HU",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M05-04",
@@ -1170,7 +1258,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/43",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSc_w",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8JM"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8JM",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M05-05",
@@ -1194,7 +1287,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/44",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSfHQ",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8Mc"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8Mc",
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M05-06",
@@ -1218,7 +1316,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/45",
       "github_node_id": "I_kwDOWO0owc8AAAABnTShfA",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8Qw"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8Qw",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M05-07",
@@ -1242,7 +1345,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/46",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSjzw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8Tc"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8Tc",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M05-08",
@@ -1266,7 +1374,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/47",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSmFw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8VA"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8VA",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M05-09",
@@ -1290,7 +1403,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/48",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSohg",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8XE"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8XE",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "E06",
@@ -1338,7 +1456,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/49",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSqsw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8cI"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8cI",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M06-02",
@@ -1363,7 +1486,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/50",
       "github_node_id": "I_kwDOWO0owc8AAAABnTStIw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8fY"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8fY",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M06-03",
@@ -1388,7 +1516,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/51",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSvYA",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8hc"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8hc",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M06-04",
@@ -1412,7 +1545,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/52",
       "github_node_id": "I_kwDOWO0owc8AAAABnTSxVg",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8kU"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8kU",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "E07",
@@ -1469,7 +1607,12 @@
       "planning_refinement": [
         "Evaluate SQLite FTS5 for eligible local text and OCR; validate code/URL tokenization, multilingual matching, ranking and substring expectations before adopting it.",
         "Search indexes follow source exclusions/deletion and never index private-session content on disk or future vault content."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M07-02",
@@ -1493,7 +1636,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/54",
       "github_node_id": "I_kwDOWO0owc8AAAABnTS1og",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8qc"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8qc",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M07-03",
@@ -1519,7 +1667,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/55",
       "github_node_id": "I_kwDOWO0owc8AAAABnTS3kA",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8sY"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8sY",
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M07-04",
@@ -1543,7 +1696,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/56",
       "github_node_id": "I_kwDOWO0owc8AAAABnTS5nw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8t8"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8t8",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M07-05",
@@ -1567,7 +1725,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/57",
       "github_node_id": "I_kwDOWO0owc8AAAABnTS7tg",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8xY"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY8xY",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M07-06",
@@ -1591,7 +1754,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/58",
       "github_node_id": "I_kwDOWO0owc8AAAABnTS-Gw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY80M"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY80M",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M07-07",
@@ -1627,7 +1795,12 @@
       "architecture_refinement": [
         "Capture a supported encrypted database snapshot plus a leased immutable blob manifest; never copy a live .db alone.",
         "Review independently passphrase-protected portable backups, authenticated bounded imports and crash-safe staged restore; exclude private session and future vault; confirm destructive replacement."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "E08",
@@ -1680,7 +1853,12 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9Ew",
       "architecture_refinement": [
         "Apply supported secret markers and heuristic screening before every persistence/derived path; scan all generated artifacts using synthetic markers and document unavoidable false negatives."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M08-02",
@@ -1716,7 +1894,12 @@
       "architecture_refinement": [
         "Use privacy generations and writer barriers for pause/private/lock transitions; memory-only private content never joins disk dedup, undo, OCR cache, backup or export.",
         "Review restrictive unknown-source behavior when exclusions are active; foreground application is not authoritative clipboard producer identity."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M08-03",
@@ -1752,7 +1935,12 @@
       "architecture_refinement": [
         "Privacy purge bypasses undo, cancels stale jobs/exports and removes records plus derivatives/owned blobs; resume interrupted purge before capture.",
         "Full deletion targets only the selected app dataset and key material; state OS backup/clipboard/export and SSD erasure limits, and never delete original referenced files."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M08-04",
@@ -1780,7 +1968,12 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9NM",
       "architecture_refinement": [
         "Keep core UI/assets/OCR offline and optional metadata off; explicitly consent to requests, bound redirects/responses and enforce destination/address policy with DNS-rebinding consideration."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M08-05",
@@ -1805,7 +1998,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/64",
       "github_node_id": "I_kwDOWO0owc8AAAABnTTKVw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9P8"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9P8",
+      "planning_estimate": {
+        "relative_size": "S",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "E09",
@@ -1853,7 +2051,8 @@
         "Evaluate macOS materials through the approved stack after final design approval, including accessibility settings, active/inactive appearance and rendering cost.",
         "Do not add desktop capture or screen-recording permission to fake glass; retain an opaque fallback.",
         "Record macOS build/SDK/CPU evidence for pasteboard accessBehavior availability/denial, stable rich/image/file snapshots, source limitations, Accessibility paste and Keychain lock/update identity.",
-        "Prove native decoder restrictions, polling/power behavior, VoiceOver/opaque fallback and offline clean-machine installation before claiming supported versions/architectures."
+        "Prove native decoder restrictions, polling/power behavior, VoiceOver/opaque fallback and offline clean-machine installation before claiming supported versions/architectures.",
+        "Record successful local compile-only API signature check and SDK macOS 15.4 availability guard; this does not satisfy runtime format/permission/power/Keychain evidence."
       ],
       "github_number": 65,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/65",
@@ -1867,6 +2066,14 @@
       "architecture_refinement": [
         "Record macOS build/SDK/CPU evidence for pasteboard accessBehavior availability/denial, stable rich/image/file snapshots, source limitations, Accessibility paste and Keychain lock/update identity.",
         "Prove native decoder restrictions, polling/power behavior, VoiceOver/opaque fallback and offline clean-machine installation before claiming supported versions/architectures."
+      ],
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      },
+      "readiness_refinement": [
+        "Record successful local compile-only API signature check and SDK macOS 15.4 availability guard; this does not satisfy runtime format/permission/power/Keychain evidence."
       ]
     },
     {
@@ -1891,7 +2098,8 @@
         "Evaluate supported Windows materials separately, including system transparency/high-contrast/power behavior and an opaque fallback.",
         "Do not promise identical Apple material behavior or use app desktop capture to emulate it; keep performance/privacy requirements intact.",
         "Record Windows build/CPU evidence for WM_CLIPBOARDUPDATE, stable sequence/format reads, secret/history/cloud markers, contention, file lists and SendInput integrity restrictions.",
-        "Prove current-user DPAPI/ACL behavior, decoder restrictions, Narrator/high contrast and WebView2 offline installer strategy before claiming supported versions/architectures."
+        "Prove current-user DPAPI/ACL behavior, decoder restrictions, Narrator/high contrast and WebView2 offline installer strategy before claiming supported versions/architectures.",
+        "Record no Windows execution evidence in this session; candidate Windows 11 x64 target and ARM64 path require native verification before public support promises."
       ],
       "github_number": 66,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/66",
@@ -1905,6 +2113,14 @@
       "architecture_refinement": [
         "Record Windows build/CPU evidence for WM_CLIPBOARDUPDATE, stable sequence/format reads, secret/history/cloud markers, contention, file lists and SendInput integrity restrictions.",
         "Prove current-user DPAPI/ACL behavior, decoder restrictions, Narrator/high contrast and WebView2 offline installer strategy before claiming supported versions/architectures."
+      ],
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      },
+      "readiness_refinement": [
+        "Record no Windows execution evidence in this session; candidate Windows 11 x64 target and ARM64 path require native verification before public support promises."
       ]
     },
     {
@@ -1929,7 +2145,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/67",
       "github_node_id": "I_kwDOWO0owc8AAAABnTTZrg",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9aA"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9aA",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M09-04",
@@ -1953,7 +2174,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/68",
       "github_node_id": "I_kwDOWO0owc8AAAABnTTb_g",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9bw"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9bw",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M09-05",
@@ -1977,7 +2203,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/69",
       "github_node_id": "I_kwDOWO0owc8AAAABnTTeNw",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9eA"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9eA",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "E10",
@@ -2026,7 +2257,8 @@
         "Record evidence for normal, empty, malformed and denied/unavailable states relevant to this scope.",
         "Document macOS and Windows behavior, privacy limits and any approved deviation.",
         "Ratify draft PRD budgets on named reference systems; measure whole process tree, runtime-inclusive installer, source/polling delay versus capture latency and painted search results.",
-        "Record release profile, sample counts, cache/power state, p50/p95/p99, failures/skips, peak memory and realistic 10k/100k/1m payload mixes; no benchmark results exist yet."
+        "Record release profile, sample counts, cache/power state, p50/p95/p99, failures/skips, peak memory and realistic 10k/100k/1m payload mixes; no benchmark results exist yet.",
+        "Use the benchmark protocol as future execution criteria; reference hardware and measured feasibility remain unratified, not a claimed performance pass."
       ],
       "github_number": 70,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/70",
@@ -2036,6 +2268,14 @@
       "architecture_refinement": [
         "Ratify draft PRD budgets on named reference systems; measure whole process tree, runtime-inclusive installer, source/polling delay versus capture latency and painted search results.",
         "Record release profile, sample counts, cache/power state, p50/p95/p99, failures/skips, peak memory and realistic 10k/100k/1m payload mixes; no benchmark results exist yet."
+      ],
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      },
+      "readiness_refinement": [
+        "Use the benchmark protocol as future execution criteria; reference hardware and measured feasibility remain unratified, not a claimed performance pass."
       ]
     },
     {
@@ -2064,7 +2304,12 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9lU",
       "architecture_refinement": [
         "Plan deterministic classification/dedup, URI, quota, revision/generation and retention policy unit fixtures; no native correctness claim from mocks alone."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M10-03",
@@ -2092,7 +2337,12 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9no",
       "architecture_refinement": [
         "Cover changing snapshots, privacy-before-write, rollback/missing/orphan blobs, stale OCR, key denial and copy-loop suppression with synthetic data."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M10-04",
@@ -2120,7 +2370,12 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9ps",
       "architecture_refinement": [
         "Cover first-run activation, full workspace/dock/layout, accessible navigation, search, edits/conflicts, denied paste, bulk cancel and restart on both platforms."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M10-05",
@@ -2148,7 +2403,12 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9tI",
       "architecture_refinement": [
         "Create the interruption-point matrix for staging/rename/SQL commit, purge, backup, restore activation, migration/rotation, corruption and disk-full; preserve prior or complete new state."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M10-06",
@@ -2177,7 +2437,12 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9xc",
       "architecture_refinement": [
         "Exercise bounded capture/worker queues, 10k/100k/1m histories, large images, sustained rapid copies and whole-process-tree idle/power; report dropped events and cancellation."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M10-07",
@@ -2206,7 +2471,12 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY9zc",
       "architecture_refinement": [
         "Map T01–T15 to adversarial tests: hostile render/decoder inputs, forged commands, tampered streams/import paths, unknown source/key loss and scans for plaintext temp/index/backup artifacts."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M10-08",
@@ -2234,7 +2504,12 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY93A",
       "architecture_refinement": [
         "Validate actual VoiceOver/Narrator, focus restore, keyboard resize/reorder, dock/global hidden-category search, contrast/transparency/motion, scale, Unicode/IME and locale plan."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "XL",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M10-09",
@@ -2262,7 +2537,12 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY95c",
       "architecture_refinement": [
         "Execute and record the macOS platform matrix on supported builds, including signing/notarization, offline install/update, permissions revoke, sleep/lock, files and recovery."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M10-10",
@@ -2290,7 +2570,12 @@
       "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY98k",
       "architecture_refinement": [
         "Execute and record the Windows platform matrix on supported builds, including signing, WebView2 offline install/update, integrity-restricted paste, sleep/lock, files and recovery."
-      ]
+      ],
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "E11",
@@ -2339,7 +2624,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/80",
       "github_node_id": "I_kwDOWO0owc8AAAABnTT0AQ",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-L0"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-L0",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M11-02",
@@ -2365,7 +2655,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/81",
       "github_node_id": "I_kwDOWO0owc8AAAABnTT13g",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-QQ"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-QQ",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M11-03",
@@ -2389,7 +2684,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/82",
       "github_node_id": "I_kwDOWO0owc8AAAABnTT35g",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-Tg"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-Tg",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M11-04",
@@ -2413,7 +2713,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/83",
       "github_node_id": "I_kwDOWO0owc8AAAABnTT6Ig",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-WA"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-WA",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "E12",
@@ -2462,7 +2767,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/84",
       "github_node_id": "I_kwDOWO0owc8AAAABnTT8LQ",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-bs"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-bs",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M12-02",
@@ -2489,7 +2799,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/85",
       "github_node_id": "I_kwDOWO0owc8AAAABnTT-vQ",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-fY"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-fY",
+      "planning_estimate": {
+        "relative_size": "L",
+        "confidence": "low",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M12-03",
@@ -2513,7 +2828,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/86",
       "github_node_id": "I_kwDOWO0owc8AAAABnTUBBg",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-lk"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-lk",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M12-04",
@@ -2537,7 +2857,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/87",
       "github_node_id": "I_kwDOWO0owc8AAAABnTUDMA",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-pk"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-pk",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M12-05",
@@ -2561,7 +2886,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/88",
       "github_node_id": "I_kwDOWO0owc8AAAABnTUFXQ",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-tU"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-tU",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "M12-06",
@@ -2585,7 +2915,12 @@
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/89",
       "github_node_id": "I_kwDOWO0owc8AAAABnTUOwA",
       "project_status": "Backlog",
-      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-vk"
+      "project_item_id": "PVTI_lAHOA66xRc4BvZ06zhQY-vk",
+      "planning_estimate": {
+        "relative_size": "M",
+        "confidence": "medium",
+        "basis": "preliminary architecture-based judgment; not time estimate"
+      }
     },
     {
       "id": "E13",
@@ -2922,7 +3257,8 @@
         "Define branch naming, draft/ready PR criteria, review/revision cycles, final owner merge authorization, squash integration, issue closure and post-merge verification.",
         "Protect main with PR-only changes, resolved conversations, administrator enforcement, no force pushes or deletion, and linear history; disable automatic merging.",
         "Use recorded owner review in the solo-maintainer phase; require an independent GitHub approval once an eligible reviewer is appointed. Do not pretend that a PR author can approve their own PR.",
-        "Keep chart/PRD/issues/inventories aligned and preserve the exact required commit identity; leave this broader issue open until code of conduct, contacts and remaining roadmap work are complete."
+        "Keep chart/PRD/issues/inventories aligned and preserve the exact required commit identity; leave this broader issue open until code of conduct, contacts and remaining roadmap work are complete.",
+        "Record owner-approved GitHub squash committer exception while preserving owner-account merge authorship and forbidding assistant signatures/attribution; record resolved forced-email failure, verified PR105 merge and no protection bypass."
       ],
       "github_number": 100,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/100",
@@ -2935,7 +3271,12 @@
         "Protect main with PR-only changes, resolved conversations, administrator enforcement, no force pushes or deletion, and linear history; disable automatic merging.",
         "Use recorded owner review in the solo-maintainer phase; require an independent GitHub approval once an eligible reviewer is appointed. Do not pretend that a PR author can approve their own PR.",
         "Keep chart/PRD/issues/inventories aligned and preserve the exact required commit identity; leave this broader issue open until code of conduct, contacts and remaining roadmap work are complete."
-      ]
+      ],
+      "readiness_refinement": [
+        "Record owner-approved GitHub squash committer exception while preserving owner-account merge authorship and forbidding assistant signatures/attribution; record resolved forced-email failure, verified PR105 merge and no protection bypass."
+      ],
+      "github_state": "closed",
+      "state_note": "Observed closed by owner account during policy integration; no state mutation made by this documentation update."
     },
     {
       "id": "M15-03",
@@ -3032,10 +3373,11 @@
     "ui_research": "authorized; review pending",
     "final_design": "pending",
     "stack": "pending",
-    "development_readiness": "pending",
+    "development_readiness": "pending_explicit_scoped_authorization",
     "visual_direction": "owner_approved_2026-12-10",
     "technology_stack": "owner_approved_2026-12-10",
-    "architecture_security": "planning_authorized_proposal_ready_for_review"
+    "architecture_security": "owner_accepted_direction_2026-12-10",
+    "license": "Apache-2.0_owner_accepted"
   },
   "design_direction": {
     "status": "owner_approved_visual_design",
@@ -3076,15 +3418,41 @@
     "development_approved": false
   },
   "architecture_review": {
-    "status": "proposed_for_review",
+    "status": "owner_accepted_direction",
     "entry": "docs/architecture/README.md",
     "adrs": {
-      "0002": "proposed",
-      "0003": "proposed"
+      "0002": "accepted_direction",
+      "0003": "accepted_direction"
     },
     "native_tests_run": false,
     "independent_audit": false,
     "development_approved": false,
     "dependency_changes": false
+  },
+  "readiness_review": {
+    "entry": "docs/planning/readiness-review.md",
+    "status": "prepared_pending_authorization",
+    "proposed_first_slice": [
+      33,
+      34
+    ],
+    "development_approved": false,
+    "native_dependency_audit": {
+      "issues": 104,
+      "edges": 148,
+      "mismatches": 0,
+      "cycles": 0
+    },
+    "merge_failure": "resolved: owner allowed normal account merge identity; PR105 merged; later PRs remain open",
+    "license": "Apache-2.0",
+    "toolchain": "Rust version unverified; macOS compile-only API probe passed; no Windows execution"
+  },
+  "merge_identity_policy": {
+    "authored_author_email": "katishay@gmail.com",
+    "authored_committer_email": "katishay@gmail.com",
+    "github_squash_committer": "normal GitHub metadata permitted by owner",
+    "merge_author_email": "normal authorized owner-account identity permitted; no forced rejected Gmail",
+    "assistant_signatures_or_attribution": false,
+    "policy_merge_commit": "8e2af9c9d5e8c9891134a4708977399774b93aeb"
   }
 }

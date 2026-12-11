@@ -202,6 +202,17 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Readiness refinement
+
+[Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
+
+- [ ] Record owner-selected Apache-2.0 and official LICENSE; actual resolved dependency/license notices audit remains under #34.
+
+Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
+
+License selection: https://github.com/atishay-kasliwal/Atriveo/issues/19#issuecomment-7610887487
+
+
 ## M00-04: [Confirm Atriveo repository identity and retire the main website (#20)](https://github.com/atishay-kasliwal/Atriveo/issues/20)
 
 <!-- atriveo-planning-id: M00-04 -->
@@ -924,6 +935,17 @@ Proposed design, not implementation or security acceptance. [Review plan](https:
 Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
 
 
+### Readiness refinement
+
+[Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
+
+- [ ] Record owner acceptance of ADR 0002 service boundaries; retain native/platform evidence and complete issue definition of done before closure.
+
+Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
+
+Architecture approval: https://github.com/atishay-kasliwal/Atriveo/issues/29#issuecomment-7610887253
+
+
 ## M02-03: [Threat-model clipboard capture, previews and local storage (#30)](https://github.com/atishay-kasliwal/Atriveo/issues/30)
 
 <!-- atriveo-planning-id: M02-03 -->
@@ -979,6 +1001,17 @@ Proposed design, not implementation or security acceptance. [Review plan](https:
 - [ ] Explicitly retain limits for unmarked secrets, source attribution, active-account compromise, OS swap/clipboard and valid-backup rollback; vault independent review remains separate.
 
 Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
+### Readiness refinement
+
+[Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
+
+- [ ] Record owner acceptance of the initial threat-model direction; no implementation validation, independent audit or blanket residual-risk acceptance claimed.
+
+Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
+
+Architecture approval: https://github.com/atishay-kasliwal/Atriveo/issues/29#issuecomment-7610887253
 
 
 ## M02-04: [Evaluate secure storage and OS key management (#31)](https://github.com/atishay-kasliwal/Atriveo/issues/31)
@@ -1044,6 +1077,17 @@ Proposed design, not implementation or security acceptance. [Review plan](https:
 - [ ] Verify provider/binding maintenance and licenses, temp/WAL/FTS/thumbnail coverage, lock/key-loss behavior, rotation and portable backup KDF/envelope before adopting dependencies.
 
 Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
+### Readiness refinement
+
+[Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
+
+- [ ] Record owner acceptance of ADR 0003 encryption direction; review candidate binding/provider source and licenses, then verify actual builds/temp/key/backup behavior before persistent payloads.
+
+Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
+
+Architecture approval: https://github.com/atishay-kasliwal/Atriveo/issues/29#issuecomment-7610887253
 
 
 ## M02-05: [Refine backlog and obtain development readiness approval (#32)](https://github.com/atishay-kasliwal/Atriveo/issues/32)
@@ -1112,6 +1156,16 @@ Proposed design, not implementation or security acceptance. [Review plan](https:
 - [ ] Do not mark development ready until architecture/security decisions, platform matrix, dependency/license review, outstanding design checks and explicit owner readiness authorization are recorded.
 
 Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
+### Readiness refinement
+
+[Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
+
+- [ ] Review readiness-review.md and implementation-backlog.md, including relative sizes, verified 104-issue/148-edge graph and proposed foundation scope #33/#34.
+- [ ] Require an explicit scoped owner development authorization; report GitHub author-email merge failure and preserve all existing native blockers.
+
+Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
 
 
 ## E03: [[Epic] M03: Application foundation (#4)](https://github.com/atishay-kasliwal/Atriveo/issues/4)
@@ -1207,6 +1261,16 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
 
+### Readiness refinement
+
+[Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
+
+- [ ] After explicit #32 scoped approval, implement only synthetic foundation/lifecycle and narrow validated command boundary; no clipboard read, persistent payload, decoder, vault, external fetch or update download in first slice.
+- [ ] Document both-platform build/launch/offline behavior and clear failed/unavailable states without marking native clipboard behavior validated.
+
+Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
+
+
 ## M03-02: [Establish CI, dependency policy and reproducible builds (#34)](https://github.com/atishay-kasliwal/Atriveo/issues/34)
 
 <!-- atriveo-planning-id: M03-02 -->
@@ -1269,6 +1333,16 @@ Proposed design, not implementation or security acceptance. [Review plan](https:
 - [ ] Plan pinned dependencies, actual CI checks, signed release-secret handling and license notices; do not invent green CI or require nonexistent check contexts.
 
 Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
+### Readiness refinement
+
+[Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
+
+- [ ] After explicit #32 approval, pin published stable tooling/dependencies and both lockfiles, inspect build-script source downloads and record resolved notices/SBOM/advisories.
+- [ ] Run actual macOS/Windows build checks; require only observed existing CI contexts. Rust toolchain readiness is currently unverified; no compile success is claimed.
+
+Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
 
 
 ## M03-03: [Implement crash recovery and safe migrations (#35)](https://github.com/atishay-kasliwal/Atriveo/issues/35)
@@ -1611,6 +1685,15 @@ Proposed design, not implementation or security acceptance. [Review plan](https:
 - [ ] Review age/item/byte defaults and explicit pin/permanent versus favorite semantics; when protected data fills quota pause new persistence rather than silently delete it.
 
 Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
+### Readiness refinement
+
+[Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
+
+- [ ] Review proposed 30-day/10,000 ordinary-item/1-GiB dataset defaults before persistence; protected permanent content at quota pauses new persistence, favorites alone do not exempt expiry.
+
+Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
 
 
 ## E05: [[Epic] M05: Content classification and categories (#6)](https://github.com/atishay-kasliwal/Atriveo/issues/6)
@@ -3154,7 +3237,7 @@ Owner requested a warmer premium/cozy Apple-like finish. [Material direction](ht
 - [ ] Evaluate macOS materials through the approved stack after final design approval, including accessibility settings, active/inactive appearance and rendering cost.
 - [ ] Do not add desktop capture or screen-recording permission to fake glass; retain an opaque fallback.
 
-No final design, stack, native material implementation or application development is approved.
+Selected visual design, stack and architecture directions are owner approved; native material implementation and application development remain behind readiness.
 
 
 ### Architecture/security review refinement
@@ -3165,6 +3248,15 @@ Proposed design, not implementation or security acceptance. [Review plan](https:
 - [ ] Prove native decoder restrictions, polling/power behavior, VoiceOver/opaque fallback and offline clean-machine installation before claiming supported versions/architectures.
 
 Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
+### Readiness refinement
+
+[Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
+
+- [ ] Record successful local compile-only API signature check and SDK macOS 15.4 availability guard; this does not satisfy runtime format/permission/power/Keychain evidence.
+
+Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
 
 
 ## M09-02: [Validate Windows clipboard and integration compatibility (#66)](https://github.com/atishay-kasliwal/Atriveo/issues/66)
@@ -3223,7 +3315,7 @@ Owner requested a warmer premium/cozy Apple-like finish. [Material direction](ht
 - [ ] Evaluate supported Windows materials separately, including system transparency/high-contrast/power behavior and an opaque fallback.
 - [ ] Do not promise identical Apple material behavior or use app desktop capture to emulate it; keep performance/privacy requirements intact.
 
-No final design, stack, native material implementation or application development is approved.
+Selected visual design, stack and architecture directions are owner approved; native material implementation and application development remain behind readiness.
 
 
 ### Architecture/security review refinement
@@ -3234,6 +3326,15 @@ Proposed design, not implementation or security acceptance. [Review plan](https:
 - [ ] Prove current-user DPAPI/ACL behavior, decoder restrictions, Narrator/high contrast and WebView2 offline installer strategy before claiming supported versions/architectures.
 
 Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
+### Readiness refinement
+
+[Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
+
+- [ ] Record no Windows execution evidence in this session; candidate Windows 11 x64 target and ARM64 path require native verification before public support promises.
+
+Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
 
 
 ## M09-03: [Implement macOS menu bar, startup and permission guidance (#67)](https://github.com/atishay-kasliwal/Atriveo/issues/67)
@@ -3478,6 +3579,15 @@ Proposed design, not implementation or security acceptance. [Review plan](https:
 - [ ] Record release profile, sample counts, cache/power state, p50/p95/p99, failures/skips, peak memory and realistic 10k/100k/1m payload mixes; no benchmark results exist yet.
 
 Implementation remains blocked until #32 readiness approval. Native evidence and independent review are not claimed by documentation. Existing dependency relationships are unchanged.
+
+
+### Readiness refinement
+
+[Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
+
+- [ ] Use the benchmark protocol as future execution criteria; reference hardware and measured feasibility remain unratified, not a claimed performance pass.
+
+Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
 
 
 ## M10-02: [Build unit verification for content and policy logic (#71)](https://github.com/atishay-kasliwal/Atriveo/issues/71)
@@ -5224,6 +5334,17 @@ Tracked policy work for the required issue → branch → PR → review → merg
 - [ ] Protect main with PR-only changes, resolved conversations, administrator enforcement, no force pushes or deletion, and linear history; disable automatic merging.
 - [ ] Use recorded owner review in the solo-maintainer phase; require an independent GitHub approval once an eligible reviewer is appointed. Do not pretend that a PR author can approve their own PR.
 - [ ] Keep chart/PRD/issues/inventories aligned and preserve the exact required commit identity; leave this broader issue open until code of conduct, contacts and remaining roadmap work are complete.
+
+
+### Readiness refinement
+
+[Readiness report](https://github.com/atishay-kasliwal/Atriveo/blob/docs/32-development-readiness/docs/planning/readiness-review.md). Architecture direction and Apache-2.0 are owner accepted; development and PR merge approvals remain separate.
+
+- [ ] Record owner-approved GitHub squash committer exception while preserving owner-account merge authorship and forbidding assistant signatures/attribution; record resolved forced-email failure, verified PR105 merge and no protection bypass.
+
+Existing native dependencies remain unchanged. No native/application benchmark or independent audit is claimed. Keep this issue open until its complete acceptance evidence is satisfied.
+
+Owner account-identity clarification: https://github.com/atishay-kasliwal/Atriveo/pull/105#issuecomment-7611281327. PR #105 merged at 8e2af9c9d5e8c9891134a4708977399774b93aeb; former forced-email error resolved. Authored commits keep both Gmail identities and no assistant attribution/trailers.
 
 
 ## M15-03: [Design community extension boundaries and example extensions (#101)](https://github.com/atishay-kasliwal/Atriveo/issues/101)

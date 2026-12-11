@@ -1,6 +1,6 @@
 # Verification plan and development readiness
 
-Status: planning complete enough for review, execution not started. Refs #32/#70–#79. The owner authorized architecture planning, not production implementation. Read [the approval register](../planning/approvals.md).
+Status: architecture direction accepted and readiness review prepared; application execution not started. Refs #32/#70–#79. The owner authorized architecture planning, not production implementation. Read [the approval register](../planning/approvals.md).
 
 ## Acceptance and test ownership
 
@@ -42,13 +42,18 @@ These are execution slices within the existing milestone dependencies, not new b
 
 - [x] Product, selected visual direction and stack approvals recorded with limits.
 - [x] Proposed architecture, storage/key design, threat model and platform/test plans prepared.
-- [ ] Owner/maintainer reviews architecture and security proposals; ADR 0002/0003 accepted or revised.
+- [x] Owner accepted architecture direction and ADR 0002/0003; no independent audit claimed.
 - [ ] Dependencies/bindings/providers and licenses reviewed; project license selected.
 - [ ] Supported OS/CPU matrix and native permission/format/worker feasibility evidence reviewed.
 - [ ] Retention/quotas, source-attribution policy, backup behavior and reference hardware settled.
 - [ ] Remaining interaction/accessibility design gaps assigned concrete acceptance evidence.
 - [ ] Security/disclosure and signing responsibilities assigned; unresolved critical/high risks handled.
-- [ ] Backlog estimates and actual GitHub blocker graph reviewed; inherited PRs integrated through authorized merge policy.
+- [x] Preliminary backlog sizing and all 104 issues/148 native blocker links reviewed; no mismatches/cycles.
+- [ ] Remaining PRs integrated through authorized merge policy; #105 is merged and the former email blocker is resolved.
 - [ ] Explicit owner development readiness authorization recorded under #32 after the review above.
 
 Prepared documents do not complete #29–#32 automatically. Implementation tests are intentionally not run for an unbuilt application. Before requesting final readiness, publish a factual evidence report distinguishing reviewed decisions, failed checks, deferred scope and unresolved blockers.
+
+## Readiness gate refinement
+
+Use the [readiness report](../planning/readiness-review.md) to distinguish foundation, feature and release gates. The owner has not approved its proposed limited #33/#34 authorization. Unexecuted implementation tests are feature/release evidence rather than fabricated prerequisites already passed for an unbuilt foundation. Existing native blocker relationships remain unchanged; broader issue completion is still pending.

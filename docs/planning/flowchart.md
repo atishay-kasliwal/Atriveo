@@ -1,6 +1,6 @@
 # How Atriveo works
 
-Status: product scope approved; detailed interface/data-flow choices remain proposals. Version 0.4, 2026-12-10 (America/Chicago). The selected visual design and stack are owner approved; this architecture revision remains proposed and does not authorize development. Seven functional categories are planned for v1. The credential vault remains future scope.
+Status: product scope approved; detailed interface/data-flow choices remain proposals. Version 0.5, 2026-12-10 (America/Chicago). The selected visual design and stack are owner approved; architecture direction is owner accepted; readiness refinement does not authorize development. Seven functional categories are planned for v1. The credential vault remains future scope.
 
 ## The everyday workflow
 
@@ -65,10 +65,10 @@ flowchart TD
     I --> J[macOS and Windows testing and performance validation]
     J --> K[Public beta]
     K --> L[Version 1.0 release]
-    style G fill:#EEF1F8,stroke:#315DDC
+    style H fill:#EEF1F8,stroke:#315DDC
 ```
 
-**Current position:** product scope approved under #18; the owner approved the revised Pearl light / Smoked dark visual design with integrated footer on 2026-12-10. The owner approved the stack under #28 on 2026-12-10; proceed to architecture/security and backlog refinement under #29–#32. Interactive, accessibility and platform validation remain outstanding; architecture/security review and explicit development readiness approval are still required. Vault and advanced integrations remain separate future tracks.
+**Current position:** product scope approved under #18; the owner approved the revised Pearl light / Smoked dark visual design with integrated footer on 2026-12-10. The owner approved the stack under #28 on 2026-12-10; proceed to architecture/security and backlog refinement under #29–#32. Interactive, accessibility and platform validation remain outstanding; architecture direction is owner accepted, and explicit scoped development readiness approval is still required. Vault and advanced integrations remain separate future tracks.
 
 ## The change rule
 
@@ -197,4 +197,22 @@ flowchart TD
     U -->|No| W[Stop capture and show recovery without overwriting data]
 ```
 
-The [architecture/security package](../architecture/README.md) proposes encrypted ordinary history, authenticated external payloads and OS-protected keys. SQLite and filesystem publication are not one atomic transaction: recovery explicitly handles orphan/missing blobs. Private sessions bypass all persistent staging, indexes and backup. A generation barrier prevents late jobs after pause/private/lock/purge. Backup pins a consistent snapshot and immutable blob set; portable encryption and staged restore are detailed in the storage plan. These remain proposals under #29–#31; architecture/security acceptance and #32 readiness approval are pending. No native validation or crypto implementation is claimed.
+The [architecture/security package](../architecture/README.md) proposes encrypted ordinary history, authenticated external payloads and OS-protected keys. SQLite and filesystem publication are not one atomic transaction: recovery explicitly handles orphan/missing blobs. Private sessions bypass all persistent staging, indexes and backup. A generation barrier prevents late jobs after pause/private/lock/purge. Backup pins a consistent snapshot and immutable blob set; portable encryption and staged restore are detailed in the storage plan. The owner accepted these directions under #29–#31; bindings/build/runtime evidence and #32 readiness approval remain pending. No native validation or crypto implementation is claimed.
+
+## Readiness and first development scope
+
+```mermaid
+flowchart TD
+    A[Architecture direction accepted] --> B[Refine existing backlog and verify native blockers]
+    B --> C[Review readiness report and first-slice scope]
+    C --> D{Explicit owner development authorization?}
+    D -->|No| E[Keep application work blocked]
+    D -->|Scoped foundation approval| F[Foundation and real build checks: issues 33 and 34]
+    F --> G[Resolve platform and storage evidence before live capture]
+    G --> H[Feature implementation with security and recovery tests]
+    H --> I[Both-platform release validation and signed beta]
+```
+
+The [readiness report](readiness-review.md) proposes a limited foundation authorization with synthetic content; it has not been granted. Keep full issue dependencies intact. Unexecuted feature/installer tests remain explicit feature/release gates rather than falsely completed checks. Apache-2.0 is owner selected. Authored commits keep both Gmail identities; owner-approved normal GitHub account merge identity and GitHub committer metadata are permitted, with no assistant signatures. Policy PR #105 is merged; the earlier forced-email failure is resolved. Other PRs remain open. No diagram edit substitutes for readiness or merge authorization.
+
+Identity clarification review: lifecycle and storage Mermaid nodes are unchanged because this correction changes commit/merge metadata policy only. The contribution workflow still requires issues, PRs, verification and owner-authorized merges. Application readiness approval remains pending.
