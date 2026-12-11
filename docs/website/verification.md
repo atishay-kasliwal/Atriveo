@@ -43,3 +43,5 @@ Local validation after refinement again passed all 20 Node tests, Astro diagnost
 ## Hosting access check
 
 The repository and website-production environment currently list no Actions secrets. A read-only Wrangler identity check could not resolve Cloudflare API hosts, so Cloudflare authentication or account access is unverified. No replacement CLI, resource migration or DNS change was attempted. Scoped deployment credentials and publication authorization remain necessary.
+
+The first refinement CI failed in the new mobile test because it did not request the local-build fixture. The fixture is now automatic for every browser test; the mobile case also explicitly asserts zero analytics/external requests. The six existing browser tests passed in that failed run. The failed run remains part of the record: https://github.com/atishay-kasliwal/Atriveo/actions/runs/48865255588 .

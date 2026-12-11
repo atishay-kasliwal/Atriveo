@@ -28,6 +28,6 @@ export async function serveBuild(page) {
 }
 
 export const test = base.extend({
-  siteRequests: async ({ page }, use) => { const requests = await serveBuild(page); await use(requests); },
+  siteRequests: [async ({ page }, use) => { const requests = await serveBuild(page); await use(requests); }, { auto: true }],
 });
 export { expect };

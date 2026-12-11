@@ -80,7 +80,7 @@ test('404 is a real error response and no-JavaScript pages remain readable', asy
 });
 
 
-test('phone workspace study exposes its dock and all categories through keyboard scrolling', async ({ page }) => {
+test('phone workspace study exposes its dock and all categories through keyboard scrolling', async ({ page, siteRequests }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.getByRole('button', { name: 'No thanks', exact: true }).click();
@@ -88,6 +88,8 @@ test('phone workspace study exposes its dock and all categories through keyboard
   await preview.focus();
   await expect(preview).toBeFocused();
   const layout = await preview.evaluate((element) => ({ width: element.clientWidth, content: element.scrollWidth, height: element.clientHeight, imageHeight: element.querySelector('img').getBoundingClientRect().height }));
+  expect(siteRequests.external).toEqual([]);
+  expect(siteRequests.analytics).toEqual([]);
   expect(layout.content).toBeGreaterThan(layout.width);
   expect(Math.abs(layout.height - layout.imageHeight)).toBeLessThanOrEqual(2);
   await page.keyboard.press('ArrowRight');
