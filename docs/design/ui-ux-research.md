@@ -1,10 +1,14 @@
 # Atriveo: end-to-end UI and UX research
 
-**Review draft 2 · Research collected 2026-12-10 · Tracking issue [#22](https://github.com/atishay-kasliwal/Atriveo/issues/22)**
+**Review draft 3 · Research collected 2026-12-10 · Tracking issue [#22](https://github.com/atishay-kasliwal/Atriveo/issues/22)**
 
 **Purpose:** define how Atriveo can deliver the compact, categorized workspace feel the owner likes in Copy Haste, and explain the full experience before selecting a final design or writing production UI.
 
 **Approval status:** the owner approved the product scope and authorized UI exploration in the project session. The approval is recorded in [#18](https://github.com/atishay-kasliwal/Atriveo/issues/18). This document, its dimensions, interaction choices and concept boards are proposals for review. No final design, stack, security architecture or application-development approval is implied.
+
+## Current exploration: twelve visual directions
+
+The owner requested a broader set before finalizing. Start with the [12-direction gallery](experiments/README.md) and [comparison sheet](experiments/overview.png). No leading direction is selected. The earlier material and A/B/C layout studies remain context; the next step is a shortlist and controlled refinement.
 
 ## Revision 2: warmer tinted glass
 
@@ -12,9 +16,9 @@ The owner rejected the first studies as too flat and requested a premium, cozy A
 
 ## Read this first
 
-Start with the [three concept boards](#6-three-original-layout-concepts), then review the [everyday journeys](#9-end-to-end-user-journeys), [privacy states](#14-privacy-and-security-experience), and [decisions for owner review](#23-decisions-for-owner-review). The remaining sections provide the detailed specification and evidence behind those choices.
+Start with the [12 visual experiments](experiments/README.md), then review the [everyday journeys](#9-end-to-end-user-journeys), [privacy states](#14-privacy-and-security-experience), and [decisions for owner review](#23-decisions-for-owner-review). The remaining sections provide the detailed specification and evidence behind those choices.
 
-The recommended direction is **Concept A: balanced columns with warm tinted glass**, with a compact density option and an on-demand detail view. The recommendation is based on the approved horizontal workspace requirement and the owner's reference preference. It is a design hypothesis, not a usability-test result.
+No default is selected at this stage. The owner requested broader exploration after the earlier A/B/C studies; the twelve visual recipes are now the active review round. Shortlist and validate a few directions before selecting a final design.
 
 ## 1. Research scope, method and limits
 
@@ -102,6 +106,8 @@ Sources: [Paste](https://pasteapp.io/), [Maccy official repository](https://gith
 
 ## 6. Three original layout concepts
 
+These are the earlier exploration round. Review the current [12-direction gallery](experiments/README.md) first.
+
 The boards are static review illustrations, not app screenshots or a working implementation. Theme differences demonstrate coverage; compare concepts in matched themes during the next design pass before treating preference as a layout result.
 
 ### A. Balanced columns — recommended starting direction
@@ -141,7 +147,7 @@ These are qualitative design judgments awaiting user validation, not measured sc
 | Narrow-window adaptation | Horizontal scroll/overlay | Horizontal scroll/comfortable-density fallback | Overlay required |
 | Recommended role | Starting workspace | Optional density preset | Optional detail mode |
 
-Proposed direction for review: A as the default, B as a user-selected density option, and C's inspector as a detail mode. The owner may instead select one complete direction or request another exploration.
+The earlier A/B/C combination was not selected. The current twelve-direction exploration supersedes that recommendation; its strongest material, density and inspection ideas can be combined after shortlisting.
 
 ## 7. Workspace geometry and responsive behavior
 
@@ -450,7 +456,7 @@ Remaining hands-on competitor questions: actual minimum widths; native keyboard 
 
 | Decision | Recommendation | Status |
 |---|---|---|
-| Starting layout | A: balanced columns | Pending |
+| Starting layout | Shortlist three of the twelve studies before selection | Pending |
 | Compact density | Optional B-style preset with scaling/hit-area safeguards | Pending |
 | Full details | On-demand inspector/overlay borrowing C's structure | Pending |
 | First-run visible categories | Propose Text, Code, Links and Images; all seven readily restorable | Pending |
@@ -463,7 +469,7 @@ Use the [review checklist](review-checklist.md) to give feedback. Selecting a di
 
 ## 24. Deliverables and evidence register
 
-- This end-to-end report.
+- This end-to-end report and the current twelve-direction comparison gallery.
 - Three revised layout SVGs, a one-through-eight/narrow-window structural study and a glass/opaque comparison, each with a rendered PNG preview.
 - [Source register](research/sources.md), with retrieval methods and evidence limits.
 - [Review checklist](review-checklist.md), with pending decisions and validation status.

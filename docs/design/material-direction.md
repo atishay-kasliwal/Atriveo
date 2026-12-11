@@ -2,6 +2,10 @@
 
 Tracking: #22 and #24; accessibility #25; platform feasibility #65/#66. Proposed in PR #106. This is a static design revision, not production UI or final design approval.
 
+## Current status
+
+This is the earlier revision-2 material study. The owner requested a broader [twelve-direction experiment gallery](experiments/README.md) before finalizing anything. No default is selected; retain the ideas below as ingredients for the next refinement.
+
 ## Owner feedback and revised direction
 
 The owner found the first studies insufficiently premium, cozy and polished, and requested an Apple-like tinted-glass feel. Revision 2 replaces the flat gray/white treatment with warm pearl glass in light mode and smoked glass in dark mode. The workspace remains a single horizontal row with independent category stacks and a persistent minimized dock.
@@ -12,7 +16,7 @@ The visual changes are concrete: a more compact floating window, warm neutral ti
 
 ![Smoked tinted glass](concepts/b-compact-columns.png)
 
-The default direction remains A's balanced columns, now with the warm-glass treatment. B explores a denser dark workspace. C retains the separate inspector on a more opaque readable surface. The owner still needs to review the visual result and select/refine the final direction.
+The earlier A proposal is not selected as the default. B explores a denser dark workspace. C retains the separate inspector on a more opaque readable surface. The owner still needs to review the visual result and select/refine the final direction.
 
 ## Material hierarchy
 

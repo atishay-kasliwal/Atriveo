@@ -40,3 +40,7 @@ Every change is tracked in an issue and published on a branch through a linked P
 The M01 research gate is the explicit product approval in #18. The design epic now records that direct native blocker. Review the [UI/UX report](../design/ui-ux-research.md) and [approval register](approvals.md); research review does not authorize final design or production code.
 
 M01 revision 2 adds a [tinted-glass material study](../design/material-direction.md) and reduced-transparency comparison. Review the visual direction under #22/#24; retain accessibility validation #25 and platform feasibility #65/#66 before selecting native effects. Final design approval remains #27.
+
+## Broader visual review
+
+The owner requested 10–15 different experiments before finalization. [Twelve original directions](../design/experiments/README.md) now vary material, tint, geometry, typography, card treatment and density while retaining the required workspace behavior. Shortlist three and validate refinements before #27; the earlier A/B/C preference is not a selection.

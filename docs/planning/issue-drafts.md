@@ -410,6 +410,15 @@ Owner requested a warmer premium/cozy Apple-like finish. [Material direction](ht
 
 No final design, stack, native material implementation or application development is approved.
 
+### Twelve-direction visual exploration
+
+Owner requested 10–15 experiments before finalization. [Current twelve-direction gallery](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/experiments/README.md), in existing PR #106.
+
+- [ ] Review twelve distinct original visual directions and their numbered comparison sheet before selecting a final style.
+- [ ] Shortlist three, record preferred details, then refine the shortlist in matched themes/window sizes; do not treat an earlier A/B/C preference as final.
+
+No final visual direction, native material or production UI is approved.
+
 
 ## M01-02: [Design content cards, details and management flows (#23)](https://github.com/atishay-kasliwal/Atriveo/issues/23)
 
@@ -531,6 +540,15 @@ Owner requested a warmer premium/cozy Apple-like finish. [Material direction](ht
 
 No final design, stack, native material implementation or application development is approved.
 
+### Twelve-direction visual exploration
+
+Owner requested 10–15 experiments before finalization. [Current twelve-direction gallery](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/experiments/README.md), in existing PR #106.
+
+- [ ] Compare material, tint, geometry, typography, card treatment and density as separate design variables across the twelve studies.
+- [ ] Use the same synthetic content and preserve the horizontal category row/dock; allow combining the strongest aspects after owner feedback.
+
+No final visual direction, native material or production UI is approved.
+
 
 ## M01-04: [Design keyboard, screen-reader and internationalized flows (#25)](https://github.com/atishay-kasliwal/Atriveo/issues/25)
 
@@ -595,6 +613,15 @@ Owner requested a warmer premium/cozy Apple-like finish. [Material direction](ht
 - [ ] Validate composited material contrast over light/dark/busy backgrounds; previous solid-color checks do not prove dynamic material conformance.
 
 No final design, stack, native material implementation or application development is approved.
+
+### Twelve-direction visual exploration
+
+Owner requested 10–15 experiments before finalization. [Current twelve-direction gallery](https://github.com/atishay-kasliwal/Atriveo/blob/docs/22-copy-haste-ui-research/docs/design/experiments/README.md), in existing PR #106.
+
+- [ ] Validate the shortlisted visual recipes for reading comfort, target size, focus, scaling, keyboard use and reduced transparency/increased contrast.
+- [ ] Do not treat a small contact sheet, static render or preference statement as native accessibility/usability evidence.
+
+No final visual direction, native material or production UI is approved.
 
 
 ## M01-05: [Explore workspace presets and locked vault roadmap states (#26)](https://github.com/atishay-kasliwal/Atriveo/issues/26)

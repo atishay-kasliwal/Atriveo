@@ -161,3 +161,7 @@ Owner product approval is recorded in #18, which is closed as completed. The own
 ## UI material revision
 
 Owner feedback requested a more premium/cozy Apple-like tinted-glass feel. Existing PR #106 is revised with warm/smoked concepts and a glass/opaque comparison, keeping the same issue-first process and commit identity. Existing #22/#24/#25/#65/#66 receive material, accessibility and platform criteria. No new issue, production code, native glass implementation or final approval is claimed.
+
+## Twelve-direction exploration
+
+The owner requested broader experimentation before final design selection. Existing #22/#24 and PR #106 now contain twelve original visual recipes, individual SVG/PNG boards and a numbered comparison sheet. Existing #25 tracks accessibility validation of shortlisted directions. No duplicate issues, native implementation or final design approval is claimed. The flowchart now includes shortlisting and matched-theme refinement.

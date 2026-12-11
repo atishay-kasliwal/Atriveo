@@ -131,7 +131,7 @@ References for candidate evaluation: [SQLite local application storage](https://
 
 ```mermaid
 flowchart LR
-    A[Product scope approved in issue 18] --> B[Research reference and draft three concepts]
+    A[Product scope approved in issue 18] --> B[Explore twelve original visual directions]
     B --> C[Review end-to-end document and static boards]
     C --> D[Record owner feedback in issue and PR]
     D --> E[Refine selected direction and validate prototype]
@@ -156,3 +156,17 @@ flowchart TD
 ```
 
 Revision 2 explores the owner's [warm tinted-glass direction](../design/material-direction.md) under #22/#24. Native macOS/Windows effects and power behavior remain feasibility work under #65/#66. Never add desktop capture or screen-recording permission merely for the visual finish. This appearance loop is proposed and does not change clipboard privacy/data flow or grant final design/development approval.
+
+## Broader visual exploration before selection
+
+```mermaid
+flowchart LR
+    A[Compare twelve visual recipes] --> B[Owner shortlists three and names preferred details]
+    B --> C[Refine and compare in matched themes and window sizes]
+    C --> D[Validate interaction, accessibility and privacy states]
+    D --> E{Explicit final design approval in issue 27?}
+    E -->|No| B
+    E -->|Yes| F[Proceed through the stack and architecture gates]
+```
+
+The [current experiment gallery](../design/experiments/README.md) replaces an early preference for A/B/C with a broader review. All studies preserve the single horizontal workspace and minimized dock. Clipboard data/privacy flow is unchanged; no direction is final and no production UI is authorized.

@@ -358,7 +358,9 @@
         "Distinguish observed images, vendor claims, original proposals and unverified native behavior; validate static render quality without claiming interactive tests.",
         "Record owner feedback before final design selection; leave this issue open for review.",
         "Review revision 2 of the existing concepts for the owner\u2019s premium/cozy tinted-glass direction, including light, dark and opaque variants.",
-        "Keep all visuals static proposals and obtain owner feedback before final design approval."
+        "Keep all visuals static proposals and obtain owner feedback before final design approval.",
+        "Review twelve distinct original visual directions and their numbered comparison sheet before selecting a final style.",
+        "Shortlist three, record preferred details, then refine the shortlist in matched themes/window sizes; do not treat an earlier A/B/C preference as final."
       ],
       "github_number": 22,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/22",
@@ -373,6 +375,10 @@
       "material_refinement": [
         "Review revision 2 of the existing concepts for the owner\u2019s premium/cozy tinted-glass direction, including light, dark and opaque variants.",
         "Keep all visuals static proposals and obtain owner feedback before final design approval."
+      ],
+      "visual_experiments": [
+        "Review twelve distinct original visual directions and their numbered comparison sheet before selecting a final style.",
+        "Shortlist three, record preferred details, then refine the shortlist in matched themes/window sizes; do not treat an earlier A/B/C preference as final."
       ]
     },
     {
@@ -425,7 +431,9 @@
         "Review the original light/dark concept boards, native chrome differences and proposed typography/spacing/density tokens; they are Atriveo proposals, not extracted proprietary tokens.",
         "Use the checked solid-color contrast pairs as a starting point and validate all rendered states, scaling and transparency in the next design pass.",
         "Use restrained tinted glass in navigation/controls, thicker satin content, soft depth, original line icons and a floating minimized dock; avoid glass lenses on every content card.",
-        "Validate light/dark/opaque appearance, legibility, focus, inactive state and visual hierarchy; the native effect is not selected by the mockups."
+        "Validate light/dark/opaque appearance, legibility, focus, inactive state and visual hierarchy; the native effect is not selected by the mockups.",
+        "Compare material, tint, geometry, typography, card treatment and density as separate design variables across the twelve studies.",
+        "Use the same synthetic content and preserve the horizontal category row/dock; allow combining the strongest aspects after owner feedback."
       ],
       "github_number": 24,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/24",
@@ -439,6 +447,10 @@
       "material_refinement": [
         "Use restrained tinted glass in navigation/controls, thicker satin content, soft depth, original line icons and a floating minimized dock; avoid glass lenses on every content card.",
         "Validate light/dark/opaque appearance, legibility, focus, inactive state and visual hierarchy; the native effect is not selected by the mockups."
+      ],
+      "visual_experiments": [
+        "Compare material, tint, geometry, typography, card treatment and density as separate design variables across the twelve studies.",
+        "Use the same synthetic content and preserve the horizontal category row/dock; allow combining the strongest aspects after owner feedback."
       ]
     },
     {
@@ -461,7 +473,9 @@
         "Review keyboard/focus semantics, non-drag controls, global-shortcut conflicts, accessibility announcements, text scaling, IME and RTL behavior in the report.",
         "Keep VoiceOver/NVDA/Narrator/native tests and formative study outcomes marked unverified until actually performed.",
         "Honor reduced transparency/increased contrast with an opaque alternative that preserves all layout, actions and keyboard semantics.",
-        "Validate composited material contrast over light/dark/busy backgrounds; previous solid-color checks do not prove dynamic material conformance."
+        "Validate composited material contrast over light/dark/busy backgrounds; previous solid-color checks do not prove dynamic material conformance.",
+        "Validate the shortlisted visual recipes for reading comfort, target size, focus, scaling, keyboard use and reduced transparency/increased contrast.",
+        "Do not treat a small contact sheet, static render or preference statement as native accessibility/usability evidence."
       ],
       "github_number": 25,
       "github_url": "https://github.com/atishay-kasliwal/Atriveo/issues/25",
@@ -475,6 +489,10 @@
       "material_refinement": [
         "Honor reduced transparency/increased contrast with an opaque alternative that preserves all layout, actions and keyboard semantics.",
         "Validate composited material contrast over light/dark/busy backgrounds; previous solid-color checks do not prove dynamic material conformance."
+      ],
+      "visual_experiments": [
+        "Validate the shortlisted visual recipes for reading comfort, target size, focus, scaling, keyboard use and reduced transparency/increased contrast.",
+        "Do not treat a small contact sheet, static render or preference statement as native accessibility/usability evidence."
       ]
     },
     {

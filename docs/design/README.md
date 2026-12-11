@@ -1,20 +1,13 @@
 # Atriveo design review package
 
-Start with [the end-to-end UI/UX research document](ui-ux-research.md).
+**Current round: [12 visual experiments](experiments/README.md).** Compare the [overview](experiments/overview.png), inspect full-size boards and shortlist three directions before selecting a design.
 
-It explains the Copy Haste reference, the proposed Atriveo experience, three original layout directions, layout rules, content cards, journeys, keyboard/focus behavior, privacy/error states, themes, accessibility, platform differences and validation requirements.
+The [end-to-end UI/UX research document](ui-ux-research.md) covers information architecture, journeys, layout/dock rules, cards, keyboard/focus, privacy/error states, settings, accessibility and platform differences. The earlier [A/B/C material study](material-direction.md) is retained as context; it is not the selected direction.
 
-- [A — Balanced columns](concepts/a-balanced-columns.svg)
-- [B — Compact columns](concepts/b-compact-columns.svg)
-- [C — Detail inspector](concepts/c-detail-inspector.svg)
-- [Layout states and narrow windows](concepts/layout-states.svg)
-- [Sources and evidence limits](research/sources.md)
+- [Twelve directions and individual previews](experiments/README.md)
+- [Side-by-side comparison sheet](experiments/overview.png)
+- [Research and source register](research/sources.md)
 - [Review checklist](review-checklist.md)
+- [Original structural layout study](concepts/layout-states.svg)
 
-Tracked under #22, with related design work in #23–#27. All designs are proposals. No final design, stack or application development is approved by this package.
-
-Rendered PNG previews accompany the editable SVG sources. The source register distinguishes static visual QA from interactive/native testing.
-
-## Revision 2 — tinted glass
-
-The owner requested a more premium, cozy Apple-like finish. Start with the [updated material direction](material-direction.md) and [glass/opaque comparison](concepts/material-fallbacks.png). A/B/C now show warmer glass, softer content surfaces and a floating dock; all remain design proposals.
+Tracked under #22/#24, with related work in #23–#27. No final design, stack or application development is approved by these static studies.

@@ -4,8 +4,9 @@ Tracking: #22; final design approval remains #27. Product approval is recorded u
 
 ## Owner decisions
 
-- [ ] Review revision 2: does the warm/smoked tinted glass now feel premium, cozy and polished?
-- [ ] Choose A (balanced), B (compact), C (inspector), or describe a revision/combination.
+- [ ] Inspect the twelve-direction overview and full-size boards.
+- [ ] Shortlist three numbered directions and explain what feels premium/cozy in each.
+- [ ] Identify which material, typography, density and geometry details to combine; no final selection yet.
 - [ ] Confirm comfortable density, font size, glass tint and visibility of the floating minimized dock.
 - [ ] Review the opaque/reduced-transparency alternative and legibility over varied backgrounds.
 - [ ] Review copy-first versus direct-paste activation and the preview behavior.
@@ -20,7 +21,8 @@ Tracking: #22; final design approval remains #27. Product approval is recorded u
 |---|---|
 | Official product images inspected | Complete for five selected images |
 | Vendor descriptions/source changes documented | Complete; claims distinguished from observations |
-| Three revised SVG concepts, layout-state study and glass/opaque comparison | Prepared for review |
+| Twelve original visual studies and comparison sheet | Rendered and prepared for shortlisting |
+| Earlier A/B/C, layout-state and glass/opaque studies | Retained as context, not selected |
 | SVG structure and geometry | Checked; material compositing requires separate contrast/state validation |
 | Static rendered visual QA | Revised material boards rendered; ambient tint and code/footer spacing refined |
 | Native competitor application testing | Not performed |

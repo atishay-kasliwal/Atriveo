@@ -78,3 +78,7 @@ The owner requested the Copy Haste UI feel and authorized [end-to-end UI/UX rese
 ## Visual-direction refinement
 
 The owner requested warmer, premium, cozy Apple-like tinted glass after reviewing the initial concepts. [Revision 2](../design/material-direction.md) proposes restrained navigation/control glass, thicker readable content and a fully usable opaque fallback. Keep macOS/Windows differences, accessibility, battery cost and privacy constraints explicit. This request authorizes design revision, not final design or production implementation.
+
+## Broader visual review
+
+The owner requested 10–15 different experiments before finalization. [Twelve original directions](../design/experiments/README.md) now vary material, tint, geometry, typography, card treatment and density while retaining the required workspace behavior. Shortlist three and validate refinements before #27; the earlier A/B/C preference is not a selection.
