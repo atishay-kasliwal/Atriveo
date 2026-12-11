@@ -7,7 +7,7 @@ Tracking: #22; final design approval remains #27. Product approval is recorded u
 - [ ] Inspect the twelve-direction overview and full-size boards.
 - [x] Owner selected 01 Pearl Glass for light and 02 Smoked Glass for dark.
 - [x] Owner requested the integrated bottom rail from 04/06.
-- [ ] Review the revised paired previews and footer treatment.
+- [x] Owner reviewed and approved the revised paired previews and footer treatment (2026-12-10).
 - [ ] Refine shared material, typography, density and geometry; final design remains pending.
 - [ ] Confirm comfortable density, font size, glass tint and visibility of the floating minimized dock.
 - [ ] Review the opaque/reduced-transparency alternative and legibility over varied backgrounds.
@@ -31,7 +31,7 @@ Tracking: #22; final design approval remains #27. Product approval is recorded u
 | Interactive Atriveo prototype testing | Not performed; no production UI built |
 | Formative participant study | Planned; no participants/results invented |
 | Real macOS/Windows accessibility and DPI validation | Planned |
-| Final design approval | Pending |
+| Selected visual design approval | Owner approved 2026-12-10; interaction/platform validation remains open |
 | Final stack/security/readiness approval | Pending |
 
 ## Before #27 can be completed
@@ -42,6 +42,6 @@ Tracking: #22; final design approval remains #27. Product approval is recorded u
 - [ ] Validate keyboard/focus, non-drag controls, privacy comprehension and error states.
 - [ ] Record source/prototype limits and remaining platform questions.
 - [ ] Synchronize flowcharts, PRD, issues, inventories and decision records.
-- [ ] Record explicit owner final-design approval, separately from research acceptance.
+- [x] Record owner approval of the revised visual design (2026-12-10); remaining validation is not claimed complete.
 
 No checkbox is an approval until supporting evidence and the required owner's decision exist. Research PR merge authorization is separate from final design approval.

@@ -1,4 +1,4 @@
-# Selected starting direction
+# Approved visual direction
 
 The owner selected **01 Pearl Glass for light mode** and **02 Smoked Glass for dark mode**, then requested the bottom treatment from **04 Graphite Console and 06 Warm Paper**.
 
@@ -19,4 +19,4 @@ The original [twelve experiments](../experiments/README.md) are retained as refe
 
 ## Approval boundary
 
-This is an owner-selected starting direction and a requested footer refinement, tracked in #22/#24 and PR #106. Final component/state/keyboard/accessibility/platform validation and explicit final design approval under #27 remain pending. No stack, native glass implementation, production UI, application development or PR merge is authorized by the selection alone.
+The owner approved this revised visual design on 2026-12-10 (“approved whats next”). Track the approval under #27 and the research revision in #22/#24 and PR #106. Technology evaluation is the next stage. Component/state/keyboard/accessibility/platform validation remains outstanding and must be carried into architecture and implementation acceptance criteria. No final stack, native glass implementation, application development or PR merge is authorized by this approval.

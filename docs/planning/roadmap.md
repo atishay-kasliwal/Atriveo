@@ -1,6 +1,6 @@
 # Atriveo roadmap and approval gates
 
-Status: proposed, no dates committed. Product scope is approved in #18 and M01 UI research/exploration is active. Remaining M00 follow-ups remain tracked; final design, stack and development approvals are pending.
+Status: proposed, no dates committed. Product scope is approved in #18 and M01 UI research/exploration is active. Remaining M00 follow-ups remain tracked. The selected visual design and stack baseline are owner approved; architecture/security and development readiness remain open.
 
 | Milestone | Dependency | Exit evidence |
 |---|---|---|
@@ -48,3 +48,7 @@ The owner requested 10–15 different experiments before finalization. [Twelve o
 ## Selected theme pair
 
 The owner selected [Pearl Glass light and Smoked Glass dark](../design/selected/README.md) with the integrated full-width bottom rail from experiments 04/06. Theme switching preserves layout and actions; platform chrome is independent of theme. Final component/state, accessibility and platform validation and #27 approval remain pending.
+
+## Stack approval handoff
+
+Owner accepted Tauri 2 / Rust / React+TypeScript / SQLite+FTS5 / app-managed attachments on 2026-12-10; see [ADR 0001](../architecture/decisions/0001-desktop-stack.md). Current stage: M02 architecture/security and backlog refinement. Outstanding interactive/accessibility/platform design validation is not claimed complete. No application development before #32 approval.

@@ -7,8 +7,8 @@
 | Contribution policy PR #105 | Owner approval and merge authorization recorded | [PR discussion](https://github.com/atishay-kasliwal/Atriveo/pull/105); merge remains pending exact committer-policy clarification; this is not a fabricated independent GitHub approval |
 | Research package acceptance | Pending owner review | End-to-end report and selected-theme refinement in the issue-linked research PR |
 | Visual starting direction | Selected for refinement | [Owner record](https://github.com/atishay-kasliwal/Atriveo/issues/22#issuecomment-7610232122); 01 Pearl light, 02 Smoked dark, integrated footer from 04/06; not final design approval |
-| Final design | Pending | #27; approving research does not close this gate |
-| Final technology stack | Pending | #28; Rust/TypeScript/Tauri and storage options remain candidates |
+| Final design | Owner approved selected visual design | Owner message on 2026-12-10: “approved whats next”, following the revised Pearl light / Smoked dark pair with integrated footer. Stack evaluation may begin. Interactive, accessibility and platform validation remain outstanding; #27 is not claimed complete. No PR merge or development authorization. |
+| Final technology stack | Approved by owner | [Owner record](https://github.com/atishay-kasliwal/Atriveo/issues/28#issuecomment-7610502115) on 2026-12-10: “Lets do it then”, accepting Tauri 2, Rust, React/TypeScript, SQLite/FTS5 and app-managed local attachments. [ADR 0001](../architecture/decisions/0001-desktop-stack.md); encryption, keys and architecture remain open. |
 | Architecture and security | Pending | #29–#31 and applicable independent reviews |
 | Application development readiness | Pending | #32; no production application code authorized |
 | Future credential vault | Pending independent security reviews | #90/#91 before implementation; never blocks initial stable clipboard release |
