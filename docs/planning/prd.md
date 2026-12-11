@@ -1,6 +1,6 @@
 # Atriveo product requirements
 
-Version: 0.2, 2026-12-10 (America/Chicago). Product scope approved in #18; selected visual design approved; remaining interaction/platform validation is tracked. Planning only; visual design and the stack baseline are owner approved; project license and development readiness remain open.
+Version: 0.2, 2026-12-10 (America/Chicago). Product scope approved in #18; selected visual design approved; remaining interaction/platform validation is tracked. Planning only; visual design and the stack baseline are owner approved; Apache-2.0 is selected; development readiness remains open.
 
 ## Purpose and users
 
@@ -94,3 +94,7 @@ The owner accepted [ADR 0001](../architecture/decisions/0001-desktop-stack.md) o
 ## Architecture/security review proposal
 
 Review [the architecture package](../architecture/README.md) under #29–#32. Proposed boundaries include stable bounded snapshots, pre-persistence privacy screening, generation barriers, encrypted ordinary history/attachments, OS-protected keys, immutable blob publication with reconciliation, portable encrypted backups and staged recovery. These refine requirements without selecting cryptographic bindings or claiming native verification. Retention defaults, supported OS/CPU matrix and explicit development readiness remain unresolved. Future vault data stays isolated and independently reviewed.
+
+## Architecture acceptance and readiness refinement
+
+The owner accepted ADR 0002/0003 as architecture directions and selected Apache-2.0. [Readiness review](readiness-review.md) and [implementation backlog](implementation-backlog.md) separate the proposed synthetic foundation from capture/persistence/release gates. Numeric retention defaults and initial support targets remain proposals. Development authorization is still pending; no feature runtime evidence is inferred from approval.

@@ -1,6 +1,6 @@
 # Clipboard workspace threat model
 
-Status: initial model for review, not an independent audit or a claim that controls exist. Refs #30/#31/#60–#64/#76. Future credential vault and extension/MCP protocols require separate models before implementation.
+Status: initial planning model accepted by owner; not an independent audit or a claim that controls exist. Technical residual-risk acceptance still depends on evidence. Refs #30/#31/#60–#64/#76. Future credential vault and extension/MCP protocols require separate models before implementation.
 
 ## Assets, attackers and assumptions
 

@@ -21,3 +21,7 @@ Commits on this branch explicitly use `Atishay Kasliwal <katishay@gmail.com>` as
 ## Remaining review
 
 Owner review and merge authorization were recorded in [PR #105](https://github.com/atishay-kasliwal/Atriveo/pull/105#issuecomment-7604549934). The owner subsequently permitted normal GitHub squash-merge committer metadata while preserving Gmail merge authorship, with no assistant signatures/attribution. The rule is updated in AGENTS.md and CONTRIBUTING.md; authored branch commits keep both Gmail identities. The broader #100 conduct/contact/roadmap work, #99 architecture/setup onboarding and #34 automated checks remain open; this PR uses Refs rather than Closes. Merging this policy does not approve a product design, final stack or application development.
+
+## Authorized merge attempt
+
+The owner clarified the normal GitHub squash-committer exception while prohibiting assistant attribution/signatures. Policy revision 2750e52c8fd1f427d671490289f2b8775426824f was published and checked. The authorized merge request with Gmail authorEmail was rejected by GitHub: “Invalid email address”. [Failure record](https://github.com/atishay-kasliwal/Atriveo/pull/105#issuecomment-7610978174). PR #105 remains open and main unchanged; no replacement author email or protection bypass was used. Account email verification could not be inspected with current credentials (email endpoint returned Not Found). Later stacked branches received the same policy clarification to prevent reverting it during eventual integration.

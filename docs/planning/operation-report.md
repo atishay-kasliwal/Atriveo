@@ -177,3 +177,9 @@ Owner accepted the recommended stack; ADR 0001 and the approval register, flowch
 ## Architecture/security planning revision — 2026-12-10
 
 Prepared eight architecture/security documents including two proposed ADRs, refined 26 existing issues without creating duplicate issues or changing native blockers, and synchronized flowchart, PRD, roadmap, risks, manifest and inventories. This is a proposal for review; native tests, benchmarks and independent audit have not occurred. Actual GitHub publication and verification results are reported in the linked PR rather than assumed by this local record. No production application code was written.
+
+## Architecture acceptance and readiness refinement — 2026-12-10
+
+Owner accepted architecture direction and selected Apache-2.0. Added official license, a readiness report, refined first-slice scope, 57 relative complexity estimates, direct dependency intake, compile-only platform evidence and a public dependency audit. Audited all 104 issues/148 native blocker links: no mismatches or cycles; no native relationships changed. Twelve existing issues refined; no new issues or production application code.
+
+The owner approved normal GitHub merge committer metadata while preserving Gmail authorship and excluding assistant signatures. Policy correction published on #105 and synchronized through stacked branches. Previously authorized #105 squash merge failed: GitHub returned “Invalid email address” for requested authorEmail. Verified #105 open/main unchanged; no alternate email or protection bypass. The account email endpoint was unavailable with these credentials. [Failure record](https://github.com/atishay-kasliwal/Atriveo/pull/105#issuecomment-7610978174). Application development and remaining PR merges are not authorized by this report.

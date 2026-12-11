@@ -8,7 +8,7 @@ All proposals remain unapproved unless explicitly marked owner-directed. Review 
 |---|---|---|---|
 | D01 | Repository identity | Owner-directed: clipboard repository is Atriveo; legacy Tracker preserved as atriveo-tracker | M00-04; rename identities verified |
 | D02 | Main website retirement | Owner-directed: main atriveo.com only; preserve subdomains; inspect www alias and live route/binding dependencies | M00-04 |
-| D03 | License | Evaluate MIT (simple permissive), Apache-2.0 (permissive with explicit patent terms), GPL-3.0 (reciprocal distribution obligations); no selection yet | M00-03 |
+| D03 | License | Evaluate MIT (simple permissive), Apache-2.0 (permissive with explicit patent terms), GPL-3.0 (reciprocal distribution obligations); owner selected Apache-2.0; full resolved dependency/notices review remains | M00-03 |
 | D04 | Supported OS/CPU matrix | Decide minimum macOS/Windows versions and ARM/x64 coverage independently | M09-01/02 before stack approval |
 | D05 | History defaults | Propose bounded history, no automatic external metadata, explicit pin/permanent semantics; decide age/item/byte defaults | M04-04 |
 | D06 | Sensitive content behavior | Suppress recognized secrets before persistence; choose false-positive handling and user explanation | M08-01 |
@@ -19,7 +19,7 @@ All proposals remain unapproved unless explicitly marked owner-directed. Review 
 | D11 | Ordinary history encryption | Compare at-rest encryption versus OS protections, key availability and backup limits | M02-04 |
 | D12 | Telemetry/update policy | Prefer no telemetry; decide explicit update network behavior and signing funding | M08-04, M09-05 |
 | D13 | Accessibility/locales | Set supported launch languages and accessibility acceptance matrix | M01-04, M10-08 |
-| D14 | Stack and architecture | Owner approved Tauri 2/Rust/React+TypeScript/SQLite+FTS5/local attachments; architecture ADR 0002/0003 remain proposed | M02-01/02 |
+| D14 | Stack and architecture | Owner approved Tauri 2/Rust/React+TypeScript/SQLite+FTS5/local attachments; architecture ADR 0002/0003 owner accepted; implementation evidence pending | M02-01/02 |
 | D15 | Security ownership | Appoint disclosure contact, independent vault reviewers and incident owner | M08-05, M13-01/02 |
 | D16 | Naming/trademark and scope validation | Validate Atriveo name availability and seven-category usability with target users; do not claim legal clearance | M00-01/02 |
 
@@ -55,3 +55,7 @@ The proposed local-storage flow is documented in [flowchart.md](flowchart.md). S
 ## Architecture review risks and decisions
 
 [Threats T01–T15](../architecture/threat-model.md) now map controls and acceptance evidence to existing issues. Review key-loss/portable backup recovery, transient-file coverage, valid-dataset replay, native decoder restrictions, source ambiguity and pasteboard permissions explicitly. No residual risk is accepted merely by writing this package. The [readiness checklist](../architecture/verification-readiness.md) tracks default quotas/retention, supported OS/CPU matrix, exact bindings/providers/licenses, security/signing owners and remaining design validation. No new bugs are asserted.
+
+## Readiness refinement
+
+Architecture direction and Apache-2.0 are owner accepted. The [readiness report](readiness-review.md) records remaining scope authorization, native/runtime evidence and failed merge author-email validation. All 104 native issue dependency sets were read back: 148 edges, no mismatch or cycle. Proposed numeric defaults are in implementation-backlog.md; they remain reviewable decisions before persistence. The new GitHub committer exception does not permit assistant signatures or alternate authorship.
