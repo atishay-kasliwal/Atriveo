@@ -22,8 +22,12 @@ A new website-production environment was created and read back with required mai
 
 ## Browser and external verification
 
-Local Chromium launch fails with a macOS bootstrap permission denial, and the local preview port cannot bind in this restricted environment. Browser tests/screenshots are prepared for isolated Linux CI, which is not yet claimed as passed. The tests serve the production static build through a local response fixture and mock the GA script, never sending test events into the real stream.
+Local Chromium launch fails with a macOS bootstrap permission denial, and the local preview port cannot bind in this restricted environment. Linux website CI passed, including browser tests and full-page/mobile/reduced-motion accessibility capture: https://github.com/atishay-kasliwal/Atriveo/actions/runs/48863625547 . Review artifact download was blocked by local network restrictions, so human screenshot review and independent visual critique remain outstanding. The tests serve the production static build through a local response fixture and mock the GA script, never sending test events into the real stream.
 
 GA4 measurement ID G-RX5HTCRR3X was read from the owner's public atishaykasliwal.com page and its reuse was authorized. That portfolio was not changed. Google property settings, enhanced-measurement configuration, real event arrival and Search Console verification have not been changed or verified.
 
 No Cloudflare project, DNS route, custom domain or public website deployment is claimed by this source/build record. Production publication requires review/confirmation and scoped hosting credentials.
+
+## Review submission
+
+Draft PR: https://github.com/atishay-kasliwal/Atriveo/pull/119 . The verified diff contains 52 website, community-tooling, documentation and isolated-workflow files only. No application source or desktop workflow was changed. PR-triggered checks must also pass before review is complete.
