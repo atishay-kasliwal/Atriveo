@@ -1,4 +1,4 @@
-# Encrypted history storage (#37, #35, with #62 groundwork)
+# Encrypted history storage (#37, #35, #62)
 
 Status: implemented as a library in `src-tauri/src/storage/` and tested with synthetic data. **It is not wired into the app, and nothing is captured from the clipboard.** Capture (#36 onward) needs its own approval. Built on the ADR 0004 libraries.
 
@@ -37,7 +37,7 @@ Tables are `STRICT`, with CHECK constraints on category and representation shape
 | Delete | One transaction removes the item, its representations, search entry and blob rows. Files are removed after commit; a crash in between leaves orphans that the next open cleans up |
 | Privacy purge | Advances the privacy generation, deletes every row and search entry, truncates the WAL, VACUUMs (with `secure_delete` on), then removes every attachment file |
 | Write that started before a purge (or, later, pause/lock/private mode) | Rejected as `Superseded` at the writer barrier, and its staged files are discarded. It can never publish after the privacy change |
-| Destroy dataset | Remove the database, WAL, attachment and staging directories, then delete the OS-held keys |
+| Destroy dataset | Remove the database and its WAL, any migration safety copies, attachment and staging files, and set-aside `recovery-*` folders, then delete the OS-held keys. Preferences (`settings.json`) are kept, because they are not history |
 | List | Newest first, optional category, at most 100 per page, stable keyset cursor (`updated_at`, `id`) |
 | Search | Every word is quoted as an FTS5 prefix term, so user input is never interpreted as query syntax. Control characters are stripped |
 | Formats | Must be MIME-style `type/subtype`, at most 16 per item, no duplicates |
@@ -46,9 +46,13 @@ Limits that remain proposals for #39 and #70: the 64 KiB inline threshold, 100 i
 
 **Not claimed:** erasure of SSD sectors, OS backups or exported copies. Protection against software already running as the logged-in user. Pause, lock and private mode themselves (they need capture, #60/#61); only the barrier they will use exists.
 
+## Diagnostics (#62)
+
+`storage/diagnostics.rs` keeps an in-memory log of at most 200 events. An event can only be one of a fixed list of codes (for example `storage.purge.completed` or `storage.error.wrong_key_or_damaged`), with an optional count and a timestamp. Errors are mapped to a code, and their details, such as an underlying SQLite message or I/O text, are discarded. Nothing is sent anywhere. Export is a user action that produces JSON with the app version, the OS and the events. By construction, diagnostics cannot contain clipboard content, URLs, file names, queries, paths or keys.
+
 ## Evidence
 
-48 Rust tests, run on macOS locally and in CI on macOS and Windows. The storage tests cover:
+51 Rust tests, run on macOS locally and in CI on macOS and Windows. The storage tests cover:
 
 - Inline and attachment round trips, plus a plaintext marker scan of every file during and after the session.
 - Paging across 250 items with no duplicates, and category filtering.
@@ -61,6 +65,11 @@ Limits that remain proposals for #39 and #70: the 64 KiB inline threshold, 100 i
 - Wrong keys failing closed.
 - Destroy removing everything.
 - Schema migration atomicity and newer-version refusal.
+- Diagnostics (#62):
+  - Codes are unique.
+  - A synthetic marker, path and URL inside errors never reach the export.
+  - The log is bounded and clearable.
+  - Destroy removes safety copies and recovery folders but keeps preferences.
 - Recovery (#35):
   - Healthy history passes both checks.
   - A tampered page is detected and the file is left unchanged.

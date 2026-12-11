@@ -8,6 +8,7 @@
 pub mod blob;
 pub mod blobstore;
 pub mod database;
+pub mod diagnostics;
 pub mod history;
 pub mod keys;
 pub mod keystore;

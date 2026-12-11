@@ -486,35 +486,27 @@ impl Dataset {
         Ok(())
     }
 
-    /// Delete the whole dataset: files, then the OS-held keys. Consumes the
-    /// dataset so no handle remains open.
+    /// Delete the whole dataset: the database and its WAL, any migration
+    /// safety copies, attachment and staging files, set-aside `recovery-*`
+    /// folders, then the OS-held keys. Preferences (`settings.json`) are not
+    /// history and are kept. Consumes the dataset so no handle remains open.
     pub fn destroy(self, keystore: &KeyStore) -> Result<()> {
         let root = self.root.clone();
         drop(self);
-        for name in [
-            DATABASE_FILE.to_string(),
-            format!("{DATABASE_FILE}-wal"),
-            format!("{DATABASE_FILE}-shm"),
-            format!("{DATABASE_FILE}-journal"),
-        ] {
-            match std::fs::remove_file(root.join(name)) {
-                Ok(()) => {}
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-                Err(error) => return Err(error.into()),
-            }
-        }
-        for directory in ["blobs", "staging"] {
-            match std::fs::remove_dir_all(root.join(directory)) {
-                Ok(()) => {}
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-                Err(error) => return Err(error.into()),
+        for entry in std::fs::read_dir(&root)? {
+            let entry = entry?;
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let path = entry.path();
+            if name.starts_with("history.") {
+                std::fs::remove_file(&path)?;
+            } else if name == "blobs" || name == "staging" || name.starts_with("recovery-") {
+                std::fs::remove_dir_all(&path)?;
             }
         }
         keystore.delete()
     }
 }
 
-/// A MIME-style `type/subtype` name, optionally with `;key=value` parameters.
 fn valid_format(format: &str) -> bool {
     let token = |part: &str, extra: &[u8]| {
         !part.is_empty()
@@ -954,8 +946,18 @@ mod tests {
         );
         // Key deletion of an absent item succeeds or reports the platform
         // store as unavailable (non-desktop targets); files go either way.
+        fs::write(fixture.root.join("history.pre-migration-v1.db"), b"copy").unwrap();
+        fs::create_dir(fixture.root.join("recovery-1")).unwrap();
+        fs::write(fixture.root.join("recovery-1").join(DATABASE_FILE), b"old").unwrap();
+        fs::write(fixture.root.join("settings.json"), b"{}").unwrap();
         let _ = dataset.destroy(&keystore);
         assert!(!fixture.root.join(DATABASE_FILE).exists());
         assert!(!fixture.root.join("blobs").exists());
+        assert!(!fixture.root.join("history.pre-migration-v1.db").exists());
+        assert!(!fixture.root.join("recovery-1").exists());
+        assert!(
+            fixture.root.join("settings.json").exists(),
+            "preferences are not history"
+        );
     }
 }
