@@ -1,6 +1,6 @@
 # ADR 0004: Storage, encryption and key-store dependencies
 
-Status: **proposed for owner decision**, 2026-12-11. Refs #31, which is part of the stage 2 storage authorization recorded on #32. It implements the direction accepted in [ADR 0003](0003-history-protection.md). This record selects libraries and pins. It does not add any dependency. The spike that adds them and proves the builds is a separate PR after this decision.
+Status: **accepted by owner as recommended**, 2026-12-11 ("approve 114 as recommended"). The owner chose option B for attachments, the `rusqlite` 0.43 pins, the license allowlist additions and the 14-day version policy. Refs #31, which is part of the stage 2 storage authorization recorded on #32. It implements the direction accepted in [ADR 0003](0003-history-protection.md). This record selects libraries and pins. It does not add any dependency. The spike that adds them and proves the builds is a separate PR after this decision.
 
 ## How this was reviewed
 
