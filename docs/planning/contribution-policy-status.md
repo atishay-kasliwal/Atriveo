@@ -1,6 +1,6 @@
 # Contribution policy: verified settings and review status
 
-Tracking issue: [#100](https://github.com/atishay-kasliwal/Atriveo/issues/100). Related: #99 and #34. Policy PR: [#105](https://github.com/atishay-kasliwal/Atriveo/pull/105), branch `docs/100-contribution-workflow`. The policy documents are proposed in that PR; main has not been changed by this work and the PR must not merge without explicit owner authorization.
+Tracking issue: [#100](https://github.com/atishay-kasliwal/Atriveo/issues/100). Related: #99 and #34. Policy PR: [#105](https://github.com/atishay-kasliwal/Atriveo/pull/105), branch `docs/100-contribution-workflow`. The policy documents are proposed in that PR; the pre-merge main baseline is recorded below. Owner authorization is recorded in the PR; merge eligibility requires final checks.
 
 ## Settings applied and read back
 
@@ -20,4 +20,4 @@ Commits on this branch explicitly use `Atishay Kasliwal <katishay@gmail.com>` as
 
 ## Remaining review
 
-Owner review and merge authorization are pending. The broader #100 conduct/contact/roadmap work, #99 architecture/setup onboarding and #34 automated checks remain open; this PR uses Refs rather than Closes. Merging this policy does not approve a product design, final stack or application development.
+Owner review and merge authorization were recorded in [PR #105](https://github.com/atishay-kasliwal/Atriveo/pull/105#issuecomment-7604549934). The owner subsequently permitted normal GitHub squash-merge committer metadata while preserving Gmail merge authorship, with no assistant signatures/attribution. The rule is updated in AGENTS.md and CONTRIBUTING.md; authored branch commits keep both Gmail identities. The broader #100 conduct/contact/roadmap work, #99 architecture/setup onboarding and #34 automated checks remain open; this PR uses Refs rather than Closes. Merging this policy does not approve a product design, final stack or application development.
