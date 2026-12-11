@@ -84,6 +84,31 @@ Read this chart before starting a task. Follow the current approved flow and app
 
 If the chart was reviewed and no diagram change is needed, state why in the pull request or issue. A chart cannot grant approval or override an approved requirement. Resolve inconsistencies before dependent implementation; obtain owner approval when the affected gate requires it. Changes to the plan must not be left only in chat.
 
+## Every change follows an issue and PR
+
+```mermaid
+flowchart TD
+    A[Find or create the tracking issue] --> B[Confirm scope, blockers and approval gates]
+    B --> C[Create an issue-numbered branch]
+    C --> D[Open a linked draft PR]
+    D --> E[Verify the change and update charts and docs]
+    E --> F[Mark ready and record review]
+    F --> G{Changes requested?}
+    G -->|Yes| H[Add corrections and rerun affected checks]
+    H --> E
+    G -->|No| I{Owner authorizes merge and all gates pass?}
+    I -->|No| F
+    I -->|Yes| J[Squash merge through the PR]
+    J --> K[Verify main and update issue status]
+    K --> L{Full acceptance criteria satisfied?}
+    L -->|Yes| M[Close the issue]
+    L -->|No| N[Record remaining work and keep issue open]
+```
+
+This applies to docs, diagrams, research, configuration, dependencies, CI and releases as well as application work. Repository administration changes are tracked in an issue and described with before/after evidence in the related PR. No direct pushes to main and no automatic merging. The solo-maintainer phase uses explicit recorded owner review; authors cannot approve their own PR. Require independent GitHub approval once an eligible reviewer is appointed, and preserve the vault's independent-review gate throughout.
+
+The existing plan-change flow now takes place on an issue branch and is published through this PR cycle. A PR merge cannot silently grant product/design/stack/development approval. See [CONTRIBUTING.md](../../CONTRIBUTING.md), [#100](https://github.com/atishay-kasliwal/Atriveo/issues/100), [#99](https://github.com/atishay-kasliwal/Atriveo/issues/99) and [#34](https://github.com/atishay-kasliwal/Atriveo/issues/34). Governance additions are proposed in the linked PR until merged; verified branch settings are recorded there.
+
 ## Related planning issues
 
 - Product approval and diagram review: [#18](https://github.com/atishay-kasliwal/Atriveo/issues/18)

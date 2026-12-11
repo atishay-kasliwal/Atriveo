@@ -66,3 +66,7 @@ No production UI before design approval; stack evaluation follows product/design
 ## Visual plan and change control
 
 [flowchart.md](flowchart.md) explains the proposed user flow, storage boundaries, approval sequence and change process. Follow the approved flow; update affected diagrams and linked requirements/issues whenever the plan changes. Rust/TypeScript/Tauri, SQLite/FTS5 and encryption choices discussed so far remain candidates pending the existing approval gates. No technology or production implementation is approved by this document update.
+
+## Contribution workflow
+
+Every change is tracked in an issue and published on a branch through a linked PR, verification, review and explicit owner merge authorization. Follow [CONTRIBUTING.md](../../CONTRIBUTING.md) and the corresponding flowchart. These contribution rules do not waive the existing stage approvals. Repository settings changes also require issue/PR evidence.

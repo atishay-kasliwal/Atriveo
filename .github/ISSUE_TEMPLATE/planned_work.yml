@@ -1,0 +1,88 @@
+name: Planned work
+description: Track any product, research, documentation, policy, configuration or implementation change.
+title: '[Plan] '
+body:
+  - type: markdown
+    attributes:
+      value: 'Search existing open/closed issues first. Every change needs a linked issue and PR. Use synthetic examples only. Follow CONTRIBUTING.md and the current approval gates.'
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective and background
+      description: Explain the problem, motivation and intended outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and out of scope
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria and definition of done
+      description: Use checkable outcomes and the evidence needed to call the work complete.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and required approvals
+      description: Link blockers, parent epic and relevant product/design/stack/security/readiness approvals. Explain if none apply.
+    validations:
+      required: true
+  - type: textarea
+    id: platform
+    attributes:
+      label: macOS and Windows considerations
+      description: State effects on each platform or explain non-applicability.
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy and security considerations
+    validations:
+      required: true
+  - type: textarea
+    id: testing
+    attributes:
+      label: Verification and testing requirements
+      description: Include relevant performance/accessibility checks; distinguish manual review from future automated checks.
+    validations:
+      required: true
+  - type: textarea
+    id: chart
+    attributes:
+      label: Flowchart and documentation alignment
+      description: Identify affected charts, PRD, roadmap, ADRs, inventory and existing issues, or explain why no update is expected.
+    validations:
+      required: true
+  - type: input
+    id: milestone
+    attributes:
+      label: Proposed milestone
+      description: Use M00–M15 and explain any exception; milestone assignment happens during triage.
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Proposed priority
+      options: [Critical, High, Medium, Low]
+    validations:
+      required: true
+  - type: input
+    id: labels
+    attributes:
+      label: Suggested type and platform labels
+      description: Suggest existing labels; do not label an unverified risk as a bug.
+    validations:
+      required: true

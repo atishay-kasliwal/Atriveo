@@ -1078,6 +1078,14 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
+### Issue-first contribution governance
+
+Tracked policy work for the required issue → branch → PR → review → merge cycle.
+
+- [ ] Plan automated checks for linked issues, issue/PR completeness, branch naming, approved commit identity, forbidden attribution trailers, chart alignment and appropriate platform tests.
+- [ ] Add required status-check contexts only after real checks exist and have passed. No CI check is currently configured; manual evidence is required and must not be described as an automated pass.
+- [ ] Repository policy automation may be planned before app development; application build/test pipelines remain subject to the existing readiness gate.
+
 
 ## M03-03: [Implement crash recovery and safe migrations (#35)](https://github.com/atishay-kasliwal/Atriveo/issues/35)
 
@@ -4756,6 +4764,13 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
+### Issue-first contribution governance
+
+Tracked policy work for the required issue → branch → PR → review → merge cycle.
+
+- [ ] Publish CONTRIBUTING.md with issue completeness, contribution scope, branch/PR/review/merge lifecycle and plan-change examples.
+- [ ] Use the planned-work issue form for documentation, research, governance and configuration as well as application changes; preserve required approval gates.
+
 
 ## M15-02: [Establish code of conduct, PR template and community roadmap (#100)](https://github.com/atishay-kasliwal/Atriveo/issues/100)
 
@@ -4802,6 +4817,16 @@ M15: Community ecosystem; priority: medium; labels: community, priority: medium.
 Acceptance evidence reviewed; relevant documentation and tests complete; linked dependencies resolved; actual GitHub relationships verified; approval recorded where required. Implementation tasks remain blocked until explicit development readiness approval.
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
+
+### Issue-first contribution governance
+
+Tracked policy work for the required issue → branch → PR → review → merge cycle.
+
+- [ ] Require a linked issue before every change, including documentation, diagrams, research, configuration, dependencies, releases and repository administration.
+- [ ] Define branch naming, draft/ready PR criteria, review/revision cycles, final owner merge authorization, squash integration, issue closure and post-merge verification.
+- [ ] Protect main with PR-only changes, resolved conversations, administrator enforcement, no force pushes or deletion, and linear history; disable automatic merging.
+- [ ] Use recorded owner review in the solo-maintainer phase; require an independent GitHub approval once an eligible reviewer is appointed. Do not pretend that a PR author can approve their own PR.
+- [ ] Keep chart/PRD/issues/inventories aligned and preserve the exact required commit identity; leave this broader issue open until code of conduct, contacts and remaining roadmap work are complete.
 
 
 ## M15-03: [Design community extension boundaries and example extensions (#101)](https://github.com/atishay-kasliwal/Atriveo/issues/101)
