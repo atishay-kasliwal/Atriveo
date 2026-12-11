@@ -22,7 +22,9 @@ Open a draft PR early when useful. Use the repository PR template. Describe the 
 
 ## 3. Preserve authorship and update the plan
 
-For work published on the owner's behalf, author and committer must be `Atishay Kasliwal <katishay@gmail.com>`. Set these explicitly for API-created commits and use repository-local Git configuration when permitted. Do not add assistant/model/tool attribution, generated-by footers, bot signatures or co-author trailers. Never misrepresent a contributor's work or rewrite previously published history without owner authorization; resolve any conflict with the owner before publication.
+For authored branch commits published on the owner's behalf, author and committer must be `Atishay Kasliwal <katishay@gmail.com>`. Set these explicitly for API-created commits and use repository-local Git configuration when permitted. Do not add assistant/model/tool attribution, generated-by footers, bot signatures or co-author trailers. Never misrepresent a contributor's work or rewrite previously published history without owner authorization; resolve any conflict with the owner before publication.
+
+Owner-approved merge exception: GitHub-created squash merges may retain GitHub's normal committer metadata, while the merge author must remain `Atishay Kasliwal <katishay@gmail.com>`. Set the merge API author email explicitly and verify the actual merge commit. This exception never permits assistant attribution, signatures or co-author trailers.
 
 Use focused commit messages such as `docs: establish contribution workflow (#100)`. Do not force-push or rewrite published branch history without explicit authorization; add correction commits as the PR evolves.
 

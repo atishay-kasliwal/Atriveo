@@ -2,7 +2,8 @@
 
 ## GitHub authorship
 
-- Every future commit must use author **Atishay Kasliwal <katishay@gmail.com>** and committer **Atishay Kasliwal <katishay@gmail.com>**.
+- Every authored branch commit must use author **Atishay Kasliwal <katishay@gmail.com>** and committer **Atishay Kasliwal <katishay@gmail.com>**.
+- Owner-approved exception: GitHub-created squash merges may use GitHub's normal committer metadata. Preserve merge author **Atishay Kasliwal <katishay@gmail.com>** using the merge API author-email option and verify it after merging. This exception permits no assistant attribution, signatures or co-author trailers.
 - Set both identities explicitly when creating commits through an API. For Git commands, use repository-local identity configuration when the workspace permits it; do not change global identity settings.
 - Do not add assistant, model, vendor or tool attribution, co-author trailers, generated-by footers, or bot signatures to commits, pull requests, issues or published project documentation.
 - Use the authorized GitHub account for repository operations. GitHub displays account identity for issues and pull requests; commit email does not change that display identity.
