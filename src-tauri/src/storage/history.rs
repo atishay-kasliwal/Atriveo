@@ -98,6 +98,7 @@ pub struct ItemSummary {
     pub updated_at: i64,
     pub pinned: bool,
     pub permanent: bool,
+    pub revision: u32,
     pub preview: Option<String>,
     pub formats: Vec<String>,
 }
@@ -650,6 +651,64 @@ impl Dataset {
         }
     }
 
+    /// Replace an item's plain text (#41). The first edit keeps the original
+    /// text as `text/plain;original`. Fails with `Conflict` if the item
+    /// changed since `expected_revision` was read. Returns the new revision.
+    pub fn edit_text(&self, id: &str, expected_revision: u32, text: &str, now: i64) -> Result<u32> {
+        if text.len() > INLINE_LIMIT * 4 || text.trim().is_empty() {
+            return Err(StorageError::InvalidInput);
+        }
+        let mut database = self.lock();
+        let transaction = database
+            .connection_mut()
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let revision: Option<u32> = transaction
+            .query_row("SELECT revision FROM items WHERE id = ?1", [id], |row| {
+                row.get(0)
+            })
+            .optional()?;
+        match revision {
+            None => return Err(StorageError::NotFound),
+            Some(current) if current != expected_revision => return Err(StorageError::Conflict),
+            Some(_) => {}
+        }
+        let plain: Option<(Option<Vec<u8>>, Option<String>)> = transaction
+            .query_row(
+                "SELECT inline_data, blob_id FROM representations WHERE item_id = ?1 AND format = 'text/plain'",
+                [id],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        let original = match plain {
+            Some((Some(data), None)) => data,
+            // Large texts stored as attachments, or items without text, are
+            // not editable yet.
+            _ => return Err(StorageError::InvalidInput),
+        };
+        transaction.execute(
+            "INSERT OR IGNORE INTO representations(item_id, format, inline_data, byte_len)
+             VALUES (?1, 'text/plain;original', ?2, ?3)",
+            params![id, original, original.len() as i64],
+        )?;
+        transaction.execute(
+            "UPDATE representations SET inline_data = ?2, byte_len = ?3
+             WHERE item_id = ?1 AND format = 'text/plain'",
+            params![id, text.as_bytes(), text.len() as i64],
+        )?;
+        transaction.execute("DELETE FROM items_fts WHERE item_id = ?1", [id])?;
+        transaction.execute(
+            "INSERT INTO items_fts(item_id, body) VALUES (?1, ?2)",
+            params![id, text],
+        )?;
+        // An edited item no longer matches its original content fingerprint.
+        transaction.execute(
+            "UPDATE items SET revision = revision + 1, updated_at = ?2, content_hash = NULL WHERE id = ?1",
+            params![id, now],
+        )?;
+        transaction.commit()?;
+        Ok(expected_revision + 1)
+    }
+
     /// Manual correction of an item's category (#40), and permanent
     /// snippets (#48): permanent items are never removed by retention.
     pub fn update_item(
@@ -807,20 +866,19 @@ fn valid_format(format: &str) -> bool {
 
 fn summary(database: &EncryptedDatabase, id: &str) -> Result<ItemSummary> {
     let connection = database.connection();
-    let (category, created_at, updated_at, pinned, permanent): (String, i64, i64, bool, bool) =
-        connection.query_row(
-            "SELECT category, created_at, updated_at, pinned, permanent FROM items WHERE id = ?1",
-            [id],
-            |row| {
-                Ok((
-                    row.get(0)?,
-                    row.get(1)?,
-                    row.get(2)?,
-                    row.get(3)?,
-                    row.get(4)?,
-                ))
-            },
-        )?;
+    #[allow(clippy::type_complexity)]
+    let (category, created_at, updated_at, pinned, permanent, revision): (
+        String,
+        i64,
+        i64,
+        bool,
+        bool,
+        u32,
+    ) = connection.query_row(
+        "SELECT category, created_at, updated_at, pinned, permanent, revision FROM items WHERE id = ?1",
+        [id],
+        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?)),
+    )?;
     let mut statement = connection
         .prepare("SELECT format FROM representations WHERE item_id = ?1 ORDER BY format")?;
     let formats: Vec<String> = statement
@@ -843,6 +901,7 @@ fn summary(database: &EncryptedDatabase, id: &str) -> Result<ItemSummary> {
         updated_at,
         pinned,
         permanent,
+        revision,
         preview,
         formats,
     })
@@ -1210,6 +1269,62 @@ mod tests {
             ),
             Err(StorageError::NotFound)
         ));
+    }
+
+    #[test]
+    fn text_edits_keep_the_original_and_detect_conflicts() {
+        let fixture = Fixture::new("edit");
+        let (dataset, _) = fixture.open();
+        let id = text(&dataset, "Draft one", 1);
+        let revision = dataset.list(None, None, 1).unwrap()[0].revision;
+        let next = dataset
+            .edit_text(&id, revision, "Draft two, improved", 2)
+            .unwrap();
+        assert_eq!(
+            dataset.read(&id, "text/plain").unwrap(),
+            b"Draft two, improved"
+        );
+        assert_eq!(
+            dataset.read(&id, "text/plain;original").unwrap(),
+            b"Draft one"
+        );
+        assert_eq!(dataset.search("improved", 10).unwrap().len(), 1);
+        assert!(
+            dataset.search("one", 10).unwrap().is_empty(),
+            "search follows the edit"
+        );
+        // A second edit keeps the *first* original.
+        dataset.edit_text(&id, next, "Draft three", 3).unwrap();
+        assert_eq!(
+            dataset.read(&id, "text/plain;original").unwrap(),
+            b"Draft one"
+        );
+        // Stale revision is refused and nothing changes.
+        assert!(matches!(
+            dataset.edit_text(&id, revision, "stale", 4),
+            Err(StorageError::Conflict)
+        ));
+        assert_eq!(dataset.read(&id, "text/plain").unwrap(), b"Draft three");
+        assert!(matches!(
+            dataset.edit_text(&id, next + 1, "   ", 5),
+            Err(StorageError::InvalidInput)
+        ));
+        // Copying the edited text again is a new item, not a refresh of the edited one.
+        let (_, created) = dataset
+            .insert_or_refresh(
+                NewItem {
+                    category: Category::Text,
+                    representations: vec![NewRepresentation {
+                        format: "text/plain",
+                        data: b"Draft three",
+                    }],
+                    search_text: Some("Draft three"),
+                    now: 6,
+                },
+                dataset.generation(),
+            )
+            .unwrap();
+        assert!(created);
     }
 
     #[test]

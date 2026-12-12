@@ -53,6 +53,8 @@ pub enum StorageError {
     KeysMissing,
     #[error("a privacy change happened while this write was in progress")]
     Superseded,
+    #[error("the item changed since it was opened")]
+    Conflict,
 }
 
 pub type Result<T> = std::result::Result<T, StorageError>;

@@ -275,6 +275,14 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
         revision += 1; capture = { ...capture, historyRevision: revision };
         return true;
       }
+      if (command === 'edit_item_text') {
+        calls.push([command, request.id, request.revision, request.text]);
+        const item = items.find((i) => i.id === request.id) as { revision?: number; preview: string | null } | undefined;
+        if (!item || (item.revision ?? 0) !== request.revision) return { protocolVersion: 1, revision: null };
+        item.preview = request.text as string; item.revision = (item.revision ?? 0) + 1;
+        revision += 1; capture = { ...capture, historyRevision: revision };
+        return { protocolVersion: 1, revision: item.revision };
+      }
       if (command === 'item_files') return { protocolVersion: 1, files: [
         { name: 'Report.pdf', folder: '/Users/synthetic', availability: 'available' },
         { name: 'Old notes.txt', folder: '/Users/synthetic', availability: 'missing' },
@@ -499,4 +507,22 @@ test('code shows its language and link items show the site without fetching anyt
   await expect(link).toContainText('/review');
   await expect(link).not.toContainText('isn’t secure');
   expect(external).toEqual([]);
+});
+
+test('text can be edited, keeping the original, and stale edits are refused', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Preview Synthetic meeting note' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Edit', exact: true }).click();
+  await dialog.getByRole('textbox', { name: 'Edit text' }).fill('Synthetic meeting note, with agenda');
+  await dialog.getByRole('button', { name: 'Save edit' }).click();
+  await expect(dialog).toContainText('Synthetic meeting note, with agenda');
+  await expect(page.locator('.sr-only[role="status"]')).toHaveText('Edit saved. The original text is kept.');
+  expect(await calls(page)).toContainEqual(['edit_item_text', '0'.repeat(31) + '1', 0, 'Synthetic meeting note, with agenda']);
+  // A second edit from the same (now updated) view uses the new revision.
+  await dialog.getByRole('button', { name: 'Edit', exact: true }).click();
+  await dialog.getByRole('textbox', { name: 'Edit text' }).fill('Second edit');
+  await dialog.getByRole('button', { name: 'Save edit' }).click();
+  expect(await calls(page)).toContainEqual(['edit_item_text', '0'.repeat(31) + '1', 1, 'Second edit']);
 });
