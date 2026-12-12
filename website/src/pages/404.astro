@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import { links } from '../data/site.mjs';
+---
+<Base title="Page not found" description="This Atriveo page could not be found. Return to the homepage or browse the project on GitHub." noindex>
+  <section class="not-found wrap"><span class="not-found-number" aria-hidden="true">404</span><h1>This one got away.</h1><p>The page may have moved, or the link may be out of date.</p><div class="inline-actions"><a class="button" href="/">Back to Atriveo</a><a class="text-link" href={links.issues}>Report a broken link</a></div></section>
+</Base>
