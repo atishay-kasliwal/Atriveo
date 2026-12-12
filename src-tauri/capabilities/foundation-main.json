@@ -24,6 +24,7 @@
     "allow-read-private-text",
     "allow-copy-private",
     "allow-retention",
-    "allow-set-pinned"
+    "allow-set-pinned",
+    "allow-item-thumbnail"
   ]
 }

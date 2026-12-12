@@ -262,3 +262,15 @@ export async function saveRetention(retention: Retention): Promise<Retention> {
 export async function setPinned(id: string, pinned: boolean): Promise<boolean> {
   return (await invoke<unknown>('set_pinned', { request: { protocolVersion: 1, id, pinned } })) === pinned;
 }
+
+export type ThumbnailReason = 'unsupportedFormat' | 'tooLarge' | 'unavailableOnPlatform' | 'failed';
+
+/** A preview decoded by the restricted helper: a small re-encoded PNG. */
+export async function itemThumbnail(id: string): Promise<{ dataUrl: string | null; reason: ThumbnailReason | null }> {
+  const result = await invoke<unknown>('item_thumbnail', { request: { protocolVersion: 1, id } });
+  const { protocolVersion, pngBase64, reason } = (result ?? {}) as Record<string, unknown>;
+  const reasons: readonly unknown[] = ['unsupportedFormat', 'tooLarge', 'unavailableOnPlatform', 'failed'];
+  const validBase64 = typeof pngBase64 === 'string' && pngBase64.length <= 3_000_000 && /^[A-Za-z0-9+/]+={0,2}$/.test(pngBase64) && pngBase64.startsWith('iVBORw0KGgo');
+  if (protocolVersion !== 1 || (pngBase64 !== null && !validBase64) || (reason !== null && !reasons.includes(reason))) throw new Error('Preview could not be verified.');
+  return { dataUrl: validBase64 ? `data:image/png;base64,${pngBase64}` : null, reason: reason as ThumbnailReason | null };
+}

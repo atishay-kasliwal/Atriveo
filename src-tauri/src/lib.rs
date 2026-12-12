@@ -1,4 +1,5 @@
 pub mod capture;
+pub mod decoder;
 mod lifecycle;
 mod settings;
 mod status;
@@ -505,6 +506,78 @@ fn set_pinned(
     Ok(request.pinned)
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ThumbnailResponse {
+    protocol_version: u16,
+    /// Base64 PNG produced by the restricted helper, or `None`.
+    png_base64: Option<String>,
+    /// Why there is no preview: "unsupportedFormat", "tooLarge",
+    /// "unavailableOnPlatform" or "failed".
+    reason: Option<&'static str>,
+}
+
+fn base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let n = (u32::from(chunk[0]) << 16)
+            | (u32::from(*chunk.get(1).unwrap_or(&0)) << 8)
+            | u32::from(*chunk.get(2).unwrap_or(&0));
+        for (i, shift) in [18u32, 12, 6, 0].into_iter().enumerate() {
+            if i <= chunk.len() {
+                out.push(TABLE[((n >> shift) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
+/// A preview for an image item, decoded only in the restricted helper.
+#[tauri::command]
+async fn item_thumbnail(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    request: ItemRequest,
+) -> Result<ThumbnailResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !valid_item_id(&request.id) {
+        return Err("invalid item");
+    }
+    let respond = |png_base64, reason| ThumbnailResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        png_base64,
+        reason,
+    };
+    if !decoder::previews_supported() {
+        return Ok(respond(None, Some("unavailableOnPlatform")));
+    }
+    let image = match history
+        .with_dataset(|dataset| dataset.read(&request.id, "image/png"))
+        .ok_or("history unavailable")?
+    {
+        Ok(bytes) => bytes,
+        Err(storage::StorageError::NotFound) => {
+            return Ok(respond(None, Some("unsupportedFormat")));
+        }
+        Err(_) => return Err("item could not be read"),
+    };
+    let result = tauri::async_runtime::spawn_blocking(move || decoder::request_thumbnail(&image))
+        .await
+        .map_err(|_| "preview failed")?;
+    Ok(match result {
+        Ok(png) => respond(Some(base64(&png)), None),
+        Err(decoder::ThumbnailError::TooLarge) => respond(None, Some("tooLarge")),
+        Err(decoder::ThumbnailError::Unsupported) => respond(None, Some("unsupportedFormat")),
+        Err(decoder::ThumbnailError::RestrictionUnavailable) => {
+            respond(None, Some("unavailableOnPlatform"))
+        }
+        Err(_) => respond(None, Some("failed")),
+    })
+}
+
 #[tauri::command]
 fn delete_item(
     window: tauri::WebviewWindow,
@@ -725,7 +798,8 @@ pub fn run() {
             read_private_text,
             copy_private,
             retention,
-            set_pinned
+            set_pinned,
+            item_thumbnail
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")
@@ -760,6 +834,16 @@ mod tests {
         ] {
             assert!(serde_json::from_str::<SaveSettingsRequest>(input).is_err());
         }
+    }
+
+    #[test]
+    fn base64_matches_the_standard_alphabet_and_padding() {
+        assert_eq!(base64(b""), "");
+        assert_eq!(base64(b"f"), "Zg==");
+        assert_eq!(base64(b"fo"), "Zm8=");
+        assert_eq!(base64(b"foo"), "Zm9v");
+        assert_eq!(base64(b"foobar"), "Zm9vYmFy");
+        assert_eq!(base64(&[0xFF, 0xEE, 0xDD]), "/+7d");
     }
 
     #[test]

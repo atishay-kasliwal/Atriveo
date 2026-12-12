@@ -216,7 +216,7 @@ test('an unverifiable history status is shown as unavailable', async ({ page }) 
   await expect(page.getByRole('region', { name: 'History storage' })).toContainText('unavailable on this device');
 });
 
-async function mockCapture(page: import('@playwright/test').Page, options: { captureEnabled: boolean; captureState?: string }) {
+async function mockCapture(page: import('@playwright/test').Page, options: { captureEnabled: boolean; captureState?: string; previews?: boolean }) {
   await page.addInitScript((options) => {
     const calls: unknown[] = [];
     (window as unknown as { __calls: unknown[] }).__calls = calls;
@@ -224,6 +224,7 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
     let items = [
       { id: id(1), category: 'text', preview: 'Synthetic meeting note', formats: ['text/plain'], updatedAt: Date.now() - 60_000, pinned: false },
       { id: id(2), category: 'links', preview: 'https://example.org/review', formats: ['text/plain'], updatedAt: Date.now() - 120_000, pinned: false },
+      { id: id(4), category: 'images', preview: null, formats: ['image/png'], updatedAt: Date.now() - 30_000, pinned: false },
     ];
     let revision = 1;
     let capture = { protocolVersion: 1, state: options.captureEnabled ? (options.captureState ?? 'on') : 'off', stored: 0, skipped: 0, historyRevision: revision, platform: 'macos', private: false, privateCount: 0 };
@@ -266,6 +267,12 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
         items = items.map((item) => item.id === request.id ? { ...item, pinned: request.pinned as boolean } : item);
         revision += 1; capture = { ...capture, historyRevision: revision };
         return request.pinned;
+      }
+      if (command === 'item_thumbnail') {
+        calls.push([command, request.id]);
+        return options.previews === false
+          ? { protocolVersion: 1, pngBase64: null, reason: 'unavailableOnPlatform' }
+          : { protocolVersion: 1, pngBase64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', reason: null };
       }
       if (command === 'list_private') return { protocolVersion: 1, items: privateItems };
       if (command === 'read_private_text') return { protocolVersion: 1, text: privateItems.find((item) => item.id === request.id)?.preview ?? null, truncated: false };
@@ -407,4 +414,20 @@ test('storage full explains how to make room', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('status', { name: 'Capture status' })).toHaveText('Storage full');
   await expect(page.getByRole('region', { name: 'Storage full' })).toContainText('Unpin or delete some items');
+});
+
+test('image items show a preview made by the restricted helper, or a clear reason', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('region', { name: 'Images category' }).getByRole('button', { name: 'Preview Image' }).click();
+  const image = page.getByRole('dialog').getByRole('img', { name: 'Preview of the copied image' });
+  await expect(image).toBeVisible();
+  expect(await image.getAttribute('src')).toMatch(/^data:image\/png;base64,iVBORw0KGgo/);
+  expect(await calls(page)).toContainEqual(['item_thumbnail', '0'.repeat(31) + '4']);
+
+  const windows = await page.context().newPage();
+  await mockCapture(windows, { captureEnabled: true, previews: false });
+  await windows.goto('/');
+  await windows.getByRole('region', { name: 'Images category' }).getByRole('button', { name: 'Preview Image' }).click();
+  await expect(windows.getByRole('dialog')).toContainText('Image previews aren’t available on this system yet');
 });

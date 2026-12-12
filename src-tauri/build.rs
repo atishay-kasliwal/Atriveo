@@ -20,6 +20,7 @@ fn main() {
             "copy_private",
             "retention",
             "set_pinned",
+            "item_thumbnail",
         ]),
     ))
     .expect("unable to validate the Atriveo desktop configuration");
