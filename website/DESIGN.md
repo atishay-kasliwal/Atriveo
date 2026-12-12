@@ -54,3 +54,40 @@ Local Chromium cannot start because the environment denies its macOS bootstrap s
 ## Visual review refinement
 
 The first independent review identified a cropped mobile study, obscured study caption and weak focus evidence. Keep the complete-height illustration and its dock inside a horizontally scrollable, keyboard-focusable mobile viewport, offer a full-size study link that follows the light/dark choice, place development status above the image, and use a stronger focus outline. Tighten the home roadmap spacing. The quiet, compact typography and still-at-rest direction remain intentional.
+
+## Product presentation revision: 2026-12-12
+
+The owner rejected the first site as too document-like, asked for a real product-launch presentation with laptop imagery, Apple-like polish and much less empty space at the sides. This supersedes the original 1080px homepage composition. The desktop application design is unchanged.
+
+### New concept exploration
+
+| Direction | Product anchor and signature | Originality / fit / feasibility / portability |
+|---|---|---|
+| Everyday, beautifully in place (selected) | A full-width laptop visualization introduces the actual horizontal workspace; seven category tabs turn the next section into a small, keyboard-accessible product tour | 4 / 5 / 5 / 2 |
+| Desk to detail | A hardware-led editorial gallery zooms from a full workspace to individual dock details | 4 / 4 / 5 / 3 |
+| A collection of useful things | A content-first gallery foregrounds snippets, colors and references before revealing the workspace | 4 / 4 / 4 / 2 |
+
+Selected concept: Everyday, beautifully in place. It introduces what the product is visually, then lets visitors explore what belongs in it. Familiar hardware photography supports the actual product rather than becoming decorative wallpaper.
+
+Idea: The things you copy deserve a considered place.
+Metaphor: One calm desktop companion for the fragments of a working day.
+Signature: A category control moves between seven illustrative content examples; the real approved workspace study retains its light/dark switch.
+Emotion: Clear, tactile, inviting.
+Motion verb: Settle. A short, optional animation on a deliberate category change, never hidden content on first load.
+Screenshot: The silver laptop fills the viewport width, with the original horizontal workspace design visible on its screen.
+
+### System and composition
+
+White #ffffff, ink #1d1d1f, muted #616168, surface #f5f5f7, blue #2457a5, charcoal #232730. Native system typography; no new external font request. H1 remains at most 44px on desktop and 35px on phone, respecting the owner's compact-heading requirement. Body copy is 15–18px depending on context. Primary buttons use a compact pill shape. Rounded product surfaces are 18–24px; illustration shadows are restrained.
+
+The product uses the full viewport for hardware imagery. Content spans up to 1440px with 36px desktop gutters and 18px phone gutters. Reading-only policy pages retain a readable text measure. No narrow 1080px homepage frame.
+
+Composition: compact navigation and centered introduction → full-width original laptop visualization → short platform/principles strip → interactive category tour → asymmetric layout/privacy pair → wide appearance study → open-source contribution paths → concise closing invitation. Inner pages inherit the same type, controls, spacing and wider navigation.
+
+The product visualization is original marketing artwork incorporating the approved workspace design study, not a released-app screenshot or a promise of finished native integration. Its caption says so. Hardware is unbranded; macOS and Windows are named equally. The dock crop comes directly from the original owned SVG. Illustration examples use synthetic text and example.org domains. No proprietary photography or product assets are copied.
+
+Still at rest remains intentional. All initial content is visible without motion. Category changes use short native Web Animations and honor reduced motion; keyboard arrows/Home/End follow tab semantics. No loader, scroll-jacking, custom cursor, mandatory animation dependency or image-generation dependency is introduced at runtime. Analytics consent, allowlists and production-host restrictions are unchanged.
+
+### Genericness and restraint review
+
+Removed the repeated left-heading/right-paragraph homepage rhythm and the long homepage development timeline. Kept detailed contribution rules on the contribution page. The laptop screen, minimized dock and seven-category tour tie the composition to Atriveo. No fake installers, social proof, performance numbers or functional vault claims. The weakest decorative accessory was removed: category panels do not animate on first load. Only deliberate changes receive optional feedback.

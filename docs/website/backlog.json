@@ -2,10 +2,54 @@
   "scope": "Independent website and contributor workstream; application source/workflows remain with their current owner.",
   "parent": 16,
   "issues": [
-    { "number": 117, "url": "https://github.com/atishay-kasliwal/Atriveo/issues/117", "title": "Build the Atriveo website and contribution hub", "milestone": "M15", "priority": "high" },
-    { "number": 118, "url": "https://github.com/atishay-kasliwal/Atriveo/issues/118", "title": "Add website/community CLI, tests and isolated CI/CD", "milestone": "M15", "priority": "high", "blocked_by": [117] }
+    {
+      "number": 117,
+      "url": "https://github.com/atishay-kasliwal/Atriveo/issues/117",
+      "title": "Build the Atriveo website and contribution hub",
+      "milestone": "M15",
+      "priority": "high"
+    },
+    {
+      "number": 118,
+      "url": "https://github.com/atishay-kasliwal/Atriveo/issues/118",
+      "title": "Add website/community CLI, tests and isolated CI/CD",
+      "milestone": "M15",
+      "priority": "high",
+      "blocked_by": [
+        117
+      ]
+    }
   ],
-  "related_existing_issues": [34, 64, 89, 99],
-  "analytics": { "measurement_id": "G-RX5HTCRR3X", "reference_site": "https://atishaykasliwal.com", "production_host": "atriveo.com", "default": "off_until_opt_in", "google_property_settings_verified": false },
-  "publication": { "owner_confirmation_required": true, "deployed": false }
+  "related_existing_issues": [
+    34,
+    64,
+    89,
+    99
+  ],
+  "analytics": {
+    "measurement_id": "G-RX5HTCRR3X",
+    "reference_site": "https://atishaykasliwal.com",
+    "production_host": "atriveo.com",
+    "default": "off_until_opt_in",
+    "google_property_settings_verified": false
+  },
+  "publication": {
+    "owner_confirmation_required": true,
+    "deployed": true,
+    "deployed_source": "64d3ba489bf946f78165ac613533399645254cf4",
+    "url": "https://atriveo-website.pages.dev",
+    "production_domain_active": false
+  },
+  "product_redesign": {
+    "issue": 117,
+    "status": "under_review_not_published",
+    "scope": [
+      "full-width laptop visualization",
+      "wider product layouts",
+      "seven-category keyboard tour",
+      "appearance and dock studies",
+      "shared presentation polish"
+    ],
+    "production_application_code_changed": false
+  }
 }

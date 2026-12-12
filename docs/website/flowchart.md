@@ -41,9 +41,9 @@ flowchart TD
     A[Website-only PR or branch push] --> B[Unit, policy, static and build checks]
     B --> C[Browser consent, navigation and accessibility checks]
     C --> D[Review artifacts and owner-authorized merge]
-    D --> E[Manual release with immutable Atriveo main source]
+    D --> E[Manual production workflow from main]
     E --> F[Required reviewer and no admin bypass]
-    F --> G[Validate main-history SHA, successful CI and deployment credentials]
+    F --> G[Validate immutable main-history SHA and deployment secrets]
     G --> H[Build and deploy separate Cloudflare website project]
     H --> I[Verify actual URL and analytics consent behavior]
 ```
@@ -67,6 +67,17 @@ flowchart LR
 
 This review refinement changes only website presentation. It does not change the approved app layout, storage boundaries, roadmap dependencies or application approval gates.
 
-## Existing credential-hosted release entry point
+## Product-site exploration revision
 
-The portfolio repository already has working Cloudflare secrets. Proposed reviewable release entry point: https://github.com/atishay-kasliwal/atishaykasliwal.com/pull/48 under its issue #47. It deploys only the separate atriveo-website project, with manual dispatch from protected portfolio master, a separate owner-review environment with no admin bypass, immutable Atriveo main ancestry and exact-source successful main website CI. Existing credentials stay in their repository and are exposed only to the deploy step. Portfolio source and its existing deployment workflow stay unchanged. The direct Atriveo workflow remains available when credentials are configured there. This alternative requires owner merge authorization; deployment is not yet claimed.
+Tracking #117. The owner requested wider product imagery, a laptop presentation and less document-like homepage copy. The page now introduces the product visually before the contribution paths. App behavior, storage, launch categories and release approval gates do not change.
+
+```mermaid
+flowchart LR
+    A[See labeled laptop product visualization] --> B[Explore seven planned category examples]
+    B --> C[Select category by click or arrow keys]
+    C --> D[Read matching synthetic example and planned behavior]
+    D --> E[Inspect real approved light or dark design study]
+    E --> F[Follow roadmap, open an issue or read PR guidance]
+```
+
+Examples are illustrative, not a working clipboard or credential vault. Images are bundled locally. No clipboard read, account requirement, analytics event type or external request is added. The same explicit consent and protected publication flows remain in force. Without JavaScript the first example, category inventory, design image and contribution links remain readable; reduced motion removes category transitions.
