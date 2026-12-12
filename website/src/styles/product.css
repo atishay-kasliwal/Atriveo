@@ -13,3 +13,5 @@ body{line-height:1.6}h1,h2,h3{font-weight:600;letter-spacing:-.04em}.wrap{width:
 @media(max-width:700px){.site-header.wrap{padding-inline:18px}.launch-description{font-size:16px}.launch-status{font-size:12px}.category-scroll-hint{display:flex;justify-content:space-between;font-size:10px;color:#636979;margin:12px 4px -6px}.appearance-section .study-canvas{width:1280px}.appearance-section .study-pan-hint{display:block;margin-bottom:3px}.appearance-section .product-study figcaption>span{max-width:25ch}}
 
 @media(max-width:700px){.mobile-nav[open] nav{padding:12px 18px 18px}.category-controls{padding-inline:8px}}
+
+.tile-footnote{color:#535b68}

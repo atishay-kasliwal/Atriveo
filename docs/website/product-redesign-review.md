@@ -13,3 +13,7 @@ Review the production-build desktop/mobile/reduced-motion screenshots, consent s
 ## First composition review
 
 An independent screenshot-only reviewer rated design 7.2, content 7.3 and responsive composition 7.1. No blocking visual defect was found. Interaction and performance were left unscored. The review requested a more readable mobile study, a category continuation cue, stronger hero supporting copy and one more concrete content example. The refinement widens the mobile study canvas to foreground a readable column, adds the seven-category swipe cue, increases hero copy/status contrast and replaces generic text content with a useful meeting-note example. Full browser CI remains the next check. These are review estimates, not awards or certifications.
+
+## First full browser CI
+
+The first candidate run passed all eight browser tests and all 20 Node tests, build/static checks and PR policy. Six-page accessibility capture found one low-contrast dock caption in desktop/mobile/reduced-motion modes; its color was darkened before rerun. All other routes/modes had no reported accessibility violations or overflow. Failed run retained for evidence: https://github.com/atishay-kasliwal/Atriveo/actions/runs/48930485147 . No deployment was attempted from the failed candidate.
