@@ -176,3 +176,13 @@ kbd { display: inline-flex; align-items: center; justify-content: center; gap: 3
 .retention-controls select { height: 30px; border: 1px solid var(--input-line); border-radius: 8px; background: var(--input); color: var(--text); font-size: 12px; padding: 0 8px; }
 .detail-preview { display: flex; justify-content: center; margin: 8px 0 12px; }
 .detail-preview img { max-width: 100%; max-height: 320px; border-radius: 10px; border: 1px solid var(--line); image-rendering: auto; }
+.color-formats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; }
+.color-formats div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.color-formats dt { font-size: 10px; color: var(--muted); }
+.color-formats dd { margin: 2px 0 0; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; user-select: all; }
+.move-to select { height: 28px; border: 1px solid var(--input-line); border-radius: 8px; background: var(--input); color: var(--text); font-size: 12px; padding: 0 6px; }
+.color-formats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; }
+.color-formats div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.color-formats dt { font-size: 10px; color: var(--muted); }
+.color-formats dd { margin: 2px 0 0; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; user-select: all; }
+.move-to select { height: 28px; border: 1px solid var(--input-line); border-radius: 8px; background: var(--input); color: var(--text); font-size: 12px; padding: 0 6px; }

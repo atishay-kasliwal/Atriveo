@@ -268,6 +268,12 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
         revision += 1; capture = { ...capture, historyRevision: revision };
         return request.pinned;
       }
+      if (command === 'update_item') {
+        calls.push([command, request.id, request.category, request.permanent]);
+        items = items.map((item) => item.id === request.id ? { ...item, category: (request.category as string) ?? item.category, permanent: (request.permanent as boolean) ?? (item as { permanent?: boolean }).permanent } : item);
+        revision += 1; capture = { ...capture, historyRevision: revision };
+        return true;
+      }
       if (command === 'item_thumbnail') {
         calls.push([command, request.id]);
         return options.previews === false
@@ -430,4 +436,30 @@ test('image items show a preview made by the restricted helper, or a clear reaso
   await windows.goto('/');
   await windows.getByRole('region', { name: 'Images category' }).getByRole('button', { name: 'Preview Image' }).click();
   await expect(windows.getByRole('dialog')).toContainText('Image previews aren’t available on this system yet');
+});
+
+test('color items show HEX, RGB and HSL conversions', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try sample content' }).click();
+  await page.getByRole('button', { name: 'Restore Colors category' }).click();
+  await page.getByRole('button', { name: 'Preview Deep slate' }).click();
+  const formats = page.getByRole('dialog').getByLabel('Color formats');
+  await expect(formats).toContainText('#4A5061');
+  await expect(formats).toContainText('rgb(74 80 97)');
+  await expect(formats).toContainText('hsl(224 13% 34%)');
+});
+
+test('items can be moved to another category and kept as permanent snippets', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Preview Synthetic meeting note' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('combobox', { name: 'Move to category' }).selectOption('code');
+  await expect(page.locator('.sr-only[role="status"]')).toHaveText('Moved to Code.');
+  await dialog.getByRole('button', { name: 'Save as snippet' }).click();
+  await expect(dialog.getByRole('button', { name: 'Remove from snippets' })).toBeVisible();
+  await expect(dialog.getByRole('combobox', { name: 'Move to category' })).toHaveValue('snippets');
+  const recorded = await calls(page);
+  expect(recorded).toContainEqual(['update_item', '0'.repeat(31) + '1', 'code', null]);
+  expect(recorded).toContainEqual(['update_item', '0'.repeat(31) + '1', 'snippets', true]);
 });

@@ -21,6 +21,7 @@ fn main() {
             "retention",
             "set_pinned",
             "item_thumbnail",
+            "update_item",
         ]),
     ))
     .expect("unable to validate the Atriveo desktop configuration");
