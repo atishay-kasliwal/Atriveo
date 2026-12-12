@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monitor, Moon, Palette, Pin, Plus, Search, Settings2, ShieldCheck, StickyNote, Sun, Type, X, type LucideIcon } from 'lucide-react';
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
-import { readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
+import { itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
 
 const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
   off: 'Capture off',
@@ -31,7 +31,7 @@ function toWorkspaceItem(item: HistoryItem): WorkspaceItem {
   const fallback = item.formats.includes('text/uri-list') ? 'File reference' : item.formats.some((f) => f.startsWith('image/')) ? 'Image' : 'Clipboard item';
   const title = firstLine ? (firstLine.length > 60 ? `${firstLine.slice(0, 59)}…` : firstLine) : fallback;
   const swatch = item.category === 'colors' && item.preview && /^#[0-9a-f]{3,8}$/i.test(item.preview.trim()) ? item.preview.trim() : undefined;
-  return { id: item.id, category: item.category, title, content: item.preview ?? '', meta: `${ago(item.updatedAt)}${item.formats.some((f) => f.startsWith('image/')) ? ' · Image not shown yet' : ''}`, pinned: item.pinned, swatch };
+  return { id: item.id, category: item.category, title, content: item.preview ?? '', meta: `${ago(item.updatedAt)}${item.formats.some((f) => f.startsWith('image/')) ? ' · Image' : ''}`, pinned: item.pinned, swatch };
 }
 
 function historyText(history: HistoryStatus): string {
@@ -133,6 +133,7 @@ function App() {
   const [exclusions, setExclusions] = useState<Exclusions | null>(null);
   const [newExclusion, setNewExclusion] = useState('');
   const [retention, setRetention] = useState<Retention | null>(null);
+  const [preview, setPreview] = useState<{ dataUrl: string | null; reason: ThumbnailReason | null } | null>(null);
   const desktopHistory = capture !== null && history !== null && (history.health === 'ready' || history.health === 'created');
   const results = desktopHistory ? remoteResults : searchItems(items, query);
   const searching = query.trim().length > 0;
@@ -217,6 +218,14 @@ function App() {
     readRetention().then((value) => { if (active) setRetention(value); }).catch(() => { if (active) setRetention(null); });
     return () => { active = false; };
   }, [settingsOpen, desktopHistory]);
+  // Image preview (restricted helper) for image items in history.
+  useEffect(() => {
+    setPreview(null);
+    if (!selected || !desktopHistory || capture?.private || selected.category !== 'images') return;
+    let active = true;
+    itemThumbnail(selected.id).then((value) => { if (active) setPreview(value); }).catch(() => { if (active) setPreview({ dataUrl: null, reason: 'failed' }); });
+    return () => { active = false; };
+  }, [selected, desktopHistory, capture?.private]);
   // Full text for the detail view of a real history item.
   useEffect(() => {
     setDetail(null);
@@ -345,7 +354,8 @@ function App() {
       </section>
       <span role="status" className="sr-only">{notice}</span>
 
-      {selected && <Dialog title={selected.title} onClose={() => setSelected(null)} className="detail-dialog"><span className="detail-category">{CATEGORIES[selected.category].label} · {desktopHistory ? selected.meta : 'Sample content'}</span>{selected.artwork && <div className="detail-artwork"><Artwork kind={selected.artwork} /></div>}{selected.swatch && <div className="detail-swatch" style={{ backgroundColor: selected.swatch }} />}<pre className={`detail-content ${selected.category === 'code' ? 'code-content' : ''}`}>{desktopHistory ? (detail?.text ?? (detail ? 'This item has no text to show yet.' : 'Loading…')) : selected.content}</pre>{desktopHistory ? <div className="detail-actions">
+      {selected && <Dialog title={selected.title} onClose={() => setSelected(null)} className="detail-dialog"><span className="detail-category">{CATEGORIES[selected.category].label} · {desktopHistory ? selected.meta : 'Sample content'}</span>{selected.artwork && <div className="detail-artwork"><Artwork kind={selected.artwork} /></div>}{selected.swatch && <div className="detail-swatch" style={{ backgroundColor: selected.swatch }} />}{desktopHistory && selected.category === 'images' && <div className="detail-preview">{preview?.dataUrl ? <img src={preview.dataUrl} alt="Preview of the copied image" /> : <p className="dialog-note">{preview === null ? 'Preparing preview…' : preview.reason === 'unavailableOnPlatform' ? 'Image previews aren’t available on this system yet. The image is stored safely.' : preview.reason === 'unsupportedFormat' ? 'This image format can’t be previewed yet.' : preview.reason === 'tooLarge' ? 'This image is too large to preview.' : 'A preview couldn’t be made for this image.'}</p>}</div>}
+      <pre className={`detail-content ${selected.category === 'code' ? 'code-content' : ''}`}>{desktopHistory ? (detail?.text ?? (detail ? 'This item has no text to show yet.' : 'Loading…')) : selected.content}</pre>{desktopHistory ? <div className="detail-actions">
         {detail?.truncated && <p className="dialog-note">Showing the first 256 KB.</p>}
         <button type="button" className="subtle-button" disabled={!detail?.text} onClick={() => (capture?.private ? copyPrivate(selected.id) : copyItem(selected.id)).then((ok) => setNotice(ok ? 'Copied.' : 'Couldn’t copy right now.')).catch(() => setNotice('Couldn’t copy right now.'))}>Copy</button>
         {!capture?.private && <button type="button" className="subtle-button" aria-pressed={selected.pinned === true} onClick={() => { const next = !selected.pinned; setPinned(selected.id, next).then(() => { setSelected({ ...selected, pinned: next }); setNotice(next ? 'Pinned. This item is always kept.' : 'Unpinned.'); }).catch(() => setNotice('That didn’t work.')); }}>{selected.pinned ? 'Unpin' : 'Pin'}</button>}
