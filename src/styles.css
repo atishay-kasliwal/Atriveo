@@ -192,3 +192,9 @@ kbd { display: inline-flex; align-items: center; justify-content: center; gap: 3
 .file-folder { grid-area: folder; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
 .file-state { grid-area: state; align-self: center; font-size: 11px; color: var(--muted); }
 .file-missing { color: var(--warning); }
+.content-facts { font-size: 11px; color: var(--muted); margin: 0 0 8px; }
+.link-facts { margin: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
+.link-facts div { display: flex; gap: 8px; font-size: 12px; }
+.link-facts dt { color: var(--muted); min-width: 36px; }
+.link-facts dd { margin: 0; overflow-wrap: anywhere; }
+.link-warning { color: var(--warning); font-size: 12px; margin: 0; }

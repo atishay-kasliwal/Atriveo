@@ -91,6 +91,13 @@ Item details list each file's name and folder with an availability state, checke
 
 Opening files or revealing them in the file manager, and optional managed copies (#47), remain open.
 
+## Code and link details (#42, #43)
+
+Both are computed locally and offline (`src/content.ts`):
+
+- **Code:** a best-guess language label (JSON, Rust, TypeScript, JavaScript, Python, SQL, HTML, CSS, Shell, Go, Swift, Java, C/C++) on cards and in details, plus a line count. It's heuristic: two matching signals are required, otherwise the label is just "Code".
+- **Links:** the site and path are shown, with a warning for links that don't use HTTPS. **Atriveo never opens or fetches links by itself.** Optional metadata (titles, icons) would need explicit consent and an address policy (#43), and is not implemented.
+
 ## Diagnostics (#62)
 
 `storage/diagnostics.rs` keeps an in-memory log of at most 200 events. An event can only be one of a fixed list of codes (for example `storage.purge.completed` or `storage.error.wrong_key_or_damaged`), with an optional count and a timestamp. Errors are mapped to a code, and their details, such as an underlying SQLite message or I/O text, are discarded. Nothing is sent anywhere. Export is a user action that produces JSON with the app version, the OS and the events. By construction, diagnostics cannot contain clipboard content, URLs, file names, queries, paths or keys.

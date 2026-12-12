@@ -481,3 +481,22 @@ test('file items list references with availability and never more', async ({ pag
   await expect(list).toContainText('Moved or deleted');
   await expect(list).toContainText('Not checked (network or removable drive)');
 });
+
+test('code shows its language and link items show the site without fetching anything', async ({ page }) => {
+  const external: string[] = [];
+  page.on('request', (request) => { if (!request.url().startsWith('http://127.0.0.1:4173/')) external.push(request.url()); });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try sample content' }).click();
+  await page.getByRole('button', { name: 'Preview history.ts' }).click();
+  await expect(page.getByRole('dialog').getByLabel('Code details')).toHaveText('JavaScript · 3 lines');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Preview settings.json' }).click();
+  await expect(page.getByRole('dialog').getByLabel('Code details')).toHaveText('JSON · 4 lines');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Preview Workspace review' }).click();
+  const link = page.getByRole('dialog').getByLabel('Link details');
+  await expect(link).toContainText('example.org');
+  await expect(link).toContainText('/review');
+  await expect(link).not.toContainText('isn’t secure');
+  expect(external).toEqual([]);
+});
