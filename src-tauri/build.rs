@@ -27,6 +27,8 @@ fn main() {
             "delete_items",
             "undo_delete",
             "pin_items",
+            "collections",
+            "set_in_collection",
         ]),
     ))
     .expect("unable to validate the Atriveo desktop configuration");

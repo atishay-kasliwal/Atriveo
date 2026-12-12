@@ -231,6 +231,7 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
     let capture = { protocolVersion: 1, state: options.captureEnabled ? (options.captureState ?? 'on') : 'off', stored: 0, skipped: 0, historyRevision: revision, platform: 'macos', private: false, privateCount: 0 };
     let privateItems: { id: string; category: string; preview: string | null; formats: string[]; updatedAt: number }[] = [];
     let retention = { maxDays: 90, maxItems: 5000, maxBytes: 2147483648 };
+    let collections: { id: string; name: string; members: string[] }[] = [];
     const settings = { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true, captureEnabled: options.captureEnabled };
     const status = { protocolVersion: 1, mode: 'foundation', clipboardAccess: false, persistentPayloads: false, externalProcessing: false, appVersion: '0.1.0', platform: 'macos' };
     (window as unknown as { __capture: () => void }).__capture = () => {
@@ -253,6 +254,23 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
         if (request.private === true) { capture = { ...capture, private: true }; privateItems = [{ id: id(99), category: 'text', preview: 'Synthetic private note', formats: ['text/plain'], updatedAt: Date.now() }]; revision += 1; capture = { ...capture, historyRevision: revision, privateCount: 1 }; }
         if (request.private === false) { capture = { ...capture, private: false, privateCount: 0 }; privateItems = []; revision += 1; capture = { ...capture, historyRevision: revision }; }
         return capture;
+      }
+      if (command === 'collections') {
+        if (request.create) collections.push({ id: id(500 + collections.length), name: request.create as string, members: [] });
+        if (request.delete) collections = collections.filter((c) => c.id !== request.delete);
+        return { protocolVersion: 1, collections: collections.map((c) => ({ id: c.id, name: c.name, count: c.members.length })), itemIn: request.item ? collections.filter((c) => c.members.includes(request.item as string)).map((c) => c.id) : [] };
+      }
+      if (command === 'set_in_collection') {
+        calls.push([command, request.collection, request.ids, request.member]);
+        const c = collections.find((x) => x.id === request.collection)!;
+        const ids = request.ids as string[];
+        c.members = request.member ? [...new Set([...c.members, ...ids])] : c.members.filter((m) => !ids.includes(m));
+        revision += 1; capture = { ...capture, historyRevision: revision };
+        return ids.length;
+      }
+      if (command === 'list_history' && request.collection) {
+        const c = collections.find((x) => x.id === request.collection);
+        return { protocolVersion: 1, items: items.filter((item) => c?.members.includes(item.id) && (!request.category || item.category === request.category)) };
       }
       if (command === 'list_history') {
         const query = typeof request.query === 'string' ? request.query.toLowerCase() : '';
@@ -634,4 +652,23 @@ test('search can be limited to one category', async ({ page }) => {
   await expect(page.getByText('In Links')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Preview https://example.org/review' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Preview Synthetic meeting note' })).toHaveCount(0);
+});
+
+test('items can be grouped into collections and viewed by collection', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Preview Synthetic meeting note' }).click();
+  const group = page.getByRole('dialog').getByRole('group', { name: 'Collections' });
+  await group.getByRole('textbox', { name: 'New collection name' }).fill('Launch notes');
+  await group.getByRole('button', { name: 'Add' }).click();
+  await expect(group.getByRole('checkbox', { name: 'Launch notes' })).toBeChecked();
+  await page.keyboard.press('Escape');
+  const show = page.getByRole('combobox', { name: 'Show' });
+  await show.selectOption({ label: 'Launch notes (1)' });
+  await expect(page.getByRole('button', { name: 'Preview Synthetic meeting note' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Preview https://example.org/review' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Delete collection' }).click();
+  await expect(show).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Preview https://example.org/review' })).toBeVisible();
+  expect(await calls(page)).toContainEqual(['set_in_collection', '0'.repeat(29) + '1f4', ['0'.repeat(31) + '1'], true]);
 });

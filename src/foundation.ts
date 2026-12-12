@@ -200,8 +200,8 @@ function verifyItems(result: unknown): HistoryItem[] {
   });
 }
 
-export async function listHistory(options: { category?: CategoryId; query?: string }): Promise<HistoryItem[]> {
-  return verifyItems(await invoke<unknown>('list_history', { request: { protocolVersion: 1, category: options.category ?? null, query: options.query ?? null, limit: 100 } }));
+export async function listHistory(options: { category?: CategoryId; query?: string; collection?: string }): Promise<HistoryItem[]> {
+  return verifyItems(await invoke<unknown>('list_history', { request: { protocolVersion: 1, category: options.category ?? null, query: options.query ?? null, limit: 100, collection: options.collection ?? null } }));
 }
 
 export async function readItemText(id: string): Promise<{ text: string | null; truncated: boolean }> {
@@ -321,3 +321,30 @@ const bulk = async (command: string, ids: string[], extra: Record<string, unknow
 export const deleteItems = (ids: string[]) => bulk('delete_items', ids);
 export const undoDelete = (ids: string[]) => bulk('undo_delete', ids);
 export const pinItems = (ids: string[], pinned: boolean) => bulk('pin_items', ids, { pinned });
+
+export interface Collection { id: string; name: string; count: number }
+
+function verifyCollections(result: unknown): { collections: Collection[]; itemIn: string[] } {
+  const fail = () => { throw new Error('Collections could not be verified.'); };
+  if (typeof result !== 'object' || result === null) return fail();
+  const { protocolVersion, collections, itemIn } = result as Record<string, unknown>;
+  const valid = Array.isArray(collections) && collections.length <= 1000 && collections.every((c) => typeof c === 'object' && c !== null
+    && typeof (c as Collection).id === 'string' && ITEM_ID.test((c as Collection).id) && typeof (c as Collection).name === 'string' && count((c as Collection).count));
+  if (protocolVersion !== 1 || !valid || !Array.isArray(itemIn) || !itemIn.every((id) => typeof id === 'string' && ITEM_ID.test(id))) return fail();
+  return { collections: collections as Collection[], itemIn: itemIn as string[] };
+}
+
+export async function listCollections(item?: string) {
+  return verifyCollections(await invoke<unknown>('collections', { request: { protocolVersion: 1, create: null, delete: null, item: item ?? null } }));
+}
+export async function createCollection(name: string) {
+  return verifyCollections(await invoke<unknown>('collections', { request: { protocolVersion: 1, create: name, delete: null, item: null } }));
+}
+export async function deleteCollection(id: string) {
+  return verifyCollections(await invoke<unknown>('collections', { request: { protocolVersion: 1, create: null, delete: id, item: null } }));
+}
+export async function setInCollection(collection: string, ids: string[], member: boolean): Promise<number> {
+  const result = await invoke<unknown>('set_in_collection', { request: { protocolVersion: 1, collection, ids, member } });
+  if (!count(result)) throw new Error('Collection change could not be verified.');
+  return result as number;
+}

@@ -31,6 +31,8 @@
     "allow-edit-item-text",
     "allow-delete-items",
     "allow-undo-delete",
-    "allow-pin-items"
+    "allow-pin-items",
+    "allow-collections",
+    "allow-set-in-collection"
   ]
 }
