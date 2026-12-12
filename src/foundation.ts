@@ -280,3 +280,20 @@ export async function itemThumbnail(id: string): Promise<{ dataUrl: string | nul
 export async function updateItem(id: string, change: { category?: CategoryId; permanent?: boolean }): Promise<boolean> {
   return (await invoke<unknown>('update_item', { request: { protocolVersion: 1, id, category: change.category ?? null, permanent: change.permanent ?? null } })) === true;
 }
+
+export interface FileReference {
+  name: string;
+  folder: string;
+  availability: 'available' | 'missing' | 'notChecked';
+}
+
+/** File references for an item; availability checked locally only. */
+export async function itemFiles(id: string): Promise<FileReference[]> {
+  const result = await invoke<unknown>('item_files', { request: { protocolVersion: 1, id } });
+  const { protocolVersion, files } = (result ?? {}) as Record<string, unknown>;
+  const states: readonly unknown[] = ['available', 'missing', 'notChecked'];
+  const valid = Array.isArray(files) && files.length <= 200 && files.every((f) => typeof f === 'object' && f !== null
+    && typeof (f as FileReference).name === 'string' && typeof (f as FileReference).folder === 'string' && states.includes((f as FileReference).availability));
+  if (protocolVersion !== 1 || !valid) throw new Error('File references could not be verified.');
+  return files as FileReference[];
+}

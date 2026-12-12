@@ -225,6 +225,7 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
       { id: id(1), category: 'text', preview: 'Synthetic meeting note', formats: ['text/plain'], updatedAt: Date.now() - 60_000, pinned: false },
       { id: id(2), category: 'links', preview: 'https://example.org/review', formats: ['text/plain'], updatedAt: Date.now() - 120_000, pinned: false },
       { id: id(4), category: 'images', preview: null, formats: ['image/png'], updatedAt: Date.now() - 30_000, pinned: false },
+      { id: id(5), category: 'files', preview: 'file:///Users/synthetic/Report.pdf', formats: ['text/uri-list'], updatedAt: Date.now() - 40_000, pinned: false },
     ];
     let revision = 1;
     let capture = { protocolVersion: 1, state: options.captureEnabled ? (options.captureState ?? 'on') : 'off', stored: 0, skipped: 0, historyRevision: revision, platform: 'macos', private: false, privateCount: 0 };
@@ -274,6 +275,11 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
         revision += 1; capture = { ...capture, historyRevision: revision };
         return true;
       }
+      if (command === 'item_files') return { protocolVersion: 1, files: [
+        { name: 'Report.pdf', folder: '/Users/synthetic', availability: 'available' },
+        { name: 'Old notes.txt', folder: '/Users/synthetic', availability: 'missing' },
+        { name: 'Shared.key', folder: '/Volumes/Team', availability: 'notChecked' },
+      ] };
       if (command === 'item_thumbnail') {
         calls.push([command, request.id]);
         return options.previews === false
@@ -462,4 +468,16 @@ test('items can be moved to another category and kept as permanent snippets', as
   const recorded = await calls(page);
   expect(recorded).toContainEqual(['update_item', '0'.repeat(31) + '1', 'code', null]);
   expect(recorded).toContainEqual(['update_item', '0'.repeat(31) + '1', 'snippets', true]);
+});
+
+test('file items list references with availability and never more', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Restore Files category' }).click();
+  await page.getByRole('region', { name: 'Files category' }).getByRole('button', { name: /Preview file:/ }).click();
+  const list = page.getByRole('dialog').getByRole('list', { name: 'Referenced files' });
+  await expect(list.getByRole('listitem')).toHaveCount(3);
+  await expect(list).toContainText('Report.pdf');
+  await expect(list).toContainText('Moved or deleted');
+  await expect(list).toContainText('Not checked (network or removable drive)');
 });
