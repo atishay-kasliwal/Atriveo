@@ -42,6 +42,8 @@ export interface WorkspaceSettings {
   expandedCategories: readonly CategoryId[];
   keepRunningInBackground: boolean;
   captureEnabled: boolean;
+  /** Custom column widths in pixels (200–800) by category. */
+  columnWidths: Partial<Record<CategoryId, number>>;
 }
 
 /** Content-free storage state reported by the core. `browser` means no native store. */
@@ -60,14 +62,16 @@ function verifySettings(result: unknown): SettingsResult {
   const { protocolVersion, settings, storage } = result as Record<string, unknown>;
   if (protocolVersion !== 1 || typeof storage !== 'string' || !STORAGE_STATES.includes(storage)) return fail();
   if (typeof settings !== 'object' || settings === null) return fail();
-  const { appearance, expandedCategories, keepRunningInBackground, captureEnabled } = settings as Record<string, unknown>;
+  const { appearance, expandedCategories, keepRunningInBackground, captureEnabled, columnWidths } = settings as Record<string, unknown>;
+  const widths = (columnWidths ?? {}) as Record<string, unknown>;
+  if (typeof widths !== 'object' || widths === null || !Object.entries(widths).every(([key, value]) => (CATEGORY_IDS as readonly string[]).includes(key) && typeof value === 'number' && value >= 200 && value <= 800)) return fail();
   if (!['system', 'light', 'dark'].includes(appearance as string)) return fail();
   if (typeof keepRunningInBackground !== 'boolean' || typeof captureEnabled !== 'boolean') return fail();
   if (!Array.isArray(expandedCategories) || expandedCategories.length === 0 || expandedCategories.length > CATEGORY_IDS.length) return fail();
   const categories = expandedCategories as unknown[];
   if (!categories.every((id, index) => (CATEGORY_IDS as readonly unknown[]).includes(id) && categories.indexOf(id) === index)) return fail();
   return {
-    settings: { appearance: appearance as Appearance, expandedCategories: categories as CategoryId[], keepRunningInBackground, captureEnabled },
+    settings: { appearance: appearance as Appearance, expandedCategories: categories as CategoryId[], keepRunningInBackground, captureEnabled, columnWidths: widths as Partial<Record<CategoryId, number>> },
     storage: storage as SettingsStorage,
   };
 }

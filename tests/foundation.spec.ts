@@ -127,7 +127,7 @@ test('restores saved layout and appearance, and saves changes through the core',
   await page.getByRole('button', { name: 'Minimize Colors category' }).click();
   await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
   await page.getByRole('switch', { name: 'Keep Atriveo running in the background' }).uncheck();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __savedSettings: unknown[] }).__savedSettings.at(-1))).toEqual({ appearance: 'dark', expandedCategories: ['text'], keepRunningInBackground: false, captureEnabled: false });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __savedSettings: unknown[] }).__savedSettings.at(-1))).toEqual({ appearance: 'dark', expandedCategories: ['text'], keepRunningInBackground: false, captureEnabled: false, columnWidths: {} });
   await expect(page.getByRole('dialog')).toContainText('saved on this device');
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
 });
@@ -601,4 +601,23 @@ test('select several items to pin or delete them, and undo the delete', async ({
   expect(recorded).toContainEqual(['pin_items', ids, true]);
   expect(recorded).toContainEqual(['delete_items', ids]);
   expect(recorded).toContainEqual(['undo_delete', ids]);
+});
+
+test('columns can be reordered and resized, and the layout is saved', async ({ page }) => {
+  await mockDesktop(page, 'saved', { appearance: 'system', expandedCategories: ['text', 'code', 'links'], keepRunningInBackground: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Move Text right' }).click();
+  const headings = page.locator('.category-column h2 span:first-of-type');
+  await expect(headings).toHaveText(['Code', 'Text', 'Links']);
+  await expect(page.getByRole('button', { name: 'Move Code left' })).toBeDisabled();
+  const handle = page.getByRole('separator', { name: 'Resize Links column' });
+  await handle.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(handle).toHaveAttribute('aria-valuenow', '286');
+  const saved = () => page.evaluate(() => (window as unknown as { __savedSettings: { expandedCategories: string[]; columnWidths: Record<string, number> }[] }).__savedSettings.at(-1));
+  await expect.poll(async () => (await saved())?.expandedCategories).toEqual(['code', 'text', 'links']);
+  await expect.poll(async () => (await saved())?.columnWidths).toEqual({ links: 286 });
+  await handle.dblclick();
+  await expect.poll(async () => (await saved())?.columnWidths).toEqual({});
 });

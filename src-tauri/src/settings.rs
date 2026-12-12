@@ -9,6 +9,8 @@ use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const SETTINGS_FILE: &str = "settings.json";
+pub const MIN_COLUMN_WIDTH: u16 = 200;
+pub const MAX_COLUMN_WIDTH: u16 = 800;
 const SETTINGS_VERSION: u16 = 1;
 const MAX_SETTINGS_BYTES: u64 = 64 * 1024;
 pub const CATEGORY_IDS: [&str; 7] = [
@@ -33,6 +35,9 @@ pub struct Settings {
     /// activation). Older settings files without it read as off.
     #[serde(default)]
     pub capture_enabled: bool,
+    /// Custom column widths in pixels by category (#50); missing = automatic.
+    #[serde(default)]
+    pub column_widths: std::collections::BTreeMap<String, u16>,
 }
 
 impl Default for Settings {
@@ -44,6 +49,7 @@ impl Default for Settings {
                 .to_vec(),
             keep_running_in_background: true,
             capture_enabled: false,
+            column_widths: std::collections::BTreeMap::new(),
         }
     }
 }
@@ -62,6 +68,14 @@ impl Settings {
                 return Err("duplicate category");
             }
         }
+        for (category, width) in &self.column_widths {
+            if !CATEGORY_IDS.contains(&category.as_str()) {
+                return Err("unknown category width");
+            }
+            if !(MIN_COLUMN_WIDTH..=MAX_COLUMN_WIDTH).contains(width) {
+                return Err("column width out of range");
+            }
+        }
         Ok(())
     }
 }
@@ -75,6 +89,8 @@ struct SettingsFile {
     keep_running_in_background: bool,
     #[serde(default)]
     capture_enabled: bool,
+    #[serde(default)]
+    column_widths: std::collections::BTreeMap<String, u16>,
 }
 
 /// Content-free description of where preferences stand. Never includes a path.
@@ -175,6 +191,7 @@ fn parse(bytes: &[u8]) -> Option<Settings> {
         expanded_categories: file.expanded_categories,
         keep_running_in_background: file.keep_running_in_background,
         capture_enabled: file.capture_enabled,
+        column_widths: file.column_widths,
     };
     settings.validate().ok()?;
     Some(settings)
@@ -206,6 +223,7 @@ pub fn save(dir: &Path, settings: &Settings) -> std::io::Result<()> {
         expanded_categories: settings.expanded_categories.clone(),
         keep_running_in_background: settings.keep_running_in_background,
         capture_enabled: settings.capture_enabled,
+        column_widths: settings.column_widths.clone(),
     };
     let bytes = serde_json::to_vec_pretty(&file).map_err(std::io::Error::other)?;
     let temporary = dir.join(format!("{SETTINGS_FILE}.tmp"));
@@ -248,6 +266,7 @@ mod tests {
             expanded_categories: vec!["colors".into(), "text".into()],
             keep_running_in_background: false,
             capture_enabled: true,
+            column_widths: [("text".to_string(), 320u16)].into_iter().collect(),
         }
     }
 
@@ -319,6 +338,28 @@ mod tests {
         let blocked = dir.0.join("not-a-directory");
         fs::write(&blocked, b"").unwrap();
         assert_eq!(load(Some(&blocked)).1, StorageState::Unavailable);
+    }
+
+    #[test]
+    fn column_widths_are_validated_and_survive_a_restart() {
+        let dir = TempDir::new("widths");
+        let store = SettingsStore::open(Some(dir.0.clone()));
+        let mut next = Settings::default();
+        next.column_widths.insert("code".into(), 420);
+        store.update(next.clone()).unwrap();
+        assert_eq!(load(Some(&dir.0)).0.column_widths.get("code"), Some(&420));
+        for (category, width) in [("vault", 300u16), ("code", 120), ("code", 2000)] {
+            let mut bad = Settings::default();
+            bad.column_widths.insert(category.into(), width);
+            assert!(store.update(bad).is_err(), "{category} {width}");
+        }
+        // Older files without widths still load.
+        std::fs::write(
+            dir.0.join(SETTINGS_FILE),
+            r#"{"version":1,"appearance":"dark","expandedCategories":["text"],"keepRunningInBackground":true}"#,
+        )
+        .unwrap();
+        assert!(load(Some(&dir.0)).0.column_widths.is_empty());
     }
 
     #[test]

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monitor, Moon, Palette, Pin, Plus, Search, Settings2, ShieldCheck, StickyNote, Sun, Type, X, type LucideIcon } from 'lucide-react';
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
 import { formats as colorFormats, parseColor } from './colors';
@@ -139,6 +139,7 @@ function App() {
   const [retention, setRetention] = useState<Retention | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const [selecting, setSelecting] = useState(false);
+  const [widths, setWidths] = useState<Partial<Record<CategoryId, number>>>({});
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [undoable, setUndoable] = useState<string[] | null>(null);
   const [fileRefs, setFileRefs] = useState<FileReference[] | null>(null);
@@ -175,6 +176,7 @@ function App() {
       setExpanded(settings.expandedCategories);
       setKeepRunning(settings.keepRunningInBackground);
       setCaptureEnabled(settings.captureEnabled);
+      setWidths(settings.columnWidths);
       setStorage(result.storage);
       lastSaved.current = JSON.stringify(settings);
       setSettingsLoaded(true);
@@ -185,12 +187,12 @@ function App() {
   }, []);
   useEffect(() => {
     if (!settingsLoaded) return;
-    const next: WorkspaceSettings = { appearance, expandedCategories: expanded, keepRunningInBackground: keepRunning, captureEnabled };
+    const next: WorkspaceSettings = { appearance, expandedCategories: expanded, keepRunningInBackground: keepRunning, captureEnabled, columnWidths: widths };
     const key = JSON.stringify(next);
     if (key === lastSaved.current) return;
     lastSaved.current = key;
     saveSettings(next).then((result) => setStorage(result.storage)).catch(() => setStorage('unavailable'));
-  }, [settingsLoaded, appearance, expanded, keepRunning, captureEnabled]);
+  }, [settingsLoaded, appearance, expanded, keepRunning, captureEnabled, widths]);
   // Capture status: poll once a second in the desktop app (content-free).
   useEffect(() => {
     let active = true;
@@ -337,6 +339,41 @@ function App() {
     undoDelete(undoable).then((count) => { setUndoable(null); setNotice(`${count} ${count === 1 ? 'item' : 'items'} restored.`); }).catch(() => setNotice('Those items can no longer be restored.'));
   }
 
+  function moveColumn(id: CategoryId, step: -1 | 1) {
+    setExpanded((current) => {
+      const from = current.indexOf(id);
+      const to = from + step;
+      if (from < 0 || to < 0 || to >= current.length) return current;
+      const next = [...current];
+      next.splice(from, 1);
+      next.splice(to, 0, id);
+      return next;
+    });
+    setNotice(`${CATEGORIES[id].label} moved ${step < 0 ? 'left' : 'right'}.`);
+  }
+
+  function resizeColumn(id: CategoryId, width: number | null) {
+    setWidths((current) => {
+      const next = { ...current };
+      if (width === null) delete next[id];
+      else next[id] = Math.round(Math.min(800, Math.max(200, width)));
+      return next;
+    });
+  }
+
+  function startResize(id: CategoryId, event: ReactPointerEvent<HTMLDivElement>) {
+    const column = event.currentTarget.closest<HTMLElement>('.category-column');
+    if (!column) return;
+    const startX = event.clientX;
+    const startWidth = column.getBoundingClientRect().width;
+    const handle = event.currentTarget;
+    handle.setPointerCapture(event.pointerId);
+    const move = (moveEvent: PointerEvent) => resizeColumn(id, startWidth + moveEvent.clientX - startX);
+    const end = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', end); };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', end);
+  }
+
   function turnOnCapture() {
     setCapture({ enabled: true }).then((value) => {
       setCaptureStatus(value);
@@ -429,12 +466,13 @@ function App() {
         {searching ? <div className="search-results">
           <div className="results-heading"><h1>Search results <span>{results.length}</span></h1><span>Across all categories</span></div>
           {results.length > 0 ? <div className="results-list">{results.map((item) => <ItemCard key={item.id} item={item} onOpen={openOrPick} selected={selecting ? picked.has(item.id) : undefined} compact />)}</div> : <div className="empty-search"><Search size={28} strokeWidth={1.2} /><h2>No matches this time</h2><p>{items.length > 0 ? 'Try a different word or a shorter search.' : 'Try the sample workspace to explore search.'}</p>{items.length === 0 && !desktopHistory && <button type="button" className="subtle-button" onClick={toggleSamples}>Load sample workspace</button>}</div>}
-        </div> : <div className="columns" onKeyDown={moveBetweenCards} style={{ gridTemplateColumns: `repeat(${expanded.length}, minmax(246px, 1fr))`, minWidth: expanded.length * 246 + (expanded.length - 1) * 16 }}>
+        </div> : <div className="columns" onKeyDown={moveBetweenCards} style={{ gridTemplateColumns: expanded.map((id) => (widths[id] ? `${widths[id]}px` : 'minmax(246px, 1fr)')).join(' '), minWidth: expanded.reduce((sum, id) => sum + (widths[id] ?? 246), 0) + (expanded.length - 1) * 16 }}>
           {expanded.map((id) => {
             const Icon = ICONS[id];
             const categoryItems = items.filter((item) => item.category === id);
             return <section className="category-column" aria-label={`${CATEGORIES[id].label} category`} key={id}>
-              <header className="column-heading"><h2><Icon size={18} strokeWidth={1.6} /><span>{CATEGORIES[id].label}</span><span className="item-count">{categoryItems.length}</span></h2><button type="button" className="minimize-button" aria-label={`Minimize ${CATEGORIES[id].label} category`} title={expanded.length === 1 ? 'Keep at least one category open' : `Minimize ${CATEGORIES[id].label}`} disabled={expanded.length === 1} onClick={() => minimize(id)}><Minus size={16} /></button></header>
+              <div className="column-resize" role="separator" aria-orientation="vertical" aria-label={`Resize ${CATEGORIES[id].label} column`} aria-valuemin={200} aria-valuemax={800} aria-valuenow={widths[id] ?? 246} tabIndex={0} title="Drag to resize · double-click to reset" onPointerDown={(event) => startResize(id, event)} onDoubleClick={() => resizeColumn(id, null)} onKeyDown={(event) => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); resizeColumn(id, (widths[id] ?? 246) + (event.key === 'ArrowRight' ? 20 : -20)); } if (event.key === 'Enter' || event.key === 'Delete') { event.preventDefault(); resizeColumn(id, null); } }} />
+              <header className="column-heading"><h2><Icon size={18} strokeWidth={1.6} /><span>{CATEGORIES[id].label}</span><span className="item-count">{categoryItems.length}</span></h2><span className="column-move"><button type="button" className="minimize-button" aria-label={`Move ${CATEGORIES[id].label} left`} disabled={expanded.indexOf(id) === 0} onClick={() => moveColumn(id, -1)}>‹</button><button type="button" className="minimize-button" aria-label={`Move ${CATEGORIES[id].label} right`} disabled={expanded.indexOf(id) === expanded.length - 1} onClick={() => moveColumn(id, 1)}>›</button></span><button type="button" className="minimize-button" aria-label={`Minimize ${CATEGORIES[id].label} category`} title={expanded.length === 1 ? 'Keep at least one category open' : `Minimize ${CATEGORIES[id].label}`} disabled={expanded.length === 1} onClick={() => minimize(id)}><Minus size={16} /></button></header>
               <div className="column-stack" tabIndex={0} aria-label={`Scrollable ${CATEGORIES[id].label} cards`}>
                 {categoryItems.length > 0 ? categoryItems.map((item) => <ItemCard item={item} key={item.id} onOpen={openOrPick} selected={selecting ? picked.has(item.id) : undefined} />) : <div className="empty-column"><span className="empty-icon"><Icon size={24} strokeWidth={1.1} /></span><h3>{id === 'text' ? 'Room for your next thought' : `No ${CATEGORIES[id].label.toLowerCase()} yet`}</h3><p>{CATEGORIES[id].hint}</p>{id === 'text' && !desktopHistory && <button type="button" className="subtle-button" onClick={toggleSamples}>Explore with samples <Plus size={13} /></button>}</div>}
               </div>
