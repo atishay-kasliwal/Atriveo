@@ -27,6 +27,10 @@ pub const DATABASE_FILE: &str = "history.db";
 /// larger ones become encrypted attachment files.
 pub const INLINE_LIMIT: usize = 64 * 1024;
 pub const MAX_PAGE: usize = 100;
+/// How long a deletion can be undone.
+pub const UNDO_WINDOW_MS: i64 = 10 * 60 * 1000;
+/// Most items one bulk action may touch.
+pub const MAX_BULK: usize = 500;
 const PREVIEW_CHARS: usize = 240;
 const MAX_FORMATS: usize = 16;
 const MAX_SEARCH_TEXT: usize = 256 * 1024;
@@ -281,7 +285,7 @@ impl Dataset {
             let existing: Option<String> = database
                 .connection()
                 .query_row(
-                    "SELECT id FROM items WHERE content_hash = ?1 LIMIT 1",
+                    "SELECT id FROM items WHERE content_hash = ?1 AND deleted_at IS NULL LIMIT 1",
                     [&hash],
                     |row| row.get(0),
                 )
@@ -477,6 +481,8 @@ impl Dataset {
     /// Remove the oldest unpinned items beyond the age, count and size
     /// limits. `now` is Unix milliseconds.
     pub fn enforce_retention(&self, now: i64) -> Result<RetentionReport> {
+        // Deletions past their undo window are made permanent first.
+        self.finalize_deletions(now)?;
         let limits = self.retention()?;
         let mut doomed: Vec<String> = Vec::new();
         {
@@ -485,7 +491,7 @@ impl Dataset {
             if limits.max_days > 0 {
                 let cutoff = now - i64::from(limits.max_days) * 86_400_000;
                 let mut statement = connection.prepare(
-                    "SELECT id FROM items WHERE pinned = 0 AND permanent = 0 AND updated_at < ?1",
+                    "SELECT id FROM items WHERE pinned = 0 AND permanent = 0 AND deleted_at IS NULL AND updated_at < ?1",
                 )?;
                 doomed.extend(
                     statement
@@ -497,7 +503,7 @@ impl Dataset {
             let mut statement = connection.prepare(
                 "SELECT items.id, items.pinned OR items.permanent,
                         COALESCE((SELECT sum(byte_len) FROM representations r WHERE r.item_id = items.id), 0)
-                 FROM items ORDER BY updated_at DESC, id DESC",
+                 FROM items WHERE deleted_at IS NULL ORDER BY updated_at DESC, id DESC",
             )?;
             let rows = statement
                 .query_map([], |row| {
@@ -551,12 +557,79 @@ impl Dataset {
         })
     }
 
+    /// Hide items now, keeping them restorable for [`UNDO_WINDOW_MS`] (#58).
+    /// Returns how many were deleted.
+    pub fn soft_delete(&self, ids: &[String], now: i64) -> Result<usize> {
+        let mut database = self.lock();
+        let transaction = database
+            .connection_mut()
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let mut count = 0;
+        for id in ids.iter().take(MAX_BULK) {
+            count += transaction.execute(
+                "UPDATE items SET deleted_at = ?2 WHERE id = ?1 AND deleted_at IS NULL",
+                params![id, now],
+            )?;
+        }
+        transaction.commit()?;
+        Ok(count)
+    }
+
+    /// Restore items deleted with [`Dataset::soft_delete`] that have not yet
+    /// been made permanent. Returns how many came back.
+    pub fn undo_delete(&self, ids: &[String]) -> Result<usize> {
+        let mut database = self.lock();
+        let transaction = database
+            .connection_mut()
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let mut count = 0;
+        for id in ids.iter().take(MAX_BULK) {
+            count += transaction.execute(
+                "UPDATE items SET deleted_at = NULL WHERE id = ?1 AND deleted_at IS NOT NULL",
+                [id],
+            )?;
+        }
+        transaction.commit()?;
+        Ok(count)
+    }
+
+    /// Permanently remove items whose undo window has passed.
+    pub fn finalize_deletions(&self, now: i64) -> Result<usize> {
+        let expired: Vec<String> = {
+            let database = self.lock();
+            let mut statement = database.connection().prepare(
+                "SELECT id FROM items WHERE deleted_at IS NOT NULL AND deleted_at <= ?1",
+            )?;
+            statement
+                .query_map([now - UNDO_WINDOW_MS], |row| row.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        for id in &expired {
+            self.delete(id)?;
+        }
+        Ok(expired.len())
+    }
+
+    /// Pin or unpin several items at once.
+    pub fn set_pinned_many(&self, ids: &[String], pinned: bool, now: i64) -> Result<usize> {
+        let mut count = 0;
+        for id in ids.iter().take(MAX_BULK) {
+            match self.set_pinned(id, pinned, now) {
+                Ok(()) => count += 1,
+                Err(StorageError::NotFound) => {}
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(count)
+    }
+
     pub fn count(&self) -> Result<u64> {
         let database = self.lock();
-        let count: i64 =
-            database
-                .connection()
-                .query_row("SELECT count(*) FROM items", [], |row| row.get(0))?;
+        let count: i64 = database.connection().query_row(
+            "SELECT count(*) FROM items WHERE deleted_at IS NULL",
+            [],
+            |row| row.get(0),
+        )?;
         Ok(count as u64)
     }
 
@@ -574,7 +647,8 @@ impl Dataset {
             .unwrap_or((i64::MAX, String::new()));
         let mut statement = database.connection().prepare(
             "SELECT id FROM items
-             WHERE (?1 IS NULL OR category = ?1)
+             WHERE deleted_at IS NULL
+               AND (?1 IS NULL OR category = ?1)
                AND (updated_at < ?2 OR (updated_at = ?2 AND id < ?3) OR ?4)
              ORDER BY updated_at DESC, id DESC
              LIMIT ?5",
@@ -614,7 +688,7 @@ impl Dataset {
         let mut statement = database.connection().prepare(
             "SELECT items_fts.item_id FROM items_fts
              JOIN items ON items.id = items_fts.item_id
-             WHERE items_fts MATCH ?1
+             WHERE items_fts MATCH ?1 AND items.deleted_at IS NULL
              ORDER BY rank, items.updated_at DESC
              LIMIT ?2",
         )?;
@@ -1325,6 +1399,63 @@ mod tests {
             )
             .unwrap();
         assert!(created);
+    }
+
+    #[test]
+    fn deletions_can_be_undone_until_the_window_passes() {
+        let fixture = Fixture::new("undo");
+        let (dataset, _) = fixture.open();
+        let data = large(INLINE_LIMIT + 3);
+        let keep = text(&dataset, "keep me", 1);
+        let note = text(&dataset, "undo me", 2);
+        let image = dataset
+            .insert(NewItem {
+                category: Category::Images,
+                representations: vec![NewRepresentation {
+                    format: "image/png",
+                    data: &data,
+                }],
+                search_text: None,
+                now: 3,
+            })
+            .unwrap();
+        let both = vec![note.clone(), image.clone()];
+        assert_eq!(dataset.soft_delete(&both, 1_000).unwrap(), 2);
+        assert_eq!(dataset.count().unwrap(), 1);
+        assert_eq!(dataset.list(None, None, 10).unwrap()[0].id, keep);
+        assert!(dataset.search("undo", 10).unwrap().is_empty());
+        assert_eq!(dataset.undo_delete(std::slice::from_ref(&note)).unwrap(), 1);
+        assert_eq!(dataset.count().unwrap(), 2);
+        // Within the window nothing is permanent yet.
+        assert_eq!(
+            dataset
+                .finalize_deletions(1_000 + UNDO_WINDOW_MS - 1)
+                .unwrap(),
+            0
+        );
+        assert_eq!(fs::read_dir(fixture.root.join("blobs")).unwrap().count(), 1);
+        // After the window the image and its attachment file are gone for good.
+        assert_eq!(
+            dataset.finalize_deletions(1_000 + UNDO_WINDOW_MS).unwrap(),
+            1
+        );
+        assert_eq!(
+            dataset.undo_delete(std::slice::from_ref(&image)).unwrap(),
+            0
+        );
+        assert_eq!(fs::read_dir(fixture.root.join("blobs")).unwrap().count(), 0);
+        // Bulk pin.
+        assert_eq!(
+            dataset
+                .set_pinned_many(&[keep.clone(), note.clone(), image], true, 5)
+                .unwrap(),
+            2
+        );
+        // A privacy purge removes soft-deleted items too.
+        dataset.soft_delete(&[keep], 6).unwrap();
+        dataset.purge_all().unwrap();
+        assert_eq!(dataset.undo_delete(&[note]).unwrap(), 0);
+        assert_eq!(dataset.count().unwrap(), 0);
     }
 
     #[test]

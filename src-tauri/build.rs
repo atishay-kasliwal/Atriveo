@@ -24,6 +24,9 @@ fn main() {
             "update_item",
             "item_files",
             "edit_item_text",
+            "delete_items",
+            "undo_delete",
+            "pin_items",
         ]),
     ))
     .expect("unable to validate the Atriveo desktop configuration");

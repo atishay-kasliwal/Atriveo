@@ -59,6 +59,10 @@ const MIGRATIONS: &[&str] = &[
          max_bytes  INTEGER NOT NULL CHECK (max_bytes >= 0)
      ) STRICT;
      INSERT INTO retention(id, max_days, max_items, max_bytes) VALUES (1, 90, 5000, 2147483648);",
+    // 5: undoable deletion (#58). Deleted items are hidden immediately and
+    // permanently removed after a short undo window.
+    "ALTER TABLE items ADD COLUMN deleted_at INTEGER;
+     CREATE INDEX items_deleted ON items(deleted_at) WHERE deleted_at IS NOT NULL;",
 ];
 
 pub const CURRENT_VERSION: i64 = MIGRATIONS.len() as i64;

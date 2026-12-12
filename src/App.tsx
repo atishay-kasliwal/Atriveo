@@ -3,7 +3,7 @@ import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monito
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
 import { formats as colorFormats, parseColor } from './colors';
 import { detectLanguage, lineCount, linkDetails } from './content';
-import { editItemText, itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
+import { deleteItems, pinItems, undoDelete, editItemText, itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
 
 const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
   off: 'Capture off',
@@ -95,10 +95,10 @@ function Dialog({ title, children, onClose, className = '' }: { title: string; c
   );
 }
 
-function ItemCard({ item, onOpen, compact = false }: { item: WorkspaceItem; onOpen: (item: WorkspaceItem) => void; compact?: boolean }) {
+function ItemCard({ item, onOpen, compact = false, selected }: { item: WorkspaceItem; onOpen: (item: WorkspaceItem) => void; compact?: boolean; selected?: boolean }) {
   const Icon = ICONS[item.category];
   return (
-    <button type="button" data-item-id={item.id} className={`content-card ${item.pinned ? 'is-pinned' : ''} ${compact ? 'search-card' : ''}`} onClick={() => onOpen(item)} aria-label={`Preview ${item.title}`}>
+    <button type="button" data-item-id={item.id} aria-pressed={selected === undefined ? undefined : selected} className={`content-card ${item.pinned ? 'is-pinned' : ''} ${compact ? 'search-card' : ''} ${selected ? 'is-selected' : ''}`} onClick={() => onOpen(item)} aria-label={`Preview ${item.title}`}>
       {compact && <span className="result-category"><Icon size={13} />{CATEGORIES[item.category].label}</span>}
       {item.artwork && <div className="card-artwork"><Artwork kind={item.artwork} /></div>}
       {item.swatch && <div className="color-swatch" style={{ backgroundColor: item.swatch }} />}
@@ -138,6 +138,9 @@ function App() {
   const [newExclusion, setNewExclusion] = useState('');
   const [retention, setRetention] = useState<Retention | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [undoable, setUndoable] = useState<string[] | null>(null);
   const [fileRefs, setFileRefs] = useState<FileReference[] | null>(null);
   const [preview, setPreview] = useState<{ dataUrl: string | null; reason: ThumbnailReason | null } | null>(null);
   const desktopHistory = capture !== null && history !== null && (history.health === 'ready' || history.health === 'created');
@@ -307,6 +310,33 @@ function App() {
     if (target) { event.preventDefault(); target.focus(); target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
   }
 
+  /** Open a card, or toggle it while selecting several. */
+  function openOrPick(item: WorkspaceItem) {
+    if (!selecting) { setSelected(item); return; }
+    setPicked((current) => { const next = new Set(current); if (next.has(item.id)) next.delete(item.id); else next.add(item.id); return next; });
+  }
+
+  function afterDelete(ids: string[], count: number) {
+    setUndoable(ids);
+    setNotice(`${count} ${count === 1 ? 'item' : 'items'} deleted.`);
+    window.setTimeout(() => setUndoable((current) => (current === ids ? null : current)), 15_000);
+  }
+
+  function bulkDelete() {
+    const ids = [...picked];
+    deleteItems(ids).then((count) => { setPicked(new Set()); setSelecting(false); afterDelete(ids, count); }).catch(() => setNotice('Those items couldn’t be deleted.'));
+  }
+
+  function bulkPin(pinned: boolean) {
+    const ids = [...picked];
+    pinItems(ids, pinned).then((count) => { setNotice(`${count} ${count === 1 ? 'item' : 'items'} ${pinned ? 'pinned' : 'unpinned'}.`); setPicked(new Set()); setSelecting(false); }).catch(() => setNotice('That didn’t work.'));
+  }
+
+  function undoLastDelete() {
+    if (!undoable) return;
+    undoDelete(undoable).then((count) => { setUndoable(null); setNotice(`${count} ${count === 1 ? 'item' : 'items'} restored.`); }).catch(() => setNotice('Those items can no longer be restored.'));
+  }
+
   function turnOnCapture() {
     setCapture({ enabled: true }).then((value) => {
       setCaptureStatus(value);
@@ -359,12 +389,19 @@ function App() {
       <header className="app-chrome">
         <span className="brand"><span className="brand-mark" aria-hidden="true"><span /><span /></span>Atriveo</span>
         <span className="preview-label">Foundation preview</span>
+        {desktopHistory && !capture?.private && <button type="button" className="sample-toggle" aria-pressed={selecting} onClick={() => { setSelecting(!selecting); setPicked(new Set()); }}>{selecting ? 'Done' : 'Select'}</button>}
         {!desktopHistory && <button type="button" className="sample-toggle" onClick={toggleSamples}>{items.length > 0 ? 'Clear samples' : 'Try sample content'}<span aria-hidden="true">{items.length > 0 ? '↺' : '↗'}</span></button>}
       </header>
       {desktopHistory && !captureEnabled && <section className="capture-intro" aria-label="Start capturing">
         <div><h2>Keep what you copy</h2><p>Atriveo can save what you copy, encrypted, on this device only. Content that password managers mark as private is never saved, and likely secrets are skipped. You can pause at any time.</p></div>
         <button type="button" className="subtle-button" onClick={turnOnCapture}>Turn on capture</button>
       </section>}
+      {selecting && <section className="bulk-bar" aria-label="Selected items"><span>{picked.size} selected</span>
+        <button type="button" className="subtle-button" disabled={picked.size === 0} onClick={() => bulkPin(true)}>Pin</button>
+        <button type="button" className="subtle-button" disabled={picked.size === 0} onClick={() => bulkPin(false)}>Unpin</button>
+        <button type="button" className="subtle-button danger" disabled={picked.size === 0} onClick={bulkDelete}>Delete</button>
+      </section>}
+      {undoable && <section className="bulk-bar undo-bar" aria-label="Undo delete"><span>{undoable.length === 1 ? 'Item deleted.' : `${undoable.length} items deleted.`} You can undo this for 10 minutes.</span><button type="button" className="subtle-button" onClick={undoLastDelete}>Undo</button></section>}
       {capture?.state === 'storageFull' && <section className="capture-intro" aria-label="Storage full">
         <div><h2>History is full of pinned items</h2><p>New copies aren’t being saved because pinned items alone reach your history limit. Unpin or delete some items, or raise the limit in Settings → Keep history.</p></div>
       </section>}
@@ -391,7 +428,7 @@ function App() {
       <section className="workspace-body" aria-label={searching ? 'Search results' : 'Category workspace'}>
         {searching ? <div className="search-results">
           <div className="results-heading"><h1>Search results <span>{results.length}</span></h1><span>Across all categories</span></div>
-          {results.length > 0 ? <div className="results-list">{results.map((item) => <ItemCard key={item.id} item={item} onOpen={setSelected} compact />)}</div> : <div className="empty-search"><Search size={28} strokeWidth={1.2} /><h2>No matches this time</h2><p>{items.length > 0 ? 'Try a different word or a shorter search.' : 'Try the sample workspace to explore search.'}</p>{items.length === 0 && !desktopHistory && <button type="button" className="subtle-button" onClick={toggleSamples}>Load sample workspace</button>}</div>}
+          {results.length > 0 ? <div className="results-list">{results.map((item) => <ItemCard key={item.id} item={item} onOpen={openOrPick} selected={selecting ? picked.has(item.id) : undefined} compact />)}</div> : <div className="empty-search"><Search size={28} strokeWidth={1.2} /><h2>No matches this time</h2><p>{items.length > 0 ? 'Try a different word or a shorter search.' : 'Try the sample workspace to explore search.'}</p>{items.length === 0 && !desktopHistory && <button type="button" className="subtle-button" onClick={toggleSamples}>Load sample workspace</button>}</div>}
         </div> : <div className="columns" onKeyDown={moveBetweenCards} style={{ gridTemplateColumns: `repeat(${expanded.length}, minmax(246px, 1fr))`, minWidth: expanded.length * 246 + (expanded.length - 1) * 16 }}>
           {expanded.map((id) => {
             const Icon = ICONS[id];
@@ -399,7 +436,7 @@ function App() {
             return <section className="category-column" aria-label={`${CATEGORIES[id].label} category`} key={id}>
               <header className="column-heading"><h2><Icon size={18} strokeWidth={1.6} /><span>{CATEGORIES[id].label}</span><span className="item-count">{categoryItems.length}</span></h2><button type="button" className="minimize-button" aria-label={`Minimize ${CATEGORIES[id].label} category`} title={expanded.length === 1 ? 'Keep at least one category open' : `Minimize ${CATEGORIES[id].label}`} disabled={expanded.length === 1} onClick={() => minimize(id)}><Minus size={16} /></button></header>
               <div className="column-stack" tabIndex={0} aria-label={`Scrollable ${CATEGORIES[id].label} cards`}>
-                {categoryItems.length > 0 ? categoryItems.map((item) => <ItemCard item={item} key={item.id} onOpen={setSelected} />) : <div className="empty-column"><span className="empty-icon"><Icon size={24} strokeWidth={1.1} /></span><h3>{id === 'text' ? 'Room for your next thought' : `No ${CATEGORIES[id].label.toLowerCase()} yet`}</h3><p>{CATEGORIES[id].hint}</p>{id === 'text' && !desktopHistory && <button type="button" className="subtle-button" onClick={toggleSamples}>Explore with samples <Plus size={13} /></button>}</div>}
+                {categoryItems.length > 0 ? categoryItems.map((item) => <ItemCard item={item} key={item.id} onOpen={openOrPick} selected={selecting ? picked.has(item.id) : undefined} />) : <div className="empty-column"><span className="empty-icon"><Icon size={24} strokeWidth={1.1} /></span><h3>{id === 'text' ? 'Room for your next thought' : `No ${CATEGORIES[id].label.toLowerCase()} yet`}</h3><p>{CATEGORIES[id].hint}</p>{id === 'text' && !desktopHistory && <button type="button" className="subtle-button" onClick={toggleSamples}>Explore with samples <Plus size={13} /></button>}</div>}
               </div>
             </section>;
           })}
@@ -424,7 +461,7 @@ function App() {
         {!capture?.private && <label className="move-to"><span className="sr-only">Move to category</span><select aria-label="Move to category" value={selected.category} onChange={(event) => { const category = event.target.value as CategoryId; updateItem(selected.id, { category }).then(() => { setSelected({ ...selected, category }); setNotice(`Moved to ${CATEGORIES[category].label}.`); }).catch(() => setNotice('That didn’t work.')); }}>{CATEGORY_IDS.map((id) => <option key={id} value={id}>{CATEGORIES[id].label}</option>)}</select></label>}
         {!capture?.private && <button type="button" className="subtle-button" aria-pressed={selected.permanent === true} onClick={() => { const permanent = !selected.permanent; updateItem(selected.id, permanent ? { category: 'snippets', permanent } : { permanent }).then(() => { setSelected({ ...selected, permanent, category: permanent ? 'snippets' : selected.category }); setNotice(permanent ? 'Saved as a permanent snippet.' : 'No longer a permanent snippet.'); }).catch(() => setNotice('That didn’t work.')); }}>{selected.permanent ? 'Remove from snippets' : 'Save as snippet'}</button>}
         {!capture?.private && <button type="button" className="subtle-button" aria-pressed={selected.pinned === true} onClick={() => { const next = !selected.pinned; setPinned(selected.id, next).then(() => { setSelected({ ...selected, pinned: next }); setNotice(next ? 'Pinned. This item is always kept.' : 'Unpinned.'); }).catch(() => setNotice('That didn’t work.')); }}>{selected.pinned ? 'Unpin' : 'Pin'}</button>}
-        {!capture?.private && <button type="button" className="subtle-button danger" onClick={() => deleteItem(selected.id).then(() => { setSelected(null); setNotice('Item deleted.'); }).catch(() => setNotice('Couldn’t delete that item.'))}>Delete</button>}
+        {!capture?.private && <button type="button" className="subtle-button danger" onClick={() => deleteItem(selected.id).then(() => { const ids = [selected.id]; setSelected(null); afterDelete(ids, 1); }).catch(() => setNotice('Couldn’t delete that item.'))}>Delete</button>}
       </div> : <p className="dialog-note">Read-only sample. Nothing is copied, opened, or saved.</p>}</Dialog>}
 
       {settingsOpen && <Dialog title="Workspace settings" onClose={() => setSettingsOpen(false)}>

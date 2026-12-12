@@ -307,3 +307,13 @@ export async function editItemText(id: string, revision: number, text: string): 
   if (protocolVersion !== 1 || (next !== null && !count(next))) throw new Error('Edit could not be verified.');
   return next as number | null;
 }
+
+const bulk = async (command: string, ids: string[], extra: Record<string, unknown> = {}): Promise<number> => {
+  const result = await invoke<unknown>(command, { request: { protocolVersion: 1, ids, pinned: null, ...extra } });
+  if (!count(result)) throw new Error('Bulk result could not be verified.');
+  return result as number;
+};
+/** Delete items; restorable with undoDelete for a short window. */
+export const deleteItems = (ids: string[]) => bulk('delete_items', ids);
+export const undoDelete = (ids: string[]) => bulk('undo_delete', ids);
+export const pinItems = (ids: string[], pinned: boolean) => bulk('pin_items', ids, { pinned });

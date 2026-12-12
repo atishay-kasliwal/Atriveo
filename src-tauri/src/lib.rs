@@ -711,12 +711,94 @@ fn delete_item(
     if !valid_item_id(&request.id) {
         return Err("invalid item");
     }
+    // Undoable for a short window (see delete_items / undo_delete).
+    let ids = [request.id];
     history
-        .with_dataset(|dataset| dataset.delete(&request.id))
+        .with_dataset(|dataset| dataset.soft_delete(&ids, now_ms()))
         .ok_or("history unavailable")?
         .map_err(|_| "item could not be deleted")?;
     history.touch();
     Ok(true)
+}
+
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as i64)
+        .unwrap_or_default()
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct BulkRequest {
+    protocol_version: u16,
+    ids: Vec<String>,
+    /// For pin_items: the pinned state to set.
+    pinned: Option<bool>,
+}
+
+fn valid_ids(ids: &[String]) -> Result<(), &'static str> {
+    if ids.is_empty() || ids.len() > storage::history::MAX_BULK {
+        return Err("invalid selection");
+    }
+    if !ids.iter().all(|id| valid_item_id(id)) {
+        return Err("invalid item");
+    }
+    Ok(())
+}
+
+/// Delete several items (undoable for a short window). Returns the count.
+#[tauri::command]
+fn delete_items(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    request: BulkRequest,
+) -> Result<usize, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    valid_ids(&request.ids)?;
+    let count = history
+        .with_dataset(|dataset| dataset.soft_delete(&request.ids, now_ms()))
+        .ok_or("history unavailable")?
+        .map_err(|_| "items could not be deleted")?;
+    history.touch();
+    Ok(count)
+}
+
+/// Restore recently deleted items. Returns how many came back.
+#[tauri::command]
+fn undo_delete(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    request: BulkRequest,
+) -> Result<usize, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    valid_ids(&request.ids)?;
+    let count = history
+        .with_dataset(|dataset| dataset.undo_delete(&request.ids))
+        .ok_or("history unavailable")?
+        .map_err(|_| "items could not be restored")?;
+    history.touch();
+    Ok(count)
+}
+
+/// Pin or unpin several items. Returns the count.
+#[tauri::command]
+fn pin_items(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    request: BulkRequest,
+) -> Result<usize, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    valid_ids(&request.ids)?;
+    let pinned = request.pinned.ok_or("pinned state required")?;
+    let count = history
+        .with_dataset(|dataset| dataset.set_pinned_many(&request.ids, pinned, now_ms()))
+        .ok_or("history unavailable")?
+        .map_err(|_| "items could not be updated")?;
+    history.touch();
+    runtime.retention_changed();
+    Ok(count)
 }
 
 #[derive(Debug, Deserialize)]
@@ -925,7 +1007,10 @@ pub fn run() {
             item_thumbnail,
             update_item,
             item_files,
-            edit_item_text
+            edit_item_text,
+            delete_items,
+            undo_delete,
+            pin_items
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")

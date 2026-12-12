@@ -28,6 +28,9 @@
     "allow-item-thumbnail",
     "allow-update-item",
     "allow-item-files",
-    "allow-edit-item-text"
+    "allow-edit-item-text",
+    "allow-delete-items",
+    "allow-undo-delete",
+    "allow-pin-items"
   ]
 }

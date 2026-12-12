@@ -91,6 +91,14 @@ Item details list each file's name and folder with an availability state, checke
 
 Opening files or revealing them in the file manager, and optional managed copies (#47), remain open.
 
+## Bulk actions and undo (#58)
+
+- **Select** (header, desktop history only) turns card clicks into selection. A bar then offers **Pin**, **Unpin** and **Delete** for up to 500 items at once.
+- **Deleting** (single or bulk) hides items immediately: they leave lists, search and counts (schema v5, `deleted_at`). An **Undo** bar appears.
+- **Undo window:** deleted items can be restored for **10 minutes**. After that the retention pass, which runs every minute, deletes them permanently, attachment files included.
+- **A privacy purge bypasses undo** and removes deleted items at once, as `storage-security.md` requires.
+- **Duplicates and retention** ignore deleted items, so re-copying deleted content creates a fresh item.
+
 ## Editing text (#41)
 
 - **Editing:** **Edit** in item details replaces an item's plain text, in a single transaction that updates the text, the search index and the revision.
