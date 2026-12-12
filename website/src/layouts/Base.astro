@@ -1,0 +1,60 @@
+---
+import { site, links } from '../data/site.mjs';
+import '../styles/site.css';
+interface Props { title?: string; description?: string; noindex?: boolean; }
+const { title, description = site.description, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | Atriveo` : 'Atriveo | A quieter home for your clipboard';
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const measurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? site.measurementId;
+const verification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const path = Astro.url.pathname;
+const structured = { '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: 'Atriveo', description: 'An open-source clipboard workspace in early development for macOS and Windows.', codeRepository: site.repository, url: site.url, license: 'https://www.apache.org/licenses/LICENSE-2.0', programmingLanguage: ['Rust', 'TypeScript'] };
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f8f8f6" />
+    <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow'} />
+    <title>{fullTitle}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Atriveo" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site.url}/og.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${site.url}/og.png`} />
+    {verification && <meta name="google-site-verification" content={verification} />}
+    <script type="application/ld+json" set:html={JSON.stringify(structured).replaceAll('<', '\\u003c')} />
+  </head>
+  <body data-ga-id={measurementId} data-production-host="atriveo.com">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="wordmark" href="/" aria-label="Atriveo home"><svg viewBox="0 0 22 24" width="20" height="22" aria-hidden="true"><rect x="2" y="2" width="13" height="16" rx="3"/><rect x="7" y="7" width="13" height="16" rx="3"/></svg>Atriveo</a>
+      <nav class="desktop-nav" aria-label="Primary navigation"><a href="/#product" aria-current={path === '/' ? 'page' : undefined}>Product</a><a href="/contribute/" aria-current={path === '/contribute/' ? 'page' : undefined}>Contribute</a><a href="/roadmap/" aria-current={path === '/roadmap/' ? 'page' : undefined}>Roadmap</a></nav>
+      <a class="header-github" href={links.github} data-analytics="github_header"><span>View on GitHub</span></a>
+      <details class="mobile-nav"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="/#product">Product</a><a href="/contribute/">Contribute</a><a href="/roadmap/">Roadmap</a><a href={links.github} data-analytics="github_mobile">GitHub</a></nav></details>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="site-footer wrap"><div><a class="footer-name" href="/">Atriveo</a><p>Free, local, and built in the open.</p></div><nav aria-label="Footer navigation"><a href="/privacy/">Privacy</a><a href="/security/">Security</a><a href={links.license}>Apache-2.0</a><button type="button" data-open-consent>Analytics settings</button></nav><span class="footer-status">{site.status}</span></footer>
+    <aside class="consent-banner" id="consent-banner" aria-label="Optional website analytics" hidden><div><strong>A small choice, yours to make.</strong><p>Allow optional Google Analytics to help us understand this website? No clipboard content is collected. <a href="/privacy/">Privacy details</a></p></div><div class="consent-actions"><button type="button" class="button button-small button-quiet" data-consent="denied">No thanks</button><button type="button" class="button button-small" data-consent="granted">Allow analytics</button></div></aside>
+    <dialog class="consent-dialog" id="consent-dialog" aria-labelledby="consent-title"><div class="dialog-top"><h2 id="consent-title">Analytics settings</h2><button type="button" data-close-consent aria-label="Close analytics settings">Close</button></div><p>Essential site features work without analytics. If you opt in, Google receives basic website usage and connection information. We do not send clipboard content, search queries, URL query strings, or advertising consent.</p><p id="consent-current" role="status"></p><div class="consent-actions"><button type="button" class="button button-quiet" data-consent="denied">Keep analytics off</button><button type="button" class="button" data-consent="granted">Allow analytics</button></div><a class="text-link" href="/privacy/">Read the website privacy policy</a></dialog>
+    <span class="sr-only" id="site-status" role="status" aria-live="polite"></span>
+    <script>
+      import { initializeWebsite } from '../scripts/browser.mjs';
+      initializeWebsite();
+    </script>
+  </body>
+</html>
