@@ -127,7 +127,7 @@ test('restores saved layout and appearance, and saves changes through the core',
   await page.getByRole('button', { name: 'Minimize Colors category' }).click();
   await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
   await page.getByRole('switch', { name: 'Keep Atriveo running in the background' }).uncheck();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __savedSettings: unknown[] }).__savedSettings.at(-1))).toEqual({ appearance: 'dark', expandedCategories: ['text'], keepRunningInBackground: false, captureEnabled: false, columnWidths: {} });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __savedSettings: unknown[] }).__savedSettings.at(-1))).toEqual({ appearance: 'dark', expandedCategories: ['text'], keepRunningInBackground: false, captureEnabled: false, columnWidths: {}, layoutPresets: [] });
   await expect(page.getByRole('dialog')).toContainText('saved on this device');
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
 });
@@ -697,4 +697,24 @@ test('right-click and the keyboard open a context menu with item actions', async
   const recorded = await calls(page);
   expect(recorded).toContainEqual(['copy_item', '0'.repeat(31) + '1']);
   expect(recorded).toContainEqual(['delete_item', '0'.repeat(31) + '1']);
+});
+
+test('layouts can be saved, applied and deleted', async ({ page }) => {
+  await mockDesktop(page, 'saved', { appearance: 'system', expandedCategories: ['text', 'code'], keepRunningInBackground: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  const layouts = page.getByRole('region', { name: 'Layouts' });
+  await layouts.getByRole('textbox', { name: 'Layout name' }).fill('Writing');
+  await layouts.getByRole('button', { name: 'Save current layout' }).click();
+  await expect(layouts.getByRole('listitem')).toContainText('Writing');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Restore Colors category' }).click();
+  await expect(page.locator('.category-column')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  await layouts.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.locator('.category-column')).toHaveCount(2);
+  const saved = () => page.evaluate(() => (window as unknown as { __savedSettings: { layoutPresets: unknown[]; expandedCategories: string[] }[] }).__savedSettings.at(-1));
+  await expect.poll(async () => (await saved())?.layoutPresets).toEqual([{ name: 'Writing', expandedCategories: ['text', 'code'], columnWidths: {} }]);
+  await layouts.getByRole('button', { name: 'Delete layout Writing' }).click();
+  await expect.poll(async () => (await saved())?.layoutPresets).toEqual([]);
 });

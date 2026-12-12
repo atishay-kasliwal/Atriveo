@@ -21,6 +21,10 @@ The webview never receives a filesystem path. The `read_settings` and `save_sett
 - **Width:** drag a column's right edge to resize it (200–800 px). With the handle focused, use ← / → (20 px steps). **Double-click**, Enter or Delete resets it to automatic.
 - **Storage:** custom widths are saved as `columnWidths` in `settings.json`. They are layout only, with no content and no exclusions. Unknown categories or out-of-range widths are rejected, and older files without widths still load.
 
+## Layouts (#51)
+
+*Settings → Layouts* saves the current columns, with their order and widths, under a name (up to 10 layouts, names unique and up to 40 characters). **Apply** restores a layout, and **×** deletes it. Layouts are stored as `layoutPresets` in `settings.json` and validated like the live layout. Narrow windows keep the single horizontal row with horizontal scrolling, as covered by the foundation tests.
+
 ## Settings states
 
 | State | When | Behavior |

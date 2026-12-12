@@ -11,6 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 pub const SETTINGS_FILE: &str = "settings.json";
 pub const MIN_COLUMN_WIDTH: u16 = 200;
 pub const MAX_COLUMN_WIDTH: u16 = 800;
+pub const MAX_PRESETS: usize = 10;
 const SETTINGS_VERSION: u16 = 1;
 const MAX_SETTINGS_BYTES: u64 = 64 * 1024;
 pub const CATEGORY_IDS: [&str; 7] = [
@@ -38,6 +39,18 @@ pub struct Settings {
     /// Custom column widths in pixels by category (#50); missing = automatic.
     #[serde(default)]
     pub column_widths: std::collections::BTreeMap<String, u16>,
+    /// Named layouts the user saved (#51), at most [`MAX_PRESETS`].
+    #[serde(default)]
+    pub layout_presets: Vec<LayoutPreset>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct LayoutPreset {
+    pub name: String,
+    pub expanded_categories: Vec<String>,
+    #[serde(default)]
+    pub column_widths: std::collections::BTreeMap<String, u16>,
 }
 
 impl Default for Settings {
@@ -50,34 +63,58 @@ impl Default for Settings {
             keep_running_in_background: true,
             capture_enabled: false,
             column_widths: std::collections::BTreeMap::new(),
+            layout_presets: Vec::new(),
         }
     }
 }
 
 impl Settings {
     pub fn validate(&self) -> Result<(), &'static str> {
-        let ids = &self.expanded_categories;
-        if ids.is_empty() || ids.len() > CATEGORY_IDS.len() {
-            return Err("invalid category count");
+        validate_layout(&self.expanded_categories, &self.column_widths)?;
+        if self.layout_presets.len() > MAX_PRESETS {
+            return Err("too many layouts");
         }
-        for (index, id) in ids.iter().enumerate() {
-            if !CATEGORY_IDS.contains(&id.as_str()) {
-                return Err("unknown category");
+        for (index, preset) in self.layout_presets.iter().enumerate() {
+            let name = preset.name.trim();
+            if name.is_empty() || name.chars().count() > 40 || name.chars().any(char::is_control) {
+                return Err("invalid layout name");
             }
-            if ids[..index].contains(id) {
-                return Err("duplicate category");
+            if self.layout_presets[..index]
+                .iter()
+                .any(|other| other.name.trim().eq_ignore_ascii_case(name))
+            {
+                return Err("duplicate layout name");
             }
-        }
-        for (category, width) in &self.column_widths {
-            if !CATEGORY_IDS.contains(&category.as_str()) {
-                return Err("unknown category width");
-            }
-            if !(MIN_COLUMN_WIDTH..=MAX_COLUMN_WIDTH).contains(width) {
-                return Err("column width out of range");
-            }
+            validate_layout(&preset.expanded_categories, &preset.column_widths)?;
         }
         Ok(())
     }
+}
+
+fn validate_layout(
+    ids: &[String],
+    column_widths: &std::collections::BTreeMap<String, u16>,
+) -> Result<(), &'static str> {
+    if ids.is_empty() || ids.len() > CATEGORY_IDS.len() {
+        return Err("invalid category count");
+    }
+    for (index, id) in ids.iter().enumerate() {
+        if !CATEGORY_IDS.contains(&id.as_str()) {
+            return Err("unknown category");
+        }
+        if ids[..index].contains(id) {
+            return Err("duplicate category");
+        }
+    }
+    for (category, width) in column_widths {
+        if !CATEGORY_IDS.contains(&category.as_str()) {
+            return Err("unknown category width");
+        }
+        if !(MIN_COLUMN_WIDTH..=MAX_COLUMN_WIDTH).contains(width) {
+            return Err("column width out of range");
+        }
+    }
+    Ok(())
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -91,6 +128,8 @@ struct SettingsFile {
     capture_enabled: bool,
     #[serde(default)]
     column_widths: std::collections::BTreeMap<String, u16>,
+    #[serde(default)]
+    layout_presets: Vec<LayoutPreset>,
 }
 
 /// Content-free description of where preferences stand. Never includes a path.
@@ -192,6 +231,7 @@ fn parse(bytes: &[u8]) -> Option<Settings> {
         keep_running_in_background: file.keep_running_in_background,
         capture_enabled: file.capture_enabled,
         column_widths: file.column_widths,
+        layout_presets: file.layout_presets,
     };
     settings.validate().ok()?;
     Some(settings)
@@ -224,6 +264,7 @@ pub fn save(dir: &Path, settings: &Settings) -> std::io::Result<()> {
         keep_running_in_background: settings.keep_running_in_background,
         capture_enabled: settings.capture_enabled,
         column_widths: settings.column_widths.clone(),
+        layout_presets: settings.layout_presets.clone(),
     };
     let bytes = serde_json::to_vec_pretty(&file).map_err(std::io::Error::other)?;
     let temporary = dir.join(format!("{SETTINGS_FILE}.tmp"));
@@ -267,6 +308,7 @@ mod tests {
             keep_running_in_background: false,
             capture_enabled: true,
             column_widths: [("text".to_string(), 320u16)].into_iter().collect(),
+            layout_presets: Vec::new(),
         }
     }
 
@@ -360,6 +402,41 @@ mod tests {
         )
         .unwrap();
         assert!(load(Some(&dir.0)).0.column_widths.is_empty());
+    }
+
+    #[test]
+    fn layout_presets_are_validated_and_saved() {
+        let dir = TempDir::new("presets");
+        let store = SettingsStore::open(Some(dir.0.clone()));
+        let preset = |name: &str, ids: &[&str]| LayoutPreset {
+            name: name.into(),
+            expanded_categories: ids.iter().map(|id| id.to_string()).collect(),
+            column_widths: Default::default(),
+        };
+        let next = Settings {
+            layout_presets: vec![
+                preset("Writing", &["text", "snippets"]),
+                preset("Design", &["colors", "images"]),
+            ],
+            ..Settings::default()
+        };
+        store.update(next.clone()).unwrap();
+        assert_eq!(load(Some(&dir.0)).0.layout_presets, next.layout_presets);
+        for bad in [
+            vec![preset("", &["text"])],
+            vec![preset("Same", &["text"]), preset("same", &["code"])],
+            vec![preset("Bad", &["vault"])],
+            vec![preset("Empty", &[])],
+            (0..11)
+                .map(|n| preset(&format!("P{n}"), &["text"]))
+                .collect(),
+        ] {
+            let settings = Settings {
+                layout_presets: bad,
+                ..Settings::default()
+            };
+            assert!(store.update(settings).is_err());
+        }
     }
 
     #[test]

@@ -1182,6 +1182,6 @@ mod tests {
         .unwrap();
         assert_eq!(value["storage"], "firstRun");
         assert_eq!(value.as_object().unwrap().len(), 3);
-        assert_eq!(value["settings"].as_object().unwrap().len(), 5);
+        assert_eq!(value["settings"].as_object().unwrap().len(), 6);
     }
 }
