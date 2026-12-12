@@ -4,6 +4,9 @@ fn main() {
             "foundation_status",
             "read_settings",
             "save_settings",
+            "history_status",
+            "delete_all_history",
+            "set_aside_history",
         ]),
     ))
     .expect("unable to validate the Atriveo desktop configuration");

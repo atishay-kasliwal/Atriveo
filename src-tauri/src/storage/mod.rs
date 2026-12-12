@@ -14,6 +14,7 @@ pub mod keys;
 pub mod keystore;
 pub mod recovery;
 pub mod schema;
+pub mod service;
 
 /// Content-free storage errors. Messages never include payloads, paths or keys.
 #[derive(Debug, thiserror::Error)]

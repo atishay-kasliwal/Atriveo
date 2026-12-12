@@ -150,3 +150,7 @@ kbd { display: inline-flex; align-items: center; justify-content: center; gap: 3
 .switch input:checked + span[aria-hidden] { background: var(--focus); }
 .switch input:checked + span[aria-hidden]::after { transform: translateX(16px); }
 .switch input:focus-visible + span[aria-hidden] { box-shadow: 0 0 0 2px var(--focus-halo); }
+.history-section { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.history-actions { display: flex; flex-shrink: 0; gap: 8px; }
+.history-warning { margin-top: 6px; color: var(--warning); }
+.subtle-button.danger { color: var(--warning); }

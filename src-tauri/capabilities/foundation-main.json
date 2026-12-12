@@ -1,13 +1,16 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "foundation-main",
-  "description": "Foundation status and validated workspace preferences in the bundled main window; no clipboard, arbitrary files, shell, network or database access.",
+  "description": "Foundation status, validated preferences and encrypted-history status and maintenance in the bundled main window; no clipboard, arbitrary files, shell, network or database access from the webview.",
   "windows": [
     "main"
   ],
   "permissions": [
     "allow-foundation-status",
     "allow-read-settings",
-    "allow-save-settings"
+    "allow-save-settings",
+    "allow-history-status",
+    "allow-delete-all-history",
+    "allow-set-aside-history"
   ]
 }

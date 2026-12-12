@@ -160,3 +160,58 @@ test('the browser preview has no background setting and says preferences reset',
   await expect(page.getByRole('dialog')).toContainText('reset when this preview reloads');
   await expect(page.getByRole('switch')).toHaveCount(0);
 });
+
+async function mockHistory(page: import('@playwright/test').Page, initial: Record<string, unknown>) {
+  await page.addInitScript((initial) => {
+    const calls: unknown[] = [];
+    let current = { protocolVersion: 1, encrypted: true, ...initial };
+    (window as unknown as { __historyCalls: unknown[] }).__historyCalls = calls;
+    const status = { protocolVersion: 1, mode: 'foundation', clipboardAccess: false, persistentPayloads: false, externalProcessing: false, appVersion: '0.1.0', platform: 'macos' };
+    const settings = { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true };
+    Object.defineProperty(window, '__TAURI_INTERNALS__', { value: { invoke: async (command: string, args: { request: Record<string, unknown> }) => {
+      if (command === 'foundation_status') return status;
+      if (command === 'read_settings') return { protocolVersion: 1, settings, storage: 'saved' };
+      if (command === 'history_status') return current;
+      if (command === 'delete_all_history') { calls.push([command, args.request]); current = { ...current, itemCount: 0 }; return current; }
+      if (command === 'set_aside_history') { calls.push([command, args.request]); current = { ...current, health: 'created', itemCount: 0 }; return current; }
+      throw new Error(`Unexpected command ${command}`);
+    } } });
+    Object.defineProperty(window, 'isTauri', { value: true });
+  }, initial);
+}
+
+test('shows encrypted history and deletes it only after confirmation', async ({ page }) => {
+  await mockHistory(page, { health: 'ready', itemCount: 3 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  const section = page.getByRole('region', { name: 'History storage' });
+  await expect(section).toContainText('Encrypted on this device · 3 items');
+  await section.getByRole('button', { name: 'Delete all history' }).click();
+  await expect(section).toContainText('permanently deleted');
+  await section.getByRole('button', { name: 'Cancel' }).click();
+  expect(await page.evaluate(() => (window as unknown as { __historyCalls: unknown[] }).__historyCalls.length)).toBe(0);
+  await section.getByRole('button', { name: 'Delete all history' }).click();
+  await section.getByRole('button', { name: 'Delete everything' }).click();
+  await expect(section).toContainText('0 items');
+  expect(await page.evaluate(() => (window as unknown as { __historyCalls: unknown[] }).__historyCalls)).toEqual([['delete_all_history', { protocolVersion: 1, confirmation: 'delete-all-history' }]]);
+});
+
+test('unreadable history offers set aside, never deletion', async ({ page }) => {
+  await mockHistory(page, { health: 'keysMissing', itemCount: null });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  const section = page.getByRole('region', { name: 'History storage' });
+  await expect(section).toContainText('key is missing. It has not been changed.');
+  await expect(section.getByRole('button', { name: 'Delete all history' })).toHaveCount(0);
+  await section.getByRole('button', { name: 'Set aside and start fresh' }).click();
+  await expect(section).toContainText('Nothing is deleted.');
+  await section.getByRole('button', { name: 'Set aside' }).click();
+  await expect(section).toContainText('Encrypted on this device · 0 items');
+});
+
+test('an unverifiable history status is shown as unavailable', async ({ page }) => {
+  await mockHistory(page, { health: 'something-else', itemCount: 1 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'History storage' })).toContainText('unavailable on this device');
+});
