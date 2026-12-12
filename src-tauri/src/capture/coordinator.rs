@@ -16,7 +16,22 @@ use super::policy::{self, CapturePolicy, Decision, SkipReason};
 use super::{Clipboard, ClipboardError, Snapshot};
 use crate::storage::StorageError;
 use crate::storage::history::{Dataset, NewItem, NewRepresentation};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
+use zeroize::Zeroizing;
+
+/// Most items a private session keeps (oldest are dropped).
+pub const PRIVATE_LIMIT: usize = 50;
+const PRIVATE_TEXT_LIMIT: usize = 256 * 1024;
+
+/// A copy made during a private session. Lives only in memory; its text is
+/// wiped when the item is dropped.
+pub struct PrivateItem {
+    pub id: String,
+    pub category: crate::storage::history::Category,
+    pub text: Option<Zeroizing<String>>,
+    pub formats: Vec<String>,
+    pub at: i64,
+}
 
 const STABLE_READ_ATTEMPTS: usize = 3;
 
@@ -31,6 +46,8 @@ pub enum State {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Outcome {
     NoChange,
+    /// Kept in the private session (memory only), never stored.
+    KeptPrivately(String),
     Stored(String),
     Refreshed(String),
     Skipped(SkipReason),
@@ -61,6 +78,8 @@ pub struct Coordinator<C: Clipboard> {
     /// Distinct recent source apps, newest first, in memory only, so the
     /// user can pick one to exclude. Never persisted or logged.
     pub recent_sources: Vec<String>,
+    /// `Some` while a private session is active.
+    private: Option<VecDeque<PrivateItem>>,
 }
 
 impl<C: Clipboard> Coordinator<C> {
@@ -73,6 +92,7 @@ impl<C: Clipboard> Coordinator<C> {
             own_writes: Vec::new(),
             counters: Counters::default(),
             recent_sources: Vec::new(),
+            private: None,
         }
     }
 
@@ -116,6 +136,24 @@ impl<C: Clipboard> Coordinator<C> {
             }
             self.state = State::On;
         }
+    }
+
+    /// Start or end a private session. Ending it drops (and wipes) every
+    /// private item; nothing from the session is ever persisted.
+    pub fn set_private(&mut self, on: bool) {
+        match (on, self.private.is_some()) {
+            (true, false) => self.private = Some(VecDeque::new()),
+            (false, true) => self.private = None,
+            _ => {}
+        }
+    }
+
+    pub fn is_private(&self) -> bool {
+        self.private.is_some()
+    }
+
+    pub fn private_items(&self) -> impl Iterator<Item = &PrivateItem> {
+        self.private.iter().flatten()
     }
 
     pub fn set_policy(&mut self, policy: CapturePolicy) {
@@ -176,7 +214,11 @@ impl<C: Clipboard> Coordinator<C> {
             self.recent_sources.truncate(8);
         }
 
-        let outcome = self.store(dataset, &snapshot, generation, now);
+        let outcome = if self.private.is_some() {
+            self.keep_privately(&snapshot, now)
+        } else {
+            self.store(dataset, &snapshot, generation, now)
+        };
         match &outcome {
             Outcome::Stored(_) | Outcome::Refreshed(_) => self.counters.stored += 1,
             Outcome::Skipped(reason) => {
@@ -202,6 +244,42 @@ impl<C: Clipboard> Coordinator<C> {
         }
         self.last_sequence = Some(sequence);
         Ok(None)
+    }
+
+    fn keep_privately(&mut self, snapshot: &Snapshot, now: i64) -> Outcome {
+        let category = match policy::evaluate(snapshot, &self.policy) {
+            Decision::Store { category, .. } => category,
+            Decision::Skip(reason) => return Outcome::Skipped(reason),
+        };
+        let Ok(id) = crate::storage::blobstore::new_id() else {
+            return Outcome::Failed;
+        };
+        let text = snapshot
+            .representations
+            .iter()
+            .find(|r| r.format == "text/plain" || r.format == "text/uri-list")
+            .map(|r| {
+                let end = r.data.len().min(PRIVATE_TEXT_LIMIT);
+                Zeroizing::new(String::from_utf8_lossy(&r.data[..end]).into_owned())
+            });
+        let formats = snapshot
+            .representations
+            .iter()
+            .filter(|r| policy::SUPPORTED_FORMATS.contains(&r.format.as_str()))
+            .map(|r| r.format.clone())
+            .collect();
+        let Some(items) = self.private.as_mut() else {
+            return Outcome::Failed;
+        };
+        items.push_front(PrivateItem {
+            id: id.clone(),
+            category,
+            text,
+            formats,
+            at: now,
+        });
+        items.truncate(PRIVATE_LIMIT);
+        Outcome::KeptPrivately(id)
     }
 
     fn store(&self, dataset: &Dataset, snapshot: &Snapshot, generation: u64, now: i64) -> Outcome {
@@ -458,6 +536,51 @@ pub mod tests {
             Outcome::Superseded
         );
         assert_eq!(f.dataset.count().unwrap(), 0);
+    }
+
+    #[test]
+    fn a_private_session_keeps_copies_in_memory_only_and_forgets_them() {
+        let f = fixture("private");
+        let mut c = Coordinator::new(FakeClipboard::default(), policy());
+        c.start();
+        c.clipboard.copy("saved normally");
+        assert!(matches!(c.poll(&f.dataset, 1), Outcome::Stored(_)));
+        c.set_private(true);
+        c.clipboard.copy("ATRIVEO-SYNTHETIC-PRIVATE-MARKER");
+        assert!(matches!(c.poll(&f.dataset, 2), Outcome::KeptPrivately(_)));
+        // Privacy rules still apply inside a private session.
+        c.clipboard
+            .copy(&crate::capture::policy::tests::synthetic_secrets()[0]);
+        assert_eq!(
+            c.poll(&f.dataset, 3),
+            Outcome::Skipped(SkipReason::LikelySecret)
+        );
+        assert_eq!(c.private_items().count(), 1);
+        assert_eq!(
+            f.dataset.count().unwrap(),
+            1,
+            "nothing from the session was stored"
+        );
+        let on_disk = std::fs::read_dir(&f.root).unwrap().any(|entry| {
+            std::fs::read(entry.unwrap().path())
+                .map(|bytes| bytes.windows(16).any(|w| w == b"ATRIVEO-SYNTHETI"))
+                .unwrap_or(false)
+        });
+        assert!(!on_disk);
+        for n in 0..PRIVATE_LIMIT + 5 {
+            c.clipboard.copy(&format!("private {n}"));
+            c.poll(&f.dataset, 10 + n as i64);
+        }
+        assert_eq!(c.private_items().count(), PRIVATE_LIMIT, "bounded");
+        c.set_private(false);
+        assert_eq!(
+            c.private_items().count(),
+            0,
+            "ending the session forgets everything"
+        );
+        c.clipboard.copy("after the session");
+        assert!(matches!(c.poll(&f.dataset, 100), Outcome::Stored(_)));
+        assert_eq!(f.dataset.count().unwrap(), 2);
     }
 
     #[test]

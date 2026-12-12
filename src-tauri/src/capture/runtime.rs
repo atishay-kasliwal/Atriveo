@@ -38,10 +38,26 @@ pub struct CaptureStatus {
     pub skipped: u64,
     /// Changes whenever history changes; the UI refetches when it does.
     pub history_revision: u64,
+    /// A private session is active: copies stay in memory, never stored.
+    pub private: bool,
+    pub private_count: u64,
+}
+
+/// A private-session item for display (memory only).
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PrivateView {
+    pub id: String,
+    pub category: &'static str,
+    pub preview: Option<String>,
+    pub formats: Vec<String>,
+    pub updated_at: i64,
 }
 
 enum Request {
     Copy(String, Sender<bool>),
+    PrivateItems(Sender<Vec<PrivateView>>),
+    PrivateText(String, Sender<Option<String>>),
 }
 
 pub struct CaptureRuntime {
@@ -49,6 +65,7 @@ pub struct CaptureRuntime {
     paused: AtomicBool,
     /// Set when exclusions change; the thread reloads them from history.
     policy_dirty: AtomicBool,
+    private: AtomicBool,
     recent_sources: Mutex<Vec<String>>,
     status: Mutex<CaptureStatus>,
     requests: Mutex<Sender<Request>>,
@@ -73,12 +90,15 @@ impl CaptureRuntime {
             enabled: AtomicBool::new(enabled),
             paused: AtomicBool::new(false),
             policy_dirty: AtomicBool::new(true),
+            private: AtomicBool::new(false),
             recent_sources: Mutex::new(Vec::new()),
             status: Mutex::new(CaptureStatus {
                 state: CaptureState::Off,
                 stored: 0,
                 skipped: 0,
                 history_revision: history.revision(),
+                private: false,
+                private_count: 0,
             }),
             requests: Mutex::new(sender),
         });
@@ -95,6 +115,29 @@ impl CaptureRuntime {
         if !enabled {
             self.paused.store(false, Ordering::SeqCst);
         }
+    }
+
+    /// Start or end a private session (never persisted across restarts).
+    pub fn set_private(&self, private: bool) {
+        self.private.store(private, Ordering::SeqCst);
+    }
+
+    fn ask<T>(&self, make: impl FnOnce(Sender<T>) -> Request) -> Option<T> {
+        let (reply, answer) = mpsc::channel();
+        self.requests
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .send(make(reply))
+            .ok()?;
+        answer.recv_timeout(Duration::from_secs(2)).ok()
+    }
+
+    pub fn private_items(&self) -> Vec<PrivateView> {
+        self.ask(Request::PrivateItems).unwrap_or_default()
+    }
+
+    pub fn private_text(&self, id: String) -> Option<String> {
+        self.ask(|reply| Request::PrivateText(id, reply)).flatten()
     }
 
     pub fn set_paused(&self, paused: bool) {
@@ -129,13 +172,8 @@ impl CaptureRuntime {
         sent && answer.recv_timeout(Duration::from_secs(2)).unwrap_or(false)
     }
 
-    fn publish(&self, state: CaptureState, coordinator_stored: u64, skipped: u64, revision: u64) {
-        *self.status.lock().unwrap_or_else(|p| p.into_inner()) = CaptureStatus {
-            state,
-            stored: coordinator_stored,
-            skipped,
-            history_revision: revision,
-        };
+    fn publish(&self, status: CaptureStatus) {
+        *self.status.lock().unwrap_or_else(|p| p.into_inner()) = status;
     }
 
     fn run<C: Clipboard>(
@@ -155,8 +193,42 @@ impl CaptureRuntime {
         let mut interval = IDLE;
         let mut denied_ticks = 0u32;
         loop {
-            while let Ok(Request::Copy(text, reply)) = requests.try_recv() {
-                let _ = reply.send(coordinator.write_text(&text).is_ok());
+            let mut changed = false;
+            while let Ok(request) = requests.try_recv() {
+                match request {
+                    Request::Copy(text, reply) => {
+                        let _ = reply.send(coordinator.write_text(&text).is_ok());
+                    }
+                    Request::PrivateItems(reply) => {
+                        let items = coordinator
+                            .private_items()
+                            .map(|item| PrivateView {
+                                id: item.id.clone(),
+                                category: item.category.as_str(),
+                                preview: item.text.as_ref().map(|t| t.chars().take(240).collect()),
+                                formats: item.formats.clone(),
+                                updated_at: item.at,
+                            })
+                            .collect();
+                        let _ = reply.send(items);
+                    }
+                    Request::PrivateText(id, reply) => {
+                        let text = coordinator
+                            .private_items()
+                            .find(|item| item.id == id)
+                            .and_then(|item| item.text.as_ref().map(|t| t.as_str().to_owned()));
+                        let _ = reply.send(text);
+                    }
+                }
+            }
+            let private = self.private.load(Ordering::SeqCst);
+            if private != coordinator.is_private() {
+                if private {
+                    // Barrier: nothing that started before can publish.
+                    history.with_dataset(|dataset| dataset.advance_generation());
+                }
+                coordinator.set_private(private);
+                changed = true;
             }
             if self.policy_dirty.swap(false, Ordering::SeqCst) {
                 let excluded = history
@@ -197,12 +269,13 @@ impl CaptureRuntime {
                 coordinator.resume();
             }
 
-            let mut changed = false;
             let policy_ready = !self.policy_dirty.load(Ordering::SeqCst);
             if coordinator.state() == State::On && policy_ready {
                 let outcome = history.with_dataset(|dataset| coordinator.poll(dataset, now_ms()));
                 match outcome {
-                    Some(Outcome::Stored(_) | Outcome::Refreshed(_)) => {
+                    Some(
+                        Outcome::Stored(_) | Outcome::Refreshed(_) | Outcome::KeptPrivately(_),
+                    ) => {
                         history.touch();
                         changed = true;
                     }
@@ -224,12 +297,14 @@ impl CaptureRuntime {
                 .lock()
                 .unwrap_or_else(|p| p.into_inner()) = coordinator.recent_sources.clone();
             let skipped = coordinator.counters.skipped.values().sum();
-            self.publish(
+            self.publish(CaptureStatus {
                 state,
-                coordinator.counters.stored,
+                stored: coordinator.counters.stored,
                 skipped,
-                history.revision(),
-            );
+                history_revision: history.revision(),
+                private: coordinator.is_private(),
+                private_count: coordinator.private_items().count() as u64,
+            });
             interval = if changed {
                 FAST
             } else {

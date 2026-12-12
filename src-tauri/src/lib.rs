@@ -110,6 +110,7 @@ struct SetCaptureRequest {
     protocol_version: u16,
     enabled: Option<bool>,
     paused: Option<bool>,
+    private: Option<bool>,
 }
 
 #[derive(Debug, Serialize)]
@@ -158,6 +159,9 @@ fn set_capture(
     }
     if let Some(paused) = request.paused {
         runtime.set_paused(paused);
+    }
+    if let Some(private) = request.private {
+        runtime.set_private(private);
     }
     Ok(capture_response(runtime.status()))
 }
@@ -376,6 +380,58 @@ fn set_exclusion(
     exclusions_response(&history, &runtime)
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PrivateListResponse {
+    protocol_version: u16,
+    items: Vec<capture::runtime::PrivateView>,
+}
+
+/// Items from the current private session (memory only).
+#[tauri::command]
+fn list_private(
+    window: tauri::WebviewWindow,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    request: ProtocolOnly,
+) -> Result<PrivateListResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    Ok(PrivateListResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        items: runtime.private_items(),
+    })
+}
+
+#[tauri::command]
+fn read_private_text(
+    window: tauri::WebviewWindow,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    request: ItemRequest,
+) -> Result<ItemTextResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !valid_item_id(&request.id) {
+        return Err("invalid item");
+    }
+    Ok(ItemTextResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        text: runtime.private_text(request.id),
+        truncated: false,
+    })
+}
+
+#[tauri::command]
+fn copy_private(
+    window: tauri::WebviewWindow,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    request: ItemRequest,
+) -> Result<bool, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !valid_item_id(&request.id) {
+        return Err("invalid item");
+    }
+    let text = runtime.private_text(request.id).ok_or("item is gone")?;
+    Ok(runtime.copy(text))
+}
+
 #[tauri::command]
 fn delete_item(
     window: tauri::WebviewWindow,
@@ -591,7 +647,10 @@ pub fn run() {
             copy_item,
             delete_item,
             list_exclusions,
-            set_exclusion
+            set_exclusion,
+            list_private,
+            read_private_text,
+            copy_private
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")

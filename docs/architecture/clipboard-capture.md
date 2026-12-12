@@ -66,7 +66,14 @@ New commands each check the caller and protocol on every call: `capture_status`,
   - The suggestions are kept only in memory and never saved.
 - **When changes apply:** the capture thread reloads exclusions before the next capture. It does not capture at all until exclusions have loaded once after start.
 - **Matching:** case-insensitive.
-- **Not done yet:** private sessions, where content stays in memory and is cleared on exit, remain open in #61.
+
+## Private sessions (#61)
+
+- **Starting one:** **Private session** (next to Pause) starts a session. Starting it advances the privacy generation, so no write that began earlier can publish.
+- **During the session:** copies are still filtered by the same rules (markers, exclusions, secret screening). Accepted copies are kept **only in memory**, at most 50 and up to 256 KB of text each, and never written to the encrypted history or anywhere else.
+- **What the user sees:** the workspace shows only session items, marked "Private, not saved", under a *Private session* banner. Items can be viewed and copied (without being captured again) but not saved.
+- **Ending it:** **End private session**, or quitting the app, drops every session item. Text is held in zeroizing buffers that are wiped on drop. Swap or crash dumps can't be controlled, as `system-design.md` notes.
+- **After a restart:** private mode is never remembered; capture starts in normal mode.
 
 **Source app is evidence, not proof.** The frontmost app can differ from the app that copied. App exclusions are best effort, and this limitation must be shown in the exclusions UI (#61).
 

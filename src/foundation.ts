@@ -122,6 +122,8 @@ export interface CaptureStatus {
   skipped: number;
   historyRevision: number;
   platform: string;
+  private: boolean;
+  privateCount: number;
 }
 
 const CAPTURE_STATES: readonly string[] = ['off', 'on', 'paused', 'permissionNeeded', 'historyUnavailable'];
@@ -130,10 +132,11 @@ const count = (value: unknown) => typeof value === 'number' && Number.isSafeInte
 function verifyCapture(result: unknown): CaptureStatus {
   const fail = () => { throw new Error('Capture status could not be verified.'); };
   if (typeof result !== 'object' || result === null) return fail();
-  const { protocolVersion, state, stored, skipped, historyRevision, platform } = result as Record<string, unknown>;
+  const { protocolVersion, state, stored, skipped, historyRevision, platform, private: isPrivate, privateCount } = result as Record<string, unknown>;
   if (protocolVersion !== 1 || typeof state !== 'string' || !CAPTURE_STATES.includes(state)) return fail();
   if (!count(stored) || !count(skipped) || !count(historyRevision) || typeof platform !== 'string') return fail();
-  return { state: state as CaptureState, stored: stored as number, skipped: skipped as number, historyRevision: historyRevision as number, platform: platform as string };
+  if (typeof isPrivate !== 'boolean' || !count(privateCount)) return fail();
+  return { state: state as CaptureState, stored: stored as number, skipped: skipped as number, historyRevision: historyRevision as number, platform: platform as string, private: isPrivate, privateCount: privateCount as number };
 }
 
 export async function readCaptureStatus(): Promise<CaptureStatus | null> {
@@ -141,8 +144,25 @@ export async function readCaptureStatus(): Promise<CaptureStatus | null> {
   return verifyCapture(await invoke<unknown>('capture_status', { request: { protocolVersion: 1 } }));
 }
 
-export async function setCapture(change: { enabled?: boolean; paused?: boolean }): Promise<CaptureStatus> {
-  return verifyCapture(await invoke<unknown>('set_capture', { request: { protocolVersion: 1, enabled: change.enabled ?? null, paused: change.paused ?? null } }));
+export async function setCapture(change: { enabled?: boolean; paused?: boolean; private?: boolean }): Promise<CaptureStatus> {
+  return verifyCapture(await invoke<unknown>('set_capture', { request: { protocolVersion: 1, enabled: change.enabled ?? null, paused: change.paused ?? null, private: change.private ?? null } }));
+}
+
+/** Items from the current private session; they exist only in memory. */
+export async function listPrivate(): Promise<HistoryItem[]> {
+  const items = verifyItems(await invoke<unknown>('list_private', { request: { protocolVersion: 1 } }));
+  return items;
+}
+
+export async function readPrivateText(id: string): Promise<{ text: string | null; truncated: boolean }> {
+  const result = await invoke<unknown>('read_private_text', { request: { protocolVersion: 1, id } });
+  const { protocolVersion, text, truncated } = (result ?? {}) as Record<string, unknown>;
+  if (protocolVersion !== 1 || (text !== null && typeof text !== 'string') || typeof truncated !== 'boolean') throw new Error('Item could not be verified.');
+  return { text: text as string | null, truncated };
+}
+
+export async function copyPrivate(id: string): Promise<boolean> {
+  return (await invoke<unknown>('copy_private', { request: { protocolVersion: 1, id } })) === true;
 }
 
 export interface HistoryItem {
@@ -168,8 +188,8 @@ function verifyItems(result: unknown): HistoryItem[] {
     if (!(CATEGORY_IDS as readonly unknown[]).includes(category)) return fail();
     if (preview !== null && typeof preview !== 'string') return fail();
     if (!Array.isArray(formats) || !formats.every((f) => typeof f === 'string')) return fail();
-    if (!count(updatedAt) || typeof pinned !== 'boolean') return fail();
-    return { id, category: category as CategoryId, preview: preview as string | null, formats: formats as string[], updatedAt: updatedAt as number, pinned };
+    if (!count(updatedAt) || (pinned !== undefined && typeof pinned !== 'boolean')) return fail();
+    return { id, category: category as CategoryId, preview: preview as string | null, formats: formats as string[], updatedAt: updatedAt as number, pinned: pinned === true };
   });
 }
 

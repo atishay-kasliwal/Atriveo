@@ -226,7 +226,8 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
       { id: id(2), category: 'links', preview: 'https://example.org/review', formats: ['text/plain'], updatedAt: Date.now() - 120_000, pinned: false },
     ];
     let revision = 1;
-    let capture = { protocolVersion: 1, state: options.captureEnabled ? (options.captureState ?? 'on') : 'off', stored: 0, skipped: 0, historyRevision: revision, platform: 'macos' };
+    let capture = { protocolVersion: 1, state: options.captureEnabled ? (options.captureState ?? 'on') : 'off', stored: 0, skipped: 0, historyRevision: revision, platform: 'macos', private: false, privateCount: 0 };
+    let privateItems: { id: string; category: string; preview: string | null; formats: string[]; updatedAt: number }[] = [];
     const settings = { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true, captureEnabled: options.captureEnabled };
     const status = { protocolVersion: 1, mode: 'foundation', clipboardAccess: false, persistentPayloads: false, externalProcessing: false, appVersion: '0.1.0', platform: 'macos' };
     (window as unknown as { __capture: () => void }).__capture = () => {
@@ -246,6 +247,8 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
         if (request.enabled === true) capture = { ...capture, state: 'on' };
         if (request.paused === true) capture = { ...capture, state: 'paused' };
         if (request.paused === false) capture = { ...capture, state: 'on' };
+        if (request.private === true) { capture = { ...capture, private: true }; privateItems = [{ id: id(99), category: 'text', preview: 'Synthetic private note', formats: ['text/plain'], updatedAt: Date.now() }]; revision += 1; capture = { ...capture, historyRevision: revision, privateCount: 1 }; }
+        if (request.private === false) { capture = { ...capture, private: false, privateCount: 0 }; privateItems = []; revision += 1; capture = { ...capture, historyRevision: revision }; }
         return capture;
       }
       if (command === 'list_history') {
@@ -253,6 +256,9 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
         const found = items.filter((item) => (request.category ? item.category === request.category : true) && (query ? (item.preview ?? '').toLowerCase().includes(query) : true));
         return { protocolVersion: 1, items: found };
       }
+      if (command === 'list_private') return { protocolVersion: 1, items: privateItems };
+      if (command === 'read_private_text') return { protocolVersion: 1, text: privateItems.find((item) => item.id === request.id)?.preview ?? null, truncated: false };
+      if (command === 'copy_private') { calls.push([command, request.id]); return true; }
       if (command === 'read_item_text') return { protocolVersion: 1, text: items.find((item) => item.id === request.id)?.preview ?? null, truncated: false };
       if (command === 'copy_item') { calls.push([command, request.id]); return true; }
       if (command === 'delete_item') { calls.push([command, request.id]); items = items.filter((item) => item.id !== request.id); revision += 1; capture = { ...capture, historyRevision: revision }; return true; }
@@ -274,7 +280,7 @@ test('capture stays off until the user turns it on', async ({ page }) => {
   await intro.getByRole('button', { name: 'Turn on capture' }).click();
   await expect(page.getByRole('status', { name: 'Capture status' })).toHaveText('Capturing');
   await expect(intro).toHaveCount(0);
-  expect(await calls(page)).toEqual([['set_capture', { protocolVersion: 1, enabled: true, paused: null }]]);
+  expect(await calls(page)).toEqual([['set_capture', { protocolVersion: 1, enabled: true, paused: null, private: null }]]);
 });
 
 test('captured items appear in their categories and refresh when history changes', async ({ page }) => {
@@ -344,4 +350,25 @@ test('apps can be excluded from capture, from suggestions or by name', async ({ 
   await expect(section.getByRole('listitem')).toHaveCount(2);
   await section.getByRole('button', { name: 'Stop excluding com.example.Vault' }).click();
   await expect(section.getByRole('listitem')).toHaveText(['KeePassXC.exe']);
+});
+
+test('a private session shows only unsaved items and forgets them when it ends', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Text category' })).toContainText('Synthetic meeting note');
+  await page.getByRole('button', { name: 'Private session' }).click();
+  await expect(page.getByRole('region', { name: 'Private session' })).toContainText('Nothing you copy now is saved');
+  const text = page.getByRole('region', { name: 'Text category' });
+  await expect(text).toContainText('Synthetic private note');
+  await expect(text).not.toContainText('Synthetic meeting note');
+  await text.getByRole('button', { name: 'Preview Synthetic private note' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Private, not saved');
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Delete' })).toHaveCount(0);
+  await page.getByRole('dialog').getByRole('button', { name: 'Copy' }).click();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'End private session' }).click();
+  await expect(page.getByRole('region', { name: 'Private session' })).toHaveCount(0);
+  await expect(text).toContainText('Synthetic meeting note');
+  await expect(text).not.toContainText('Synthetic private note');
+  expect(await calls(page)).toContainEqual(['copy_private', '0'.repeat(30) + '63']);
 });

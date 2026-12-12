@@ -168,3 +168,5 @@ kbd { display: inline-flex; align-items: center; justify-content: center; gap: 3
 .exclusion-add { display: flex; gap: 8px; margin-top: 8px; }
 .exclusion-add input { flex: 1; height: 30px; padding: 0 10px; border: 1px solid var(--input-line); border-radius: 8px; background: var(--input); color: var(--text); font-size: 12px; }
 .muted-note { font-style: italic; }
+.private-banner { border-color: var(--focus); }
+.pause-button.is-private { color: var(--focus); border-color: var(--focus); }
