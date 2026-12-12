@@ -3,7 +3,7 @@ import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monito
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
 import { formats as colorFormats, parseColor } from './colors';
 import { detectLanguage, lineCount, linkDetails } from './content';
-import { createCollection, deleteCollection, listCollections, setInCollection, type Collection, deleteItems, pinItems, undoDelete, editItemText, itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
+import { createCollection, deleteCollection, listCollections, setInCollection, type Collection, deleteItems, pinItems, undoDelete, editItemText, itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings, type LayoutPreset } from './foundation';
 
 const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
   off: 'Capture off',
@@ -144,6 +144,8 @@ function App() {
   const [itemCollections, setItemCollections] = useState<string[]>([]);
   const [newCollection, setNewCollection] = useState('');
   const [searchCategory, setSearchCategory] = useState<CategoryId | null>(null);
+  const [presets, setPresets] = useState<LayoutPreset[]>([]);
+  const [presetName, setPresetName] = useState('');
   const [widths, setWidths] = useState<Partial<Record<CategoryId, number>>>({});
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [undoable, setUndoable] = useState<string[] | null>(null);
@@ -184,6 +186,7 @@ function App() {
       setKeepRunning(settings.keepRunningInBackground);
       setCaptureEnabled(settings.captureEnabled);
       setWidths(settings.columnWidths);
+      setPresets(settings.layoutPresets);
       setStorage(result.storage);
       lastSaved.current = JSON.stringify(settings);
       setSettingsLoaded(true);
@@ -194,12 +197,12 @@ function App() {
   }, []);
   useEffect(() => {
     if (!settingsLoaded) return;
-    const next: WorkspaceSettings = { appearance, expandedCategories: expanded, keepRunningInBackground: keepRunning, captureEnabled, columnWidths: widths };
+    const next: WorkspaceSettings = { appearance, expandedCategories: expanded, keepRunningInBackground: keepRunning, captureEnabled, columnWidths: widths, layoutPresets: presets };
     const key = JSON.stringify(next);
     if (key === lastSaved.current) return;
     lastSaved.current = key;
     saveSettings(next).then((result) => setStorage(result.storage)).catch(() => setStorage('unavailable'));
-  }, [settingsLoaded, appearance, expanded, keepRunning, captureEnabled, widths]);
+  }, [settingsLoaded, appearance, expanded, keepRunning, captureEnabled, widths, presets]);
   // Capture status: poll once a second in the desktop app (content-free).
   useEffect(() => {
     let active = true;
@@ -609,6 +612,16 @@ function App() {
             </> : <button type="button" className="subtle-button" onClick={() => setHistoryConfirm(true)}>{recoverable ? 'Set aside and start fresh' : 'Delete all history'}</button>}</div>}
           </section>;
         })()}
+        {settingsLoaded && <section className="settings-section presets-section" aria-label="Layouts"><h3>Layouts</h3>
+          <p>Save the current columns, their order and widths, and switch back any time.</p>
+          {presets.length > 0 && <ul className="exclusion-list">{presets.map((preset) => <li key={preset.name}><span>{preset.name} <small>· {preset.expandedCategories.map((id) => CATEGORIES[id].label).join(', ')}</small></span>
+            <span><button type="button" className="subtle-button" onClick={() => { setExpanded(preset.expandedCategories); setWidths(preset.columnWidths); setNotice(`Layout “${preset.name}” applied.`); }}>Apply</button>
+            <button type="button" className="icon-button" aria-label={`Delete layout ${preset.name}`} onClick={() => setPresets((current) => current.filter((p) => p !== preset))}><X size={14} /></button></span></li>)}</ul>}
+          <form className="exclusion-add" onSubmit={(event) => { event.preventDefault(); const name = presetName.trim(); if (!name || name.length > 40) return; if (presets.length >= 10) { setNotice('You can keep up to 10 layouts.'); return; } setPresets((current) => [...current.filter((p) => p.name.toLowerCase() !== name.toLowerCase()), { name, expandedCategories: [...expanded], columnWidths: { ...widths } }]); setPresetName(''); setNotice(`Layout “${name}” saved.`); }}>
+            <input aria-label="Layout name" placeholder="Name this layout" value={presetName} maxLength={40} onChange={(event) => setPresetName(event.target.value)} />
+            <button type="submit" className="subtle-button">Save current layout</button>
+          </form>
+        </section>}
         {desktopHistory && retention && <section className="settings-section retention-section" aria-label="Keep history"><h3>Keep history</h3>
           <p>Older items are removed automatically. Pinned items are always kept.</p>
           <div className="retention-controls">

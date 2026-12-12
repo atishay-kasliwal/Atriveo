@@ -44,6 +44,14 @@ export interface WorkspaceSettings {
   captureEnabled: boolean;
   /** Custom column widths in pixels (200–800) by category. */
   columnWidths: Partial<Record<CategoryId, number>>;
+  /** Saved named layouts (at most 10). */
+  layoutPresets: LayoutPreset[];
+}
+
+export interface LayoutPreset {
+  name: string;
+  expandedCategories: CategoryId[];
+  columnWidths: Partial<Record<CategoryId, number>>;
 }
 
 /** Content-free storage state reported by the core. `browser` means no native store. */
@@ -62,7 +70,13 @@ function verifySettings(result: unknown): SettingsResult {
   const { protocolVersion, settings, storage } = result as Record<string, unknown>;
   if (protocolVersion !== 1 || typeof storage !== 'string' || !STORAGE_STATES.includes(storage)) return fail();
   if (typeof settings !== 'object' || settings === null) return fail();
-  const { appearance, expandedCategories, keepRunningInBackground, captureEnabled, columnWidths } = settings as Record<string, unknown>;
+  const { appearance, expandedCategories, keepRunningInBackground, captureEnabled, columnWidths, layoutPresets } = settings as Record<string, unknown>;
+  const presets = (layoutPresets ?? []) as unknown[];
+  const validWidths = (value: unknown) => typeof value === 'object' && value !== null && Object.entries(value).every(([key, width]) => (CATEGORY_IDS as readonly string[]).includes(key) && typeof width === 'number' && width >= 200 && width <= 800);
+  if (!Array.isArray(presets) || presets.length > 10 || !presets.every((preset) => {
+    const { name, expandedCategories: ids, columnWidths: w } = (preset ?? {}) as Record<string, unknown>;
+    return typeof name === 'string' && name.length > 0 && name.length <= 40 && Array.isArray(ids) && ids.length > 0 && ids.every((id) => (CATEGORY_IDS as readonly unknown[]).includes(id)) && (w === undefined || validWidths(w));
+  })) return fail();
   const widths = (columnWidths ?? {}) as Record<string, unknown>;
   if (typeof widths !== 'object' || widths === null || !Object.entries(widths).every(([key, value]) => (CATEGORY_IDS as readonly string[]).includes(key) && typeof value === 'number' && value >= 200 && value <= 800)) return fail();
   if (!['system', 'light', 'dark'].includes(appearance as string)) return fail();
@@ -71,7 +85,7 @@ function verifySettings(result: unknown): SettingsResult {
   const categories = expandedCategories as unknown[];
   if (!categories.every((id, index) => (CATEGORY_IDS as readonly unknown[]).includes(id) && categories.indexOf(id) === index)) return fail();
   return {
-    settings: { appearance: appearance as Appearance, expandedCategories: categories as CategoryId[], keepRunningInBackground, captureEnabled, columnWidths: widths as Partial<Record<CategoryId, number>> },
+    settings: { appearance: appearance as Appearance, expandedCategories: categories as CategoryId[], keepRunningInBackground, captureEnabled, columnWidths: widths as Partial<Record<CategoryId, number>>, layoutPresets: (presets as LayoutPreset[]).map((preset) => ({ ...preset, columnWidths: preset.columnWidths ?? {} })) },
     storage: storage as SettingsStorage,
   };
 }
