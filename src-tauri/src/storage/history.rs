@@ -1439,7 +1439,10 @@ mod tests {
             dataset.finalize_deletions(1_000 + UNDO_WINDOW_MS).unwrap(),
             1
         );
-        assert_eq!(dataset.undo_delete(std::slice::from_ref(&image)).unwrap(), 0);
+        assert_eq!(
+            dataset.undo_delete(std::slice::from_ref(&image)).unwrap(),
+            0
+        );
         assert_eq!(fs::read_dir(fixture.root.join("blobs")).unwrap().count(), 0);
         // Bulk pin.
         assert_eq!(
