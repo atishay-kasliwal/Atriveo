@@ -275,6 +275,25 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
         revision += 1; capture = { ...capture, historyRevision: revision };
         return true;
       }
+      if (command === 'delete_items') {
+        calls.push([command, request.ids]);
+        const ids = request.ids as string[];
+        (window as unknown as { __deleted: typeof items }).__deleted = items.filter((i) => ids.includes(i.id));
+        items = items.filter((i) => !ids.includes(i.id));
+        revision += 1; capture = { ...capture, historyRevision: revision };
+        return ids.length;
+      }
+      if (command === 'undo_delete') {
+        calls.push([command, request.ids]);
+        const back = (window as unknown as { __deleted?: typeof items }).__deleted ?? [];
+        items = [...back, ...items];
+        revision += 1; capture = { ...capture, historyRevision: revision };
+        return back.length;
+      }
+      if (command === 'pin_items') {
+        calls.push([command, request.ids, request.pinned]);
+        return (request.ids as string[]).length;
+      }
       if (command === 'edit_item_text') {
         calls.push([command, request.id, request.revision, request.text]);
         const item = items.find((i) => i.id === request.id) as { revision?: number; preview: string | null } | undefined;
@@ -553,4 +572,33 @@ test('arrow keys move between cards, Enter opens, ⌘C copies and / jumps to sea
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('/');
   await expect(page.getByRole('searchbox')).toBeFocused();
+});
+
+test('select several items to pin or delete them, and undo the delete', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  const note = page.getByRole('button', { name: 'Preview Synthetic meeting note' });
+  const link = page.getByRole('button', { name: 'Preview https://example.org/review' });
+  await note.click();
+  await link.click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const bar = page.getByRole('region', { name: 'Selected items' });
+  await expect(bar).toContainText('2 selected');
+  await expect(note).toHaveAttribute('aria-pressed', 'true');
+  await bar.getByRole('button', { name: 'Pin', exact: true }).click();
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await note.click();
+  await link.click();
+  await page.getByRole('region', { name: 'Selected items' }).getByRole('button', { name: 'Delete' }).click();
+  await expect(note).toHaveCount(0);
+  const undo = page.getByRole('region', { name: 'Undo delete' });
+  await expect(undo).toContainText('2 items deleted.');
+  await undo.getByRole('button', { name: 'Undo' }).click();
+  await expect(note).toBeVisible();
+  const ids = ['0'.repeat(31) + '1', '0'.repeat(31) + '2'];
+  const recorded = await calls(page);
+  expect(recorded).toContainEqual(['pin_items', ids, true]);
+  expect(recorded).toContainEqual(['delete_items', ids]);
+  expect(recorded).toContainEqual(['undo_delete', ids]);
 });

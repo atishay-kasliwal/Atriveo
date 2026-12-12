@@ -199,3 +199,6 @@ kbd { display: inline-flex; align-items: center; justify-content: center; gap: 3
 .link-facts dd { margin: 0; overflow-wrap: anywhere; }
 .link-warning { color: var(--warning); font-size: 12px; margin: 0; }
 .edit-area textarea { width: 100%; box-sizing: border-box; min-height: 140px; padding: 10px; border: 1px solid var(--input-line); border-radius: 10px; background: var(--input); color: var(--text); font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+.content-card.is-selected { outline: 2px solid var(--focus); outline-offset: -2px; }
+.bulk-bar { display: flex; align-items: center; gap: 8px; margin: 0 22px 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 12px; }
+.bulk-bar span { margin-right: auto; color: var(--muted); }
