@@ -139,13 +139,14 @@ function App() {
   const [retention, setRetention] = useState<Retention | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const [selecting, setSelecting] = useState(false);
+  const [searchCategory, setSearchCategory] = useState<CategoryId | null>(null);
   const [widths, setWidths] = useState<Partial<Record<CategoryId, number>>>({});
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [undoable, setUndoable] = useState<string[] | null>(null);
   const [fileRefs, setFileRefs] = useState<FileReference[] | null>(null);
   const [preview, setPreview] = useState<{ dataUrl: string | null; reason: ThumbnailReason | null } | null>(null);
   const desktopHistory = capture !== null && history !== null && (history.health === 'ready' || history.health === 'created');
-  const results = desktopHistory ? remoteResults : searchItems(items, query);
+  const results = desktopHistory ? remoteResults : searchItems(items, query).filter((item) => !searchCategory || item.category === searchCategory);
   const searching = query.trim().length > 0;
   const hidden = CATEGORY_IDS.filter((id) => !expanded.includes(id));
   const modifier = navigator.platform.toLowerCase().includes('mac') ? '⌘' : 'Ctrl';
@@ -217,10 +218,10 @@ function App() {
     if (!desktopHistory || !query.trim()) { setRemoteResults([]); return; }
     let active = true;
     const timer = window.setTimeout(() => {
-      listHistory({ query }).then((found) => { if (active) setRemoteResults(found.map(toWorkspaceItem)); }).catch(() => { if (active) setRemoteResults([]); });
+      listHistory({ query, category: searchCategory ?? undefined }).then((found) => { if (active) setRemoteResults(found.map(toWorkspaceItem)); }).catch(() => { if (active) setRemoteResults([]); });
     }, 150);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [desktopHistory, query, revision]);
+  }, [desktopHistory, query, revision, searchCategory]);
   // Exclusions are loaded when settings open (desktop history only).
   useEffect(() => {
     if (!settingsOpen || !desktopHistory) return;
@@ -464,7 +465,8 @@ function App() {
 
       <section className="workspace-body" aria-label={searching ? 'Search results' : 'Category workspace'}>
         {searching ? <div className="search-results">
-          <div className="results-heading"><h1>Search results <span>{results.length}</span></h1><span>Across all categories</span></div>
+          <div className="results-heading"><h1>Search results <span>{results.length}</span></h1><span>{searchCategory ? `In ${CATEGORIES[searchCategory].label}` : 'Across all categories'}</span></div>
+          <div className="search-filters" role="radiogroup" aria-label="Search in">{([null, ...CATEGORY_IDS] as const).map((id) => <button type="button" role="radio" key={id ?? 'all'} aria-checked={searchCategory === id} className={`filter-chip ${searchCategory === id ? 'is-selected' : ''}`} onClick={() => setSearchCategory(id)}>{id ? CATEGORIES[id].label : 'All'}</button>)}</div>
           {results.length > 0 ? <div className="results-list">{results.map((item) => <ItemCard key={item.id} item={item} onOpen={openOrPick} selected={selecting ? picked.has(item.id) : undefined} compact />)}</div> : <div className="empty-search"><Search size={28} strokeWidth={1.2} /><h2>No matches this time</h2><p>{items.length > 0 ? 'Try a different word or a shorter search.' : 'Try the sample workspace to explore search.'}</p>{items.length === 0 && !desktopHistory && <button type="button" className="subtle-button" onClick={toggleSamples}>Load sample workspace</button>}</div>}
         </div> : <div className="columns" onKeyDown={moveBetweenCards} style={{ gridTemplateColumns: expanded.map((id) => (widths[id] ? `${widths[id]}px` : 'minmax(246px, 1fr)')).join(' '), minWidth: expanded.reduce((sum, id) => sum + (widths[id] ?? 246), 0) + (expanded.length - 1) * 16 }}>
           {expanded.map((id) => {

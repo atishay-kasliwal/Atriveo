@@ -207,3 +207,6 @@ kbd { display: inline-flex; align-items: center; justify-content: center; gap: 3
 .column-resize:hover, .column-resize:focus-visible { background: var(--focus-halo); outline: none; }
 .column-move { display: inline-flex; gap: 2px; margin-left: auto; margin-right: 4px; }
 .column-move .minimize-button { font-size: 14px; line-height: 1; }
+.search-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.filter-chip { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: transparent; color: var(--muted); font-size: 11px; }
+.filter-chip.is-selected { border-color: var(--focus); color: var(--text); background: var(--focus-halo); }

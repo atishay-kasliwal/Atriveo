@@ -621,3 +621,17 @@ test('columns can be reordered and resized, and the layout is saved', async ({ p
   await handle.dblclick();
   await expect.poll(async () => (await saved())?.columnWidths).toEqual({});
 });
+
+test('search can be limited to one category', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('searchbox').fill('e');
+  const filters = page.getByRole('radiogroup', { name: 'Search in' });
+  await expect(filters.getByRole('radio', { name: 'All' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('button', { name: 'Preview Synthetic meeting note' })).toBeVisible();
+  await filters.getByRole('radio', { name: 'Links' }).click();
+  await expect(page.getByRole('heading', { name: /Search results/ })).toBeVisible();
+  await expect(page.getByText('In Links')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Preview https://example.org/review' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Preview Synthetic meeting note' })).toHaveCount(0);
+});

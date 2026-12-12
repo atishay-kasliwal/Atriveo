@@ -674,6 +674,16 @@ impl Dataset {
     /// Full-text search over indexed text. Each word is matched as a prefix;
     /// the query is never interpreted as FTS syntax.
     pub fn search(&self, query: &str, limit: usize) -> Result<Vec<ItemSummary>> {
+        self.search_in(query, None, limit)
+    }
+
+    /// Search, optionally within one category (#53).
+    pub fn search_in(
+        &self,
+        query: &str,
+        category: Option<Category>,
+        limit: usize,
+    ) -> Result<Vec<ItemSummary>> {
         let terms: Vec<String> = query
             .split(|c: char| c.is_whitespace() || c.is_control())
             .filter(|word| !word.is_empty())
@@ -689,11 +699,15 @@ impl Dataset {
             "SELECT items_fts.item_id FROM items_fts
              JOIN items ON items.id = items_fts.item_id
              WHERE items_fts MATCH ?1 AND items.deleted_at IS NULL
+               AND (?3 IS NULL OR items.category = ?3)
              ORDER BY rank, items.updated_at DESC
              LIMIT ?2",
         )?;
         let ids: Vec<String> = statement
-            .query_map(params![terms.join(" "), limit], |row| row.get(0))?
+            .query_map(
+                params![terms.join(" "), limit, category.map(Category::as_str)],
+                |row| row.get(0),
+            )?
             .collect::<rusqlite::Result<_>>()?;
         drop(statement);
         ids.iter()
@@ -1456,6 +1470,36 @@ mod tests {
         dataset.purge_all().unwrap();
         assert_eq!(dataset.undo_delete(&[note]).unwrap(), 0);
         assert_eq!(dataset.count().unwrap(), 0);
+    }
+
+    #[test]
+    fn search_can_be_limited_to_one_category() {
+        let fixture = Fixture::new("search-category");
+        let (dataset, _) = fixture.open();
+        text(&dataset, "release notes draft", 1);
+        let code = dataset
+            .insert(NewItem {
+                category: Category::Code,
+                representations: vec![NewRepresentation {
+                    format: "text/plain",
+                    data: b"// release script",
+                }],
+                search_text: Some("// release script"),
+                now: 2,
+            })
+            .unwrap();
+        assert_eq!(dataset.search("release", 10).unwrap().len(), 2);
+        let only_code = dataset
+            .search_in("release", Some(Category::Code), 10)
+            .unwrap();
+        assert_eq!(only_code.len(), 1);
+        assert_eq!(only_code[0].id, code);
+        assert!(
+            dataset
+                .search_in("release", Some(Category::Links), 10)
+                .unwrap()
+                .is_empty()
+        );
     }
 
     #[test]
