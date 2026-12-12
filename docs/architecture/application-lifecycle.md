@@ -15,6 +15,12 @@ The local (non-roaming) directory is used on Windows so that preferences, and la
 
 The webview never receives a filesystem path. The `read_settings` and `save_settings` commands check the calling window and protocol version on every call. They reject unknown fields and accept only the seven known category IDs, without duplicates.
 
+## Column layout (#50)
+
+- **Order:** **‹ / ›** in each column heading move it left or right. The order is the saved `expandedCategories` list.
+- **Width:** drag a column's right edge to resize it (200–800 px). With the handle focused, use ← / → (20 px steps). **Double-click**, Enter or Delete resets it to automatic.
+- **Storage:** custom widths are saved as `columnWidths` in `settings.json`. They are layout only, with no content and no exclusions. Unknown categories or out-of-range widths are rejected, and older files without widths still load.
+
 ## Settings states
 
 | State | When | Behavior |
