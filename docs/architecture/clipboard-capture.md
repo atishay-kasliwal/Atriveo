@@ -68,6 +68,7 @@ New commands each check the caller and protocol on every call: `capture_status`,
 | Enter / Space | Open the focused card |
 | ⌘C / Ctrl+C on a focused card | Copy it (Atriveo's own write is not captured again). Ignored when text is selected, so normal copy still works |
 | Esc | Close details, or clear search |
+| Right-click, the context-menu key or Shift+F10 on a card | Actions menu: Open, Copy, Pin/Unpin, Delete (undoable). ↑/↓ move within it; Esc closes it |
 
 The global summon hotkey (app not focused) needs a plugin dependency review and remains open in #56.
 

@@ -147,6 +147,8 @@ function App() {
   const [widths, setWidths] = useState<Partial<Record<CategoryId, number>>>({});
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [undoable, setUndoable] = useState<string[] | null>(null);
+  const [menu, setMenu] = useState<{ item: WorkspaceItem; x: number; y: number } | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [fileRefs, setFileRefs] = useState<FileReference[] | null>(null);
   const [preview, setPreview] = useState<{ dataUrl: string | null; reason: ThumbnailReason | null } | null>(null);
   const desktopHistory = capture !== null && history !== null && (history.health === 'ready' || history.health === 'created');
@@ -356,6 +358,40 @@ function App() {
     undoDelete(undoable).then((count) => { setUndoable(null); setNotice(`${count} ${count === 1 ? 'item' : 'items'} restored.`); }).catch(() => setNotice('Those items can no longer be restored.'));
   }
 
+  // Context menu: close on outside click, Escape or scroll; focus first item.
+  useEffect(() => {
+    if (!menu) return;
+    menuRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    const close = (event: Event) => { if (!(event.target instanceof Node && menuRef.current?.contains(event.target))) setMenu(null); };
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenu(null); };
+    window.addEventListener('pointerdown', close);
+    window.addEventListener('keydown', key);
+    window.addEventListener('scroll', close, true);
+    return () => { window.removeEventListener('pointerdown', close); window.removeEventListener('keydown', key); window.removeEventListener('scroll', close, true); };
+  }, [menu]);
+
+  function openMenu(event: { clientX: number; clientY: number; target: EventTarget; preventDefault: () => void }) {
+    const card = (event.target as HTMLElement).closest<HTMLElement>('.content-card');
+    const id = card?.dataset.itemId;
+    const item = [...items, ...results].find((candidate) => candidate.id === id);
+    if (!card || !item || !desktopHistory || selecting) return;
+    event.preventDefault();
+    const box = card.getBoundingClientRect();
+    const x = event.clientX || box.left + 16;
+    const y = event.clientY || box.top + 16;
+    setMenu({ item, x: Math.min(x, window.innerWidth - 200), y: Math.min(y, window.innerHeight - 180) });
+  }
+
+  function menuAction(action: 'open' | 'copy' | 'pin' | 'delete') {
+    if (!menu) return;
+    const { item } = menu;
+    setMenu(null);
+    if (action === 'open') setSelected(item);
+    if (action === 'copy') (capture?.private ? copyPrivate(item.id) : copyItem(item.id)).then((ok) => setNotice(ok ? 'Copied.' : 'Couldn’t copy right now.')).catch(() => setNotice('Couldn’t copy right now.'));
+    if (action === 'pin') setPinned(item.id, !item.pinned).then(() => setNotice(item.pinned ? 'Unpinned.' : 'Pinned. This item is always kept.')).catch(() => setNotice('That didn’t work.'));
+    if (action === 'delete') deleteItem(item.id).then(() => afterDelete([item.id], 1)).catch(() => setNotice('Couldn’t delete that item.'));
+  }
+
   function moveColumn(id: CategoryId, step: -1 | 1) {
     setExpanded((current) => {
       const from = current.indexOf(id);
@@ -439,7 +475,7 @@ function App() {
 
   const ThemeIcon = appearance === 'system' ? Monitor : dark ? Moon : Sun;
   return (
-    <main className="app-shell" aria-label="Atriveo workspace">
+    <main className="app-shell" aria-label="Atriveo workspace" onContextMenu={openMenu} onKeyDown={(event) => { if ((event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) && (event.target as HTMLElement).closest('.content-card')) { const box = (event.target as HTMLElement).getBoundingClientRect(); openMenu({ clientX: box.left + 16, clientY: box.top + 16, target: event.target, preventDefault: () => event.preventDefault() }); } }}>
       <header className="app-chrome">
         <span className="brand"><span className="brand-mark" aria-hidden="true"><span /><span /></span>Atriveo</span>
         <span className="preview-label">Foundation preview</span>
@@ -514,6 +550,17 @@ function App() {
         </div>
         <span className="local-status"><ShieldCheck size={14} strokeWidth={1.5} />Local only</span>
       </section>
+      {menu && <div ref={menuRef} role="menu" aria-label={`Actions for ${menu.item.title}`} className="context-menu" style={{ left: menu.x, top: menu.y }} onKeyDown={(event) => {
+        const buttons = [...(menuRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+        const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        if (event.key === 'ArrowDown') { event.preventDefault(); buttons[(at + 1) % buttons.length]?.focus(); }
+        if (event.key === 'ArrowUp') { event.preventDefault(); buttons[(at - 1 + buttons.length) % buttons.length]?.focus(); }
+      }}>
+        <button type="button" role="menuitem" onClick={() => menuAction('open')}>Open</button>
+        <button type="button" role="menuitem" onClick={() => menuAction('copy')}>Copy</button>
+        {!capture?.private && <button type="button" role="menuitem" onClick={() => menuAction('pin')}>{menu.item.pinned ? 'Unpin' : 'Pin'}</button>}
+        {!capture?.private && <button type="button" role="menuitem" className="danger" onClick={() => menuAction('delete')}>Delete</button>}
+      </div>}
       <span role="status" className="sr-only">{notice}</span>
 
       {selected && <Dialog title={selected.title} onClose={() => setSelected(null)} className="detail-dialog"><span className="detail-category">{CATEGORIES[selected.category].label} · {desktopHistory ? selected.meta : 'Sample content'}</span>{selected.artwork && <div className="detail-artwork"><Artwork kind={selected.artwork} /></div>}{selected.swatch && <div className="detail-swatch" style={{ backgroundColor: selected.swatch }} />}{selected.category === 'code' && (() => { const code = detail?.text ?? selected.content; const language = detectLanguage(code); return <p className="content-facts" aria-label="Code details">{language ?? 'Code'} · {lineCount(code)} {lineCount(code) === 1 ? 'line' : 'lines'}</p>; })()}{selected.category === 'links' && (() => { const link = linkDetails(detail?.text ?? selected.content); return link ? <dl className="link-facts" aria-label="Link details"><div><dt>Site</dt><dd>{link.host}</dd></div>{link.path && <div><dt>Path</dt><dd>{link.path}</dd></div>}{!link.secure && <p className="link-warning">This link isn’t secure (it doesn’t use HTTPS).</p>}<p className="dialog-note">Atriveo never opens or fetches links by itself.</p></dl> : null; })()}{selected.category === 'colors' && (() => { const color = parseColor(detail?.text ?? selected.content); return color ? <dl className="color-formats" aria-label="Color formats">{colorFormats(color).map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl> : null; })()}{desktopHistory && selected.category === 'files' && fileRefs && fileRefs.length > 0 && <ul className="file-refs" aria-label="Referenced files">{fileRefs.map((file, index) => <li key={`${file.folder}/${file.name}/${index}`}><span className="file-name">{file.name}</span><span className="file-folder">{file.folder}</span><span className={`file-state file-${file.availability}`}>{file.availability === 'available' ? 'Available' : file.availability === 'missing' ? 'Moved or deleted' : 'Not checked (network or removable drive)'}</span></li>)}</ul>}{desktopHistory && selected.category === 'images' && <div className="detail-preview">{preview?.dataUrl ? <img src={preview.dataUrl} alt="Preview of the copied image" /> : <p className="dialog-note">{preview === null ? 'Preparing preview…' : preview.reason === 'unavailableOnPlatform' ? 'Image previews aren’t available on this system yet. The image is stored safely.' : preview.reason === 'unsupportedFormat' ? 'This image format can’t be previewed yet.' : preview.reason === 'tooLarge' ? 'This image is too large to preview.' : 'A preview couldn’t be made for this image.'}</p>}</div>}
