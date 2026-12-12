@@ -59,3 +59,7 @@ The proposed local-storage flow is documented in [flowchart.md](flowchart.md). S
 ## Readiness refinement
 
 Architecture direction and Apache-2.0 are owner accepted. The [readiness report](readiness-review.md) records remaining scope authorization, native/runtime evidence and resolved policy merge author-email restriction. All 104 native issue dependency sets were read back: 148 edges, no mismatch or cycle. Proposed numeric defaults are in implementation-backlog.md; they remain reviewable decisions before persistence. The GitHub merge exception permits the owner account’s normal identity and GitHub committer metadata; it does not permit assistant signatures or unrelated authorship.
+
+## Credential detection evaluation (V1-03, #138)
+
+The [Gitleaks evaluation](credential-manager/gitleaks-evaluation.md) found that all 221 regex rules compile with Rust `regex::bytes` in ASCII mode. The 120 self-identifying provider rules produced no false positives on synthetic corpora. The 101 context-dependent rules flagged 18.6% of assignment-shaped non-secrets. Proposal: two confidence tiers, with only high-confidence matches offering the save prompt. Whether low-confidence matches are kept out of history is part of D06 under #60. Proposal only; no dependency or code is added.
