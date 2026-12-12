@@ -121,9 +121,10 @@ fn dword_is_zero(open: &Open, format: u32) -> bool {
 
 fn unicode_text(open: &Open) -> Option<String> {
     let raw = bytes(open, u32::from(CF_UNICODETEXT))?;
-    let units: Vec<u16> = raw
-        .chunks_exact(2)
-        .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+    let (pairs, _) = raw.as_chunks::<2>();
+    let units: Vec<u16> = pairs
+        .iter()
+        .map(|pair| u16::from_le_bytes(*pair))
         .take_while(|unit| *unit != 0)
         .collect();
     String::from_utf16(&units).ok()
