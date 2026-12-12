@@ -28,6 +28,9 @@ pub enum CaptureState {
     PermissionNeeded,
     /// Encrypted history is not open, so nothing can be stored.
     HistoryUnavailable,
+    /// Pinned items alone fill the retention limit; saving is paused until
+    /// the user makes room (pinned items are never deleted automatically).
+    StorageFull,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -66,6 +69,8 @@ pub struct CaptureRuntime {
     /// Set when exclusions change; the thread reloads them from history.
     policy_dirty: AtomicBool,
     private: AtomicBool,
+    /// Ask the thread to apply retention now (limits changed, items unpinned).
+    retention_dirty: AtomicBool,
     recent_sources: Mutex<Vec<String>>,
     status: Mutex<CaptureStatus>,
     requests: Mutex<Sender<Request>>,
@@ -91,6 +96,7 @@ impl CaptureRuntime {
             paused: AtomicBool::new(false),
             policy_dirty: AtomicBool::new(true),
             private: AtomicBool::new(false),
+            retention_dirty: AtomicBool::new(true),
             recent_sources: Mutex::new(Vec::new()),
             status: Mutex::new(CaptureStatus {
                 state: CaptureState::Off,
@@ -144,6 +150,11 @@ impl CaptureRuntime {
         self.paused.store(paused, Ordering::SeqCst);
     }
 
+    /// Re-apply retention limits soon (for example after they change).
+    pub fn retention_changed(&self) {
+        self.retention_dirty.store(true, Ordering::SeqCst);
+    }
+
     /// Reload exclusions before the next capture.
     pub fn exclusions_changed(&self) {
         self.policy_dirty.store(true, Ordering::SeqCst);
@@ -192,8 +203,23 @@ impl CaptureRuntime {
         );
         let mut interval = IDLE;
         let mut denied_ticks = 0u32;
+        let mut storage_full = false;
+        let mut last_retention = std::time::Instant::now();
         loop {
             let mut changed = false;
+            let due = last_retention.elapsed() >= Duration::from_secs(60);
+            if self.retention_dirty.swap(false, Ordering::SeqCst) || due {
+                last_retention = std::time::Instant::now();
+                if let Some(Ok(report)) =
+                    history.with_dataset(|dataset| dataset.enforce_retention(now_ms()))
+                {
+                    storage_full = report.over_quota;
+                    if report.removed > 0 {
+                        history.touch();
+                        changed = true;
+                    }
+                }
+            }
             while let Ok(request) = requests.try_recv() {
                 match request {
                     Request::Copy(text, reply) => {
@@ -270,12 +296,19 @@ impl CaptureRuntime {
             }
 
             let policy_ready = !self.policy_dirty.load(Ordering::SeqCst);
-            if coordinator.state() == State::On && policy_ready {
+            if coordinator.state() == State::On
+                && policy_ready
+                && !(storage_full && !coordinator.is_private())
+            {
                 let outcome = history.with_dataset(|dataset| coordinator.poll(dataset, now_ms()));
                 match outcome {
-                    Some(
-                        Outcome::Stored(_) | Outcome::Refreshed(_) | Outcome::KeptPrivately(_),
-                    ) => {
+                    Some(Outcome::Stored(_)) => {
+                        history.touch();
+                        changed = true;
+                        // Keep within limits right after a new item.
+                        self.retention_dirty.store(true, Ordering::SeqCst);
+                    }
+                    Some(Outcome::Refreshed(_) | Outcome::KeptPrivately(_)) => {
                         history.touch();
                         changed = true;
                     }
@@ -288,6 +321,7 @@ impl CaptureRuntime {
             let state = match coordinator.state() {
                 _ if !history_open && wanted => CaptureState::HistoryUnavailable,
                 State::Off => CaptureState::Off,
+                State::On if storage_full && !coordinator.is_private() => CaptureState::StorageFull,
                 State::On => CaptureState::On,
                 State::Paused => CaptureState::Paused,
                 State::Denied => CaptureState::PermissionNeeded,

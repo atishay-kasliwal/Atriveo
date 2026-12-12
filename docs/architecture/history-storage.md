@@ -56,6 +56,24 @@ Limits that remain proposals for #39 and #70: the 64 KiB inline threshold, 100 i
 
 The commands check the calling window and protocol on every call. The destructive ones also require a fixed confirmation phrase (`delete-all-history`, `set-aside-history`). Responses are content-free: health, an `encrypted` flag and the item count. A launch creates the macOS Keychain item `com.atriveo.workspace.history` / `default`, or on Windows the DPAPI envelope file in the data directory.
 
+## Retention and limits (#39)
+
+Limits are stored in the encrypted database (schema v4, `retention`) and edited in *Settings → Keep history*. `0` means no limit.
+
+| Limit | Default (proposed; adjustable) | Choices in the UI |
+|---|---|---|
+| Age | 90 days | 1 week, 1 month, 3 months, 1 year, forever |
+| Items | 5,000 | 1,000, 5,000, 20,000, no limit |
+| Size (all stored formats) | 2 GB | 512 MB, 2 GB, 10 GB, no limit |
+
+**Enforcement:** the oldest unpinned items beyond any limit are deleted through the normal delete path, which removes their search entries and attachment files. This runs at startup, right after each new item, once a minute, and immediately when limits change or an item is unpinned.
+
+**Pinned items are never removed automatically.** If pinned items alone exceed the item or size limit, capture switches to **Storage full**. It stops saving new copies and explains how to make room: unpin, delete or raise the limit. It never deletes pinned items.
+
+The defaults are proposals recorded for #39. The owner may adjust them.
+
+**Duplicates (#38):** copying identical content (same formats and bytes) moves the existing item to the top instead of storing it twice. The fingerprint is a SHA-256 kept inside the encrypted database.
+
 ## Diagnostics (#62)
 
 `storage/diagnostics.rs` keeps an in-memory log of at most 200 events. An event can only be one of a fixed list of codes (for example `storage.purge.completed` or `storage.error.wrong_key_or_damaged`), with an optional count and a timestamp. Errors are mapped to a code, and their details, such as an underlying SQLite message or I/O text, are discarded. Nothing is sent anywhere. Export is a user action that produces JSON with the app version, the OS and the events. By construction, diagnostics cannot contain clipboard content, URLs, file names, queries, paths or keys.

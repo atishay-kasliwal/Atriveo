@@ -51,6 +51,14 @@ const MIGRATIONS: &[&str] = &[
     "CREATE TABLE capture_exclusions (
          app TEXT PRIMARY KEY NOT NULL CHECK (length(app) BETWEEN 1 AND 200)
      ) STRICT;",
+    // 4: retention limits (#39). 0 means "no limit" for that dimension.
+    "CREATE TABLE retention (
+         id         INTEGER PRIMARY KEY CHECK (id = 1),
+         max_days   INTEGER NOT NULL CHECK (max_days >= 0),
+         max_items  INTEGER NOT NULL CHECK (max_items >= 0),
+         max_bytes  INTEGER NOT NULL CHECK (max_bytes >= 0)
+     ) STRICT;
+     INSERT INTO retention(id, max_days, max_items, max_bytes) VALUES (1, 90, 5000, 2147483648);",
 ];
 
 pub const CURRENT_VERSION: i64 = MIGRATIONS.len() as i64;

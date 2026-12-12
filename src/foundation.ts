@@ -114,7 +114,7 @@ export async function setAsideHistory(): Promise<HistoryStatus> {
   return verifyHistory(await invoke<unknown>('set_aside_history', { request: { protocolVersion: 1, confirmation: 'set-aside-history' } }));
 }
 
-export type CaptureState = 'off' | 'on' | 'paused' | 'permissionNeeded' | 'historyUnavailable';
+export type CaptureState = 'off' | 'on' | 'paused' | 'permissionNeeded' | 'historyUnavailable' | 'storageFull';
 
 export interface CaptureStatus {
   state: CaptureState;
@@ -126,7 +126,7 @@ export interface CaptureStatus {
   privateCount: number;
 }
 
-const CAPTURE_STATES: readonly string[] = ['off', 'on', 'paused', 'permissionNeeded', 'historyUnavailable'];
+const CAPTURE_STATES: readonly string[] = ['off', 'on', 'paused', 'permissionNeeded', 'historyUnavailable', 'storageFull'];
 const count = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 
 function verifyCapture(result: unknown): CaptureStatus {
@@ -232,4 +232,33 @@ export async function listExclusions(): Promise<Exclusions> {
 
 export async function setExclusion(app: string, excluded: boolean): Promise<Exclusions> {
   return verifyExclusions(await invoke<unknown>('set_exclusion', { request: { protocolVersion: 1, app, excluded } }));
+}
+
+/** How much history to keep; 0 means no limit. Pinned items are always kept. */
+export interface Retention {
+  maxDays: number;
+  maxItems: number;
+  maxBytes: number;
+}
+
+function verifyRetention(result: unknown): Retention {
+  const fail = () => { throw new Error('Retention could not be verified.'); };
+  if (typeof result !== 'object' || result === null) return fail();
+  const { protocolVersion, retention } = result as Record<string, unknown>;
+  if (protocolVersion !== 1 || typeof retention !== 'object' || retention === null) return fail();
+  const { maxDays, maxItems, maxBytes } = retention as Record<string, unknown>;
+  if (!count(maxDays) || !count(maxItems) || !count(maxBytes)) return fail();
+  return { maxDays: maxDays as number, maxItems: maxItems as number, maxBytes: maxBytes as number };
+}
+
+export async function readRetention(): Promise<Retention> {
+  return verifyRetention(await invoke<unknown>('retention', { request: { protocolVersion: 1, retention: null } }));
+}
+
+export async function saveRetention(retention: Retention): Promise<Retention> {
+  return verifyRetention(await invoke<unknown>('retention', { request: { protocolVersion: 1, retention } }));
+}
+
+export async function setPinned(id: string, pinned: boolean): Promise<boolean> {
+  return (await invoke<unknown>('set_pinned', { request: { protocolVersion: 1, id, pinned } })) === pinned;
 }
