@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monitor, Moon, Palette, Pin, Plus, Search, Settings2, ShieldCheck, StickyNote, Sun, Type, X, type LucideIcon } from 'lucide-react';
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
-import { copyItem, deleteAllHistory, deleteItem, listExclusions, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
+import { copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
 
 const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
   off: 'Capture off',
@@ -188,11 +188,12 @@ function App() {
   useEffect(() => {
     if (!desktopHistory) return;
     let active = true;
-    Promise.all(expanded.map((category) => listHistory({ category }))).then((lists) => {
-      if (active) setItems(lists.flat().map(toWorkspaceItem));
-    }).catch(() => { if (active) setNotice('History could not be loaded.'); });
+    const load = capture?.private
+      ? listPrivate().then((found) => found.map((item) => ({ ...toWorkspaceItem(item), meta: `${ago(item.updatedAt)} · Private, not saved` })))
+      : Promise.all(expanded.map((category) => listHistory({ category }))).then((lists) => lists.flat().map(toWorkspaceItem));
+    load.then((found) => { if (active) setItems(found); }).catch(() => { if (active) setNotice('History could not be loaded.'); });
     return () => { active = false; };
-  }, [desktopHistory, revision, expanded]);
+  }, [desktopHistory, revision, expanded, capture?.private]);
   // Search the encrypted history (desktop) as the user types.
   useEffect(() => {
     if (!desktopHistory || !query.trim()) { setRemoteResults([]); return; }
@@ -214,9 +215,9 @@ function App() {
     setDetail(null);
     if (!selected || !desktopHistory) return;
     let active = true;
-    readItemText(selected.id).then((value) => { if (active) setDetail(value); }).catch(() => { if (active) setDetail({ text: null, truncated: false }); });
+    (capture?.private ? readPrivateText(selected.id) : readItemText(selected.id)).then((value) => { if (active) setDetail(value); }).catch(() => { if (active) setDetail({ text: null, truncated: false }); });
     return () => { active = false; };
-  }, [selected, desktopHistory]);
+  }, [selected, desktopHistory, capture?.private]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !selected && !settingsOpen) {
@@ -242,6 +243,16 @@ function App() {
     setCapture({ paused }).then((value) => {
       setCaptureStatus(value);
       setNotice(paused ? 'Capture paused. Nothing is read until you resume.' : 'Capture resumed.');
+    }).catch(() => setNotice('That didn’t work.'));
+  }
+
+  function togglePrivate() {
+    if (!capture) return;
+    const next = !capture.private;
+    setCapture({ private: next }).then((value) => {
+      setCaptureStatus(value);
+      setSelected(null);
+      setNotice(next ? 'Private session started. Nothing you copy now is saved.' : 'Private session ended. Its copies were forgotten.');
     }).catch(() => setNotice('That didn’t work.'));
   }
 
@@ -276,6 +287,9 @@ function App() {
         <div><h2>Keep what you copy</h2><p>Atriveo can save what you copy, encrypted, on this device only. Content that password managers mark as private is never saved, and likely secrets are skipped. You can pause at any time.</p></div>
         <button type="button" className="subtle-button" onClick={turnOnCapture}>Turn on capture</button>
       </section>}
+      {capture?.private && <section className="capture-intro private-banner" aria-label="Private session">
+        <div><h2>Private session</h2><p>Nothing you copy now is saved. These items live only in memory and disappear when you end the session or quit Atriveo.</p></div>
+      </section>}
       {capture?.state === 'permissionNeeded' && <section className="capture-intro" aria-label="Clipboard permission">
         <div><h2>Clipboard access is needed</h2><p>{capture.platform === 'macos' ? 'Allow Atriveo to read the pasteboard in System Settings → Privacy & Security → Paste from Other Apps. Capture resumes on its own once access is allowed.' : 'The clipboard isn’t available in this session. Capture resumes on its own when it is.'}</p></div>
       </section>}
@@ -288,6 +302,7 @@ function App() {
         </div>
         <span className={`capture-status ${statusFailed || capture?.state === 'permissionNeeded' || capture?.state === 'historyUnavailable' ? 'status-unavailable' : ''} ${capture?.state === 'on' ? 'is-capturing' : ''}`} role="status" aria-label="Capture status"><span className="status-dot" />{statusFailed ? 'Status unavailable' : capture ? CAPTURE_LABELS[capture.state] : 'Clipboard access off'}</span>
         {capture && (capture.state === 'on' || capture.state === 'paused') && <button type="button" className="subtle-button pause-button" onClick={togglePause}>{capture.state === 'paused' ? 'Resume' : 'Pause'}</button>}
+        {capture && capture.state === 'on' && <button type="button" className={`subtle-button pause-button ${capture.private ? 'is-private' : ''}`} aria-pressed={capture.private} onClick={togglePrivate}>{capture.private ? 'End private session' : 'Private session'}</button>}
         <button type="button" className="icon-button appearance-trigger" aria-label={`Appearance: ${appearance}. Open settings`} onClick={() => setSettingsOpen(true)}><ThemeIcon size={18} strokeWidth={1.6} /></button>
         <button type="button" className="icon-button" aria-label="Workspace settings" onClick={() => setSettingsOpen(true)}><Settings2 size={18} strokeWidth={1.6} /></button>
       </div>
@@ -322,8 +337,8 @@ function App() {
 
       {selected && <Dialog title={selected.title} onClose={() => setSelected(null)} className="detail-dialog"><span className="detail-category">{CATEGORIES[selected.category].label} · {desktopHistory ? selected.meta : 'Sample content'}</span>{selected.artwork && <div className="detail-artwork"><Artwork kind={selected.artwork} /></div>}{selected.swatch && <div className="detail-swatch" style={{ backgroundColor: selected.swatch }} />}<pre className={`detail-content ${selected.category === 'code' ? 'code-content' : ''}`}>{desktopHistory ? (detail?.text ?? (detail ? 'This item has no text to show yet.' : 'Loading…')) : selected.content}</pre>{desktopHistory ? <div className="detail-actions">
         {detail?.truncated && <p className="dialog-note">Showing the first 256 KB.</p>}
-        <button type="button" className="subtle-button" disabled={!detail?.text} onClick={() => copyItem(selected.id).then((ok) => setNotice(ok ? 'Copied.' : 'Couldn’t copy right now.')).catch(() => setNotice('Couldn’t copy right now.'))}>Copy</button>
-        <button type="button" className="subtle-button danger" onClick={() => deleteItem(selected.id).then(() => { setSelected(null); setNotice('Item deleted.'); }).catch(() => setNotice('Couldn’t delete that item.'))}>Delete</button>
+        <button type="button" className="subtle-button" disabled={!detail?.text} onClick={() => (capture?.private ? copyPrivate(selected.id) : copyItem(selected.id)).then((ok) => setNotice(ok ? 'Copied.' : 'Couldn’t copy right now.')).catch(() => setNotice('Couldn’t copy right now.'))}>Copy</button>
+        {!capture?.private && <button type="button" className="subtle-button danger" onClick={() => deleteItem(selected.id).then(() => { setSelected(null); setNotice('Item deleted.'); }).catch(() => setNotice('Couldn’t delete that item.'))}>Delete</button>}
       </div> : <p className="dialog-note">Read-only sample. Nothing is copied, opened, or saved.</p>}</Dialog>}
 
       {settingsOpen && <Dialog title="Workspace settings" onClose={() => setSettingsOpen(false)}>

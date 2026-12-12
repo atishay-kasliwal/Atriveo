@@ -19,6 +19,9 @@
     "allow-copy-item",
     "allow-delete-item",
     "allow-list-exclusions",
-    "allow-set-exclusion"
+    "allow-set-exclusion",
+    "allow-list-private",
+    "allow-read-private-text",
+    "allow-copy-private"
   ]
 }

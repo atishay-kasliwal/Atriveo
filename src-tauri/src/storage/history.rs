@@ -198,6 +198,13 @@ impl Dataset {
     }
 
     /// Current privacy generation; writes started before a change are dropped.
+    /// Privacy barrier without deleting anything (entering private mode,
+    /// and later pause/lock): writes that started earlier cannot publish.
+    pub fn advance_generation(&self) {
+        let _database = self.lock();
+        self.generation.fetch_add(1, Ordering::SeqCst);
+    }
+
     pub fn generation(&self) -> u64 {
         self.generation.load(Ordering::SeqCst)
     }
