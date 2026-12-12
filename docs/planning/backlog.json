@@ -140,6 +140,65 @@
         "M00"
       ],
       "release_blocking": false
+    },
+    {
+      "id": "M16",
+      "title": "M16: Password manager",
+      "depends_on": [
+        "M13"
+      ],
+      "release_blocking": false,
+      "status": "proposed (#124)"
+    },
+    {
+      "id": "M17",
+      "title": "M17: Browser extension and autofill",
+      "depends_on": [
+        "M16"
+      ],
+      "release_blocking": false,
+      "status": "proposed (#124)"
+    },
+    {
+      "id": "M18",
+      "title": "M18: Developer secrets manager",
+      "depends_on": [
+        "M13"
+      ],
+      "release_blocking": false,
+      "status": "proposed (#124)"
+    },
+    {
+      "id": "M19",
+      "title": "M19: Developer integrations",
+      "depends_on": [
+        "M18"
+      ],
+      "release_blocking": false,
+      "status": "proposed (#124)"
+    },
+    {
+      "id": "M20",
+      "title": "M20: Credential import and synchronization",
+      "depends_on": [
+        "M16",
+        "M18"
+      ],
+      "release_blocking": false,
+      "status": "proposed (#124)"
+    },
+    {
+      "id": "M21",
+      "title": "M21: Credential security validation",
+      "depends_on": [
+        "M16",
+        "M17",
+        "M18",
+        "M19",
+        "M20"
+      ],
+      "release_blocking": false,
+      "status": "proposed (#124)"
     }
   ],
   "labels": [
@@ -3454,5 +3513,50 @@
     "merge_author_email": "normal authorized owner-account identity permitted; no forced rejected Gmail",
     "assistant_signatures_or_attribution": false,
     "policy_merge_commit": "8e2af9c9d5e8c9891134a4708977399774b93aeb"
+  },
+  "credential_manager_expansion": {
+    "status": "scope accepted 2026-12-11; D17 and D18 approved; implementation blocked",
+    "tracking_issue": 124,
+    "plan": "docs/planning/credential-manager/README.md",
+    "issue_specifications": "docs/planning/credential-manager/issues.json",
+    "epics": {
+      "VE1": 127,
+      "VE2": 128,
+      "VE3": 129,
+      "VE4": 130,
+      "VE5": 131,
+      "VE6": 132,
+      "VE7": 133,
+      "VE8": 134,
+      "VE9": 135
+    },
+    "issue_count": 86,
+    "native_parent_links": 86,
+    "native_blocking_links": 159,
+    "existing_issues_reused": [
+      60,
+      61,
+      90,
+      91,
+      92,
+      93,
+      94,
+      96,
+      97
+    ],
+    "owner_decisions_pending": [
+      "D19",
+      "D20",
+      "D21",
+      "D22",
+      "D23",
+      "D24",
+      "D25"
+    ],
+    "owner_decisions_approved": {
+      "D17": "2026-12-11",
+      "D18": "2026-12-11"
+    },
+    "decision_record": "https://github.com/atishay-kasliwal/Atriveo/issues/124#issuecomment-7643796605"
   }
 }
