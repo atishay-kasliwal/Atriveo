@@ -1,6 +1,6 @@
 # Clipboard capture (#36, with #60/#61/#65/#66)
 
-Status: capture pipeline and macOS/Windows adapters implemented in `src-tauri/src/capture/`. Owner approved capture on 2026-12-11 (#32). **The capture loop is not yet switched on in the app**: the first-run activation and the pause/on-off controls come in the next PR. Capture is off until the user turns it on.
+Status: implemented in `src-tauri/src/capture/` and switched on in the app. Owner approved capture on 2026-12-11 (#32). **Capture is off until the user turns it on.**
 
 ## Pipeline
 
@@ -27,6 +27,26 @@ Status: capture pipeline and macOS/Windows adapters implemented in `src-tauri/sr
 - **Links:** a single http(s) URL.
 - **Code:** at least two code signals.
 - **Text:** everything else.
+
+## In the app
+
+| Situation | What the user sees |
+|---|---|
+| History open, capture never turned on | A "Keep what you copy" panel explains that copies are saved encrypted on this device only, that private password-manager content is never saved and that likely secrets are skipped. Nothing is read until **Turn on capture** |
+| Capturing | Status "Capturing" with **Pause**. New copies appear in their category columns within about a second |
+| Paused | Status "Paused" with **Resume**. Nothing is read while paused, and copies made while paused are not captured after resuming |
+| Permission needed | A panel explains where to allow access (macOS: *Privacy & Security → Paste from Other Apps*). Capture resumes on its own once access is allowed. The re-check reads no contents, so it never re-prompts |
+| History unavailable | Status "History unavailable"; nothing is captured |
+| Item detail | Inert text only (plain text or file references, up to 256 KB). **Copy** puts it back on the clipboard without capturing it again. **Delete** removes it. Images and rich formats are stored but not rendered yet (#40–#48) |
+| Search | Prefix search over encrypted history as you type |
+
+The **capture thread** runs in the background:
+- It polls every 250 ms after recent activity and backs off to 1 s when idle.
+- **Capture on/off** is saved as a preference, so it resumes after restart only if the user turned it on.
+- **Pause** lasts for the session.
+- The UI polls a content-free status (state, counts, a history revision number) once a second and refreshes items when the revision changes.
+
+New commands each check the caller and protocol on every call: `capture_status`, `set_capture`, `list_history` (at most 100 previews of 240 characters), `read_item_text`, `copy_item` and `delete_item`.
 
 ## Platform behavior
 

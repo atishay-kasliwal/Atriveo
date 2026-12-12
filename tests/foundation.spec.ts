@@ -102,7 +102,7 @@ test('an invalid native status never enables or claims privileged features', asy
   await expect(page.getByRole('dialog')).toContainText('No additional access has been enabled.');
 });
 
-type MockSettings = { appearance: string; expandedCategories: string[]; keepRunningInBackground: boolean };
+type MockSettings = { appearance: string; expandedCategories: string[]; keepRunningInBackground: boolean; captureEnabled?: boolean };
 
 async function mockDesktop(page: import('@playwright/test').Page, storage: string, settings: MockSettings) {
   await page.addInitScript(({ storage, settings }) => {
@@ -111,7 +111,7 @@ async function mockDesktop(page: import('@playwright/test').Page, storage: strin
     const status = { protocolVersion: 1, mode: 'foundation', clipboardAccess: false, persistentPayloads: false, externalProcessing: false, appVersion: '0.1.0', platform: 'macos' };
     Object.defineProperty(window, '__TAURI_INTERNALS__', { value: { invoke: async (command: string, args: { request: { settings?: unknown } }) => {
       if (command === 'foundation_status') return status;
-      if (command === 'read_settings') return { protocolVersion: 1, settings, storage };
+      if (command === 'read_settings') return { protocolVersion: 1, settings: { captureEnabled: false, ...settings }, storage };
       if (command === 'save_settings') { saved.push(args.request.settings); return { protocolVersion: 1, settings: args.request.settings, storage: storage === 'firstRun' ? 'saved' : storage }; }
       throw new Error(`Unexpected command ${command}`);
     } } });
@@ -127,7 +127,7 @@ test('restores saved layout and appearance, and saves changes through the core',
   await page.getByRole('button', { name: 'Minimize Colors category' }).click();
   await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
   await page.getByRole('switch', { name: 'Keep Atriveo running in the background' }).uncheck();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __savedSettings: unknown[] }).__savedSettings.at(-1))).toEqual({ appearance: 'dark', expandedCategories: ['text'], keepRunningInBackground: false });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __savedSettings: unknown[] }).__savedSettings.at(-1))).toEqual({ appearance: 'dark', expandedCategories: ['text'], keepRunningInBackground: false, captureEnabled: false });
   await expect(page.getByRole('dialog')).toContainText('saved on this device');
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
 });
@@ -147,7 +147,7 @@ for (const [storage, message] of [
   test(`explains ${storage} preferences without losing the workspace`, async ({ page }) => {
     await mockDesktop(page, storage, { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true });
     await page.goto('/');
-    await expect(page.getByRole('status')).not.toHaveText('');
+    await expect(page.locator('.sr-only[role="status"]')).not.toHaveText('');
     await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
     await expect(page.getByRole('dialog')).toContainText(message);
     await expect(page.getByRole('region', { name: 'Text category', exact: true })).toBeVisible();
@@ -167,7 +167,7 @@ async function mockHistory(page: import('@playwright/test').Page, initial: Recor
     let current = { protocolVersion: 1, encrypted: true, ...initial };
     (window as unknown as { __historyCalls: unknown[] }).__historyCalls = calls;
     const status = { protocolVersion: 1, mode: 'foundation', clipboardAccess: false, persistentPayloads: false, externalProcessing: false, appVersion: '0.1.0', platform: 'macos' };
-    const settings = { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true };
+    const settings = { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true, captureEnabled: false };
     Object.defineProperty(window, '__TAURI_INTERNALS__', { value: { invoke: async (command: string, args: { request: Record<string, unknown> }) => {
       if (command === 'foundation_status') return status;
       if (command === 'read_settings') return { protocolVersion: 1, settings, storage: 'saved' };
@@ -214,4 +214,104 @@ test('an unverifiable history status is shown as unavailable', async ({ page }) 
   await page.goto('/');
   await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
   await expect(page.getByRole('region', { name: 'History storage' })).toContainText('unavailable on this device');
+});
+
+async function mockCapture(page: import('@playwright/test').Page, options: { captureEnabled: boolean; captureState?: string }) {
+  await page.addInitScript((options) => {
+    const calls: unknown[] = [];
+    (window as unknown as { __calls: unknown[] }).__calls = calls;
+    const id = (n: number) => n.toString(16).padStart(32, '0');
+    let items = [
+      { id: id(1), category: 'text', preview: 'Synthetic meeting note', formats: ['text/plain'], updatedAt: Date.now() - 60_000, pinned: false },
+      { id: id(2), category: 'links', preview: 'https://example.org/review', formats: ['text/plain'], updatedAt: Date.now() - 120_000, pinned: false },
+    ];
+    let revision = 1;
+    let capture = { protocolVersion: 1, state: options.captureEnabled ? (options.captureState ?? 'on') : 'off', stored: 0, skipped: 0, historyRevision: revision, platform: 'macos' };
+    const settings = { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true, captureEnabled: options.captureEnabled };
+    const status = { protocolVersion: 1, mode: 'foundation', clipboardAccess: false, persistentPayloads: false, externalProcessing: false, appVersion: '0.1.0', platform: 'macos' };
+    (window as unknown as { __capture: () => void }).__capture = () => {
+      items = [{ id: id(3), category: 'code', preview: 'const synthetic = 1;', formats: ['text/plain'], updatedAt: Date.now(), pinned: false }, ...items];
+      revision += 1;
+      capture = { ...capture, stored: capture.stored + 1, historyRevision: revision };
+    };
+    Object.defineProperty(window, '__TAURI_INTERNALS__', { value: { invoke: async (command: string, args: { request: Record<string, unknown> }) => {
+      const request = args?.request ?? {};
+      if (command === 'foundation_status') return status;
+      if (command === 'read_settings') return { protocolVersion: 1, settings, storage: 'saved' };
+      if (command === 'save_settings') return { protocolVersion: 1, settings: request.settings, storage: 'saved' };
+      if (command === 'history_status') return { protocolVersion: 1, health: 'ready', encrypted: true, itemCount: items.length };
+      if (command === 'capture_status') return capture;
+      if (command === 'set_capture') {
+        calls.push([command, request]);
+        if (request.enabled === true) capture = { ...capture, state: 'on' };
+        if (request.paused === true) capture = { ...capture, state: 'paused' };
+        if (request.paused === false) capture = { ...capture, state: 'on' };
+        return capture;
+      }
+      if (command === 'list_history') {
+        const query = typeof request.query === 'string' ? request.query.toLowerCase() : '';
+        const found = items.filter((item) => (request.category ? item.category === request.category : true) && (query ? (item.preview ?? '').toLowerCase().includes(query) : true));
+        return { protocolVersion: 1, items: found };
+      }
+      if (command === 'read_item_text') return { protocolVersion: 1, text: items.find((item) => item.id === request.id)?.preview ?? null, truncated: false };
+      if (command === 'copy_item') { calls.push([command, request.id]); return true; }
+      if (command === 'delete_item') { calls.push([command, request.id]); items = items.filter((item) => item.id !== request.id); revision += 1; capture = { ...capture, historyRevision: revision }; return true; }
+      throw new Error(`Unexpected command ${command}`);
+    } } });
+    Object.defineProperty(window, 'isTauri', { value: true });
+  }, options);
+}
+
+const calls = (page: import('@playwright/test').Page) => page.evaluate(() => (window as unknown as { __calls: unknown[] }).__calls);
+
+test('capture stays off until the user turns it on', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: false });
+  await page.goto('/');
+  await expect(page.getByRole('status', { name: 'Capture status' })).toHaveText('Capture off');
+  const intro = page.getByRole('region', { name: 'Start capturing' });
+  await expect(intro).toContainText('encrypted, on this device only');
+  await expect(page.getByRole('button', { name: 'Try sample content' })).toHaveCount(0);
+  await intro.getByRole('button', { name: 'Turn on capture' }).click();
+  await expect(page.getByRole('status', { name: 'Capture status' })).toHaveText('Capturing');
+  await expect(intro).toHaveCount(0);
+  expect(await calls(page)).toEqual([['set_capture', { protocolVersion: 1, enabled: true, paused: null }]]);
+});
+
+test('captured items appear in their categories and refresh when history changes', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Text category' })).toContainText('Synthetic meeting note');
+  await expect(page.getByRole('region', { name: 'Links category' })).toContainText('example.org/review');
+  await page.evaluate(() => (window as unknown as { __capture: () => void }).__capture());
+  await expect(page.getByRole('region', { name: 'Code category' })).toContainText('const synthetic = 1;', { timeout: 4000 });
+});
+
+test('search, copy and delete use the encrypted history', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('searchbox').fill('meeting');
+  const result = page.getByRole('button', { name: 'Preview Synthetic meeting note' });
+  await expect(result).toBeVisible();
+  await result.click();
+  await expect(page.getByRole('dialog')).toContainText('Synthetic meeting note');
+  await page.getByRole('dialog').getByRole('button', { name: 'Copy' }).click();
+  await expect(page.locator('.sr-only[role="status"]')).toHaveText('Copied.');
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await calls(page)).toEqual([['copy_item', '0'.repeat(31) + '1'], ['delete_item', '0'.repeat(31) + '1']]);
+});
+
+test('pause and resume, and a clear message when permission is needed', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(page.getByRole('status', { name: 'Capture status' })).toHaveText('Paused');
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(page.getByRole('status', { name: 'Capture status' })).toHaveText('Capturing');
+
+  const denied = await page.context().newPage();
+  await mockCapture(denied, { captureEnabled: true, captureState: 'permissionNeeded' });
+  await denied.goto('/');
+  await expect(denied.getByRole('region', { name: 'Clipboard permission' })).toContainText('Paste from Other Apps');
+  await expect(denied.getByRole('status', { name: 'Capture status' })).toHaveText('Permission needed');
 });

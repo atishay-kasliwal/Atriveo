@@ -61,6 +61,8 @@ pub struct HistoryService {
     root: Option<PathBuf>,
     keystore: Option<KeyStore>,
     slot: Mutex<Slot>,
+    /// Bumped whenever history changes, so the UI can refresh cheaply.
+    revision: std::sync::atomic::AtomicU64,
     pub diagnostics: Diagnostics,
 }
 
@@ -73,6 +75,7 @@ impl HistoryService {
             root,
             keystore,
             slot: Mutex::new(Slot::Failed(Health::Unavailable)),
+            revision: std::sync::atomic::AtomicU64::new(0),
             diagnostics: Diagnostics::default(),
         };
         let slot = service.try_open();
@@ -127,6 +130,23 @@ impl HistoryService {
         }
     }
 
+    /// Run `action` with the open dataset, if history is open.
+    pub fn with_dataset<R>(&self, action: impl FnOnce(&Dataset) -> R) -> Option<R> {
+        match &*self.lock() {
+            Slot::Open(dataset, _) => Some(action(dataset)),
+            Slot::Failed(_) => None,
+        }
+    }
+
+    pub fn revision(&self) -> u64 {
+        self.revision.load(std::sync::atomic::Ordering::SeqCst)
+    }
+
+    pub fn touch(&self) {
+        self.revision
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
+
     pub fn status(&self) -> Status {
         match &*self.lock() {
             Slot::Open(dataset, health) => Status {
@@ -156,6 +176,7 @@ impl HistoryService {
             }
         }
         self.diagnostics.record(Event::PurgeCompleted);
+        self.touch();
         Ok(self.status())
     }
 
@@ -173,6 +194,7 @@ impl HistoryService {
             self.diagnostics.record(Event::HistorySetAside);
             *slot = self.try_open();
         }
+        self.touch();
         Ok(self.status())
     }
 }

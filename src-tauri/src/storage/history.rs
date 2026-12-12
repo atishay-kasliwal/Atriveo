@@ -55,6 +55,11 @@ impl Category {
         }
     }
 
+    /// Parse a category name from the UI.
+    pub fn from_name(value: &str) -> Option<Self> {
+        Self::parse(value).ok()
+    }
+
     fn parse(value: &str) -> Result<Self> {
         Ok(match value {
             "text" => Self::Text,
