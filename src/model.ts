@@ -20,6 +20,7 @@ export interface WorkspaceItem {
   meta: string;
   pinned?: boolean;
   artwork?: 'dunes' | 'paper';
+  permanent?: boolean;
   swatch?: string;
 }
 

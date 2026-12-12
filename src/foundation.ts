@@ -172,6 +172,7 @@ export interface HistoryItem {
   formats: string[];
   updatedAt: number;
   pinned: boolean;
+  permanent: boolean;
 }
 
 const ITEM_ID = /^[0-9a-f]{32}$/;
@@ -183,13 +184,13 @@ function verifyItems(result: unknown): HistoryItem[] {
   if (protocolVersion !== 1 || !Array.isArray(items) || items.length > 100) return fail();
   return items.map((raw: unknown) => {
     if (typeof raw !== 'object' || raw === null) return fail();
-    const { id, category, preview, formats, updatedAt, pinned } = raw as Record<string, unknown>;
+    const { id, category, preview, formats, updatedAt, pinned, permanent } = raw as Record<string, unknown>;
     if (typeof id !== 'string' || !ITEM_ID.test(id)) return fail();
     if (!(CATEGORY_IDS as readonly unknown[]).includes(category)) return fail();
     if (preview !== null && typeof preview !== 'string') return fail();
     if (!Array.isArray(formats) || !formats.every((f) => typeof f === 'string')) return fail();
-    if (!count(updatedAt) || (pinned !== undefined && typeof pinned !== 'boolean')) return fail();
-    return { id, category: category as CategoryId, preview: preview as string | null, formats: formats as string[], updatedAt: updatedAt as number, pinned: pinned === true };
+    if (!count(updatedAt) || (pinned !== undefined && typeof pinned !== 'boolean') || (permanent !== undefined && typeof permanent !== 'boolean')) return fail();
+    return { id, category: category as CategoryId, preview: preview as string | null, formats: formats as string[], updatedAt: updatedAt as number, pinned: pinned === true, permanent: permanent === true };
   });
 }
 
@@ -273,4 +274,9 @@ export async function itemThumbnail(id: string): Promise<{ dataUrl: string | nul
   const validBase64 = typeof pngBase64 === 'string' && pngBase64.length <= 3_000_000 && /^[A-Za-z0-9+/]+={0,2}$/.test(pngBase64) && pngBase64.startsWith('iVBORw0KGgo');
   if (protocolVersion !== 1 || (pngBase64 !== null && !validBase64) || (reason !== null && !reasons.includes(reason))) throw new Error('Preview could not be verified.');
   return { dataUrl: validBase64 ? `data:image/png;base64,${pngBase64}` : null, reason: reason as ThumbnailReason | null };
+}
+
+/** Move an item to another category, or keep it as a permanent snippet. */
+export async function updateItem(id: string, change: { category?: CategoryId; permanent?: boolean }): Promise<boolean> {
+  return (await invoke<unknown>('update_item', { request: { protocolVersion: 1, id, category: change.category ?? null, permanent: change.permanent ?? null } })) === true;
 }

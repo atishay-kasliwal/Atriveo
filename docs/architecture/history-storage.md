@@ -74,6 +74,12 @@ The defaults are proposals recorded for #39. The owner may adjust them.
 
 **Duplicates (#38):** copying identical content (same formats and bytes) moves the existing item to the top instead of storing it twice. The fingerprint is a SHA-256 kept inside the encrypted database.
 
+## Organizing items (#40, #45, #48)
+
+- **Move to category** (#40): item details include a category picker for correcting the automatic classification. Copying identical content again keeps the corrected category.
+- **Permanent snippets** (#48): **Save as snippet** moves an item to *Snippets* and marks it permanent. Like pinned items, permanent items are never removed by retention. **Remove from snippets** clears the flag.
+- **Color formats** (#45): color items show HEX, RGB and HSL, computed locally from the stored text. Saved palettes remain open in #45.
+
 ## Diagnostics (#62)
 
 `storage/diagnostics.rs` keeps an in-memory log of at most 200 events. An event can only be one of a fixed list of codes (for example `storage.purge.completed` or `storage.error.wrong_key_or_damaged`), with an optional count and a timestamp. Errors are mapped to a code, and their details, such as an underlying SQLite message or I/O text, are discarded. Nothing is sent anywhere. Export is a user action that produces JSON with the app version, the OS and the events. By construction, diagnostics cannot contain clipboard content, URLs, file names, queries, paths or keys.

@@ -97,6 +97,7 @@ pub struct ItemSummary {
     pub created_at: i64,
     pub updated_at: i64,
     pub pinned: bool,
+    pub permanent: bool,
     pub preview: Option<String>,
     pub formats: Vec<String>,
 }
@@ -649,6 +650,31 @@ impl Dataset {
         }
     }
 
+    /// Manual correction of an item's category (#40), and permanent
+    /// snippets (#48): permanent items are never removed by retention.
+    pub fn update_item(
+        &self,
+        id: &str,
+        category: Option<Category>,
+        permanent: Option<bool>,
+        now: i64,
+    ) -> Result<()> {
+        let database = self.lock();
+        let changed = database.connection().execute(
+            "UPDATE items SET
+                 category = COALESCE(?2, category),
+                 permanent = COALESCE(?3, permanent),
+                 updated_at = ?4,
+                 revision = revision + 1
+             WHERE id = ?1",
+            params![id, category.map(Category::as_str), permanent, now],
+        )?;
+        if changed == 0 {
+            return Err(StorageError::NotFound);
+        }
+        Ok(())
+    }
+
     pub fn set_pinned(&self, id: &str, pinned: bool, now: i64) -> Result<()> {
         let database = self.lock();
         let changed = database.connection().execute(
@@ -781,11 +807,19 @@ fn valid_format(format: &str) -> bool {
 
 fn summary(database: &EncryptedDatabase, id: &str) -> Result<ItemSummary> {
     let connection = database.connection();
-    let (category, created_at, updated_at, pinned): (String, i64, i64, bool) = connection
-        .query_row(
-            "SELECT category, created_at, updated_at, pinned FROM items WHERE id = ?1",
+    let (category, created_at, updated_at, pinned, permanent): (String, i64, i64, bool, bool) =
+        connection.query_row(
+            "SELECT category, created_at, updated_at, pinned, permanent FROM items WHERE id = ?1",
             [id],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                ))
+            },
         )?;
     let mut statement = connection
         .prepare("SELECT format FROM representations WHERE item_id = ?1 ORDER BY format")?;
@@ -808,6 +842,7 @@ fn summary(database: &EncryptedDatabase, id: &str) -> Result<ItemSummary> {
         created_at,
         updated_at,
         pinned,
+        permanent,
         preview,
         formats,
     })
@@ -1137,6 +1172,44 @@ mod tests {
                 "pinned items are never deleted"
             );
         }
+    }
+
+    #[test]
+    fn categories_can_be_corrected_and_snippets_are_permanent() {
+        let fixture = Fixture::new("organize");
+        let (dataset, _) = fixture.open();
+        let id = text(&dataset, "let total = 1;", 1);
+        dataset
+            .update_item(&id, Some(Category::Code), None, 2)
+            .unwrap();
+        assert_eq!(
+            dataset.list(Some(Category::Code), None, 10).unwrap()[0].id,
+            id
+        );
+        dataset
+            .update_item(&id, Some(Category::Snippets), Some(true), 3)
+            .unwrap();
+        let item = &dataset.list(Some(Category::Snippets), None, 10).unwrap()[0];
+        assert!(item.permanent);
+        // Permanent snippets survive even a 1-day, 10-item limit.
+        dataset
+            .set_retention(Retention {
+                max_days: 1,
+                max_items: 10,
+                max_bytes: 0,
+            })
+            .unwrap();
+        dataset.enforce_retention(10 * 86_400_000).unwrap();
+        assert!(dataset.read(&id, "text/plain").is_ok());
+        assert!(matches!(
+            dataset.update_item(
+                "ffffffffffffffffffffffffffffffff",
+                Some(Category::Text),
+                None,
+                4
+            ),
+            Err(StorageError::NotFound)
+        ));
     }
 
     #[test]

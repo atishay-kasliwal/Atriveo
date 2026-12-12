@@ -186,6 +186,7 @@ struct ItemView {
     formats: Vec<String>,
     updated_at: i64,
     pinned: bool,
+    permanent: bool,
 }
 
 impl From<ItemSummary> for ItemView {
@@ -197,6 +198,7 @@ impl From<ItemSummary> for ItemView {
             formats: item.formats,
             updated_at: item.updated_at,
             pinned: item.pinned,
+            permanent: item.permanent,
         }
     }
 }
@@ -578,6 +580,42 @@ async fn item_thumbnail(
     })
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct UpdateItemRequest {
+    protocol_version: u16,
+    id: String,
+    category: Option<String>,
+    permanent: Option<bool>,
+}
+
+/// Move an item to another category, or keep it as a permanent snippet.
+#[tauri::command]
+fn update_item(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    request: UpdateItemRequest,
+) -> Result<bool, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !valid_item_id(&request.id) {
+        return Err("invalid item");
+    }
+    let category = match request.category.as_deref() {
+        None => None,
+        Some(name) => Some(Category::from_name(name).ok_or("unknown category")?),
+    };
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as i64)
+        .unwrap_or_default();
+    history
+        .with_dataset(|dataset| dataset.update_item(&request.id, category, request.permanent, now))
+        .ok_or("history unavailable")?
+        .map_err(|_| "item could not be updated")?;
+    history.touch();
+    Ok(true)
+}
+
 #[tauri::command]
 fn delete_item(
     window: tauri::WebviewWindow,
@@ -799,7 +837,8 @@ pub fn run() {
             copy_private,
             retention,
             set_pinned,
-            item_thumbnail
+            item_thumbnail,
+            update_item
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")

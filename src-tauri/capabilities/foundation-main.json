@@ -25,6 +25,7 @@
     "allow-copy-private",
     "allow-retention",
     "allow-set-pinned",
-    "allow-item-thumbnail"
+    "allow-item-thumbnail",
+    "allow-update-item"
   ]
 }
