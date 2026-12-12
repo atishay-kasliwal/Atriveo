@@ -526,3 +526,31 @@ test('text can be edited, keeping the original, and stale edits are refused', as
   await dialog.getByRole('button', { name: 'Save edit' }).click();
   expect(await calls(page)).toContainEqual(['edit_item_text', '0'.repeat(31) + '1', 1, 'Second edit']);
 });
+
+test('arrow keys move between cards, Enter opens, ⌘C copies and / jumps to search', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  const note = page.getByRole('button', { name: 'Preview Synthetic meeting note' });
+  await note.focus();
+  const link = page.getByRole('button', { name: 'Preview https://example.org/review' });
+  const image = page.getByRole('button', { name: 'Preview Image' });
+  // Right skips the empty Code column and lands on Links, then Images.
+  await page.keyboard.press('ArrowRight');
+  await expect(link).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(image).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(link).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(note).toBeFocused();
+  await note.focus();
+  await page.keyboard.press('ControlOrMeta+c');
+  await expect(page.locator('.sr-only[role="status"]')).toHaveText('Copied.');
+  expect(await calls(page)).toContainEqual(['copy_item', '0'.repeat(31) + '1']);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toContainText('Synthetic meeting note');
+  await page.keyboard.press('Escape');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('/');
+  await expect(page.getByRole('searchbox')).toBeFocused();
+});

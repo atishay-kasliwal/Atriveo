@@ -58,6 +58,19 @@ New commands each check the caller and protocol on every call: `capture_status`,
 | Source app | Frontmost app's bundle ID | Foreground window's executable name |
 | Images | PNG or TIFF | `PNG` registered format. DIB-only images are not yet captured |
 
+## Keyboard (#56, in-app part)
+
+| Key | Action |
+|---|---|
+| ⌘K / Ctrl+K, or **/** | Focus search (**/** is ignored while typing in a field) |
+| ↑ / ↓, Home / End | Move between cards in a column |
+| ← / → | Move to the nearest card at the same position in the next non-empty column |
+| Enter / Space | Open the focused card |
+| ⌘C / Ctrl+C on a focused card | Copy it (Atriveo's own write is not captured again). Ignored when text is selected, so normal copy still works |
+| Esc | Close details, or clear search |
+
+The global summon hotkey (app not focused) needs a plugin dependency review and remains open in #56.
+
 ## App exclusions (#61)
 
 - **Storage:** excluded apps (macOS bundle IDs, Windows executable names) are stored in the encrypted database (schema v3, `capture_exclusions`), never in plaintext settings.

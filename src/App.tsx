@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monitor, Moon, Palette, Pin, Plus, Search, Settings2, ShieldCheck, StickyNote, Sun, Type, X, type LucideIcon } from 'lucide-react';
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
 import { formats as colorFormats, parseColor } from './colors';
@@ -98,7 +98,7 @@ function Dialog({ title, children, onClose, className = '' }: { title: string; c
 function ItemCard({ item, onOpen, compact = false }: { item: WorkspaceItem; onOpen: (item: WorkspaceItem) => void; compact?: boolean }) {
   const Icon = ICONS[item.category];
   return (
-    <button type="button" className={`content-card ${item.pinned ? 'is-pinned' : ''} ${compact ? 'search-card' : ''}`} onClick={() => onOpen(item)} aria-label={`Preview ${item.title}`}>
+    <button type="button" data-item-id={item.id} className={`content-card ${item.pinned ? 'is-pinned' : ''} ${compact ? 'search-card' : ''}`} onClick={() => onOpen(item)} aria-label={`Preview ${item.title}`}>
       {compact && <span className="result-category"><Icon size={13} />{CATEGORIES[item.category].label}</span>}
       {item.artwork && <div className="card-artwork"><Artwork kind={item.artwork} /></div>}
       {item.swatch && <div className="color-swatch" style={{ backgroundColor: item.swatch }} />}
@@ -261,6 +261,12 @@ function App() {
   }, [selected, desktopHistory, capture?.private]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement;
+      if (event.key === '/' && !typing && !selected && !settingsOpen) {
+        event.preventDefault();
+        search.current?.focus();
+        return;
+      }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !selected && !settingsOpen) {
         event.preventDefault();
         search.current?.focus();
@@ -269,6 +275,37 @@ function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [selected, settingsOpen]);
+
+  /** Arrow keys move between cards: up/down within a column, left/right
+   *  across columns at the same position. ⌘C / Ctrl+C copies the card. */
+  function moveBetweenCards(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const card = (event.target as HTMLElement).closest<HTMLButtonElement>('.content-card');
+    if (!card) return;
+    const id = card.dataset.itemId;
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'c' && id && desktopHistory && !window.getSelection()?.toString()) {
+      event.preventDefault();
+      (capture?.private ? copyPrivate(id) : copyItem(id)).then((ok) => setNotice(ok ? 'Copied.' : 'Couldn’t copy right now.')).catch(() => setNotice('Couldn’t copy right now.'));
+      return;
+    }
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const columns = [...event.currentTarget.querySelectorAll<HTMLElement>('.category-column')].map((column) => [...column.querySelectorAll<HTMLButtonElement>('.content-card')]);
+    const col = columns.findIndex((cards) => cards.includes(card));
+    if (col < 0) return;
+    const row = columns[col]!.indexOf(card);
+    let target: HTMLButtonElement | undefined;
+    if (event.key === 'ArrowDown') target = columns[col]![row + 1];
+    if (event.key === 'ArrowUp') target = columns[col]![row - 1];
+    if (event.key === 'Home') target = columns[col]![0];
+    if (event.key === 'End') target = columns[col]!.at(-1);
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      const step = event.key === 'ArrowRight' ? 1 : -1;
+      for (let c = col + step; c >= 0 && c < columns.length; c += step) {
+        const cards = columns[c]!;
+        if (cards.length) { target = cards[Math.min(row, cards.length - 1)]; break; }
+      }
+    }
+    if (target) { event.preventDefault(); target.focus(); target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  }
 
   function turnOnCapture() {
     setCapture({ enabled: true }).then((value) => {
@@ -355,7 +392,7 @@ function App() {
         {searching ? <div className="search-results">
           <div className="results-heading"><h1>Search results <span>{results.length}</span></h1><span>Across all categories</span></div>
           {results.length > 0 ? <div className="results-list">{results.map((item) => <ItemCard key={item.id} item={item} onOpen={setSelected} compact />)}</div> : <div className="empty-search"><Search size={28} strokeWidth={1.2} /><h2>No matches this time</h2><p>{items.length > 0 ? 'Try a different word or a shorter search.' : 'Try the sample workspace to explore search.'}</p>{items.length === 0 && !desktopHistory && <button type="button" className="subtle-button" onClick={toggleSamples}>Load sample workspace</button>}</div>}
-        </div> : <div className="columns" style={{ gridTemplateColumns: `repeat(${expanded.length}, minmax(246px, 1fr))`, minWidth: expanded.length * 246 + (expanded.length - 1) * 16 }}>
+        </div> : <div className="columns" onKeyDown={moveBetweenCards} style={{ gridTemplateColumns: `repeat(${expanded.length}, minmax(246px, 1fr))`, minWidth: expanded.length * 246 + (expanded.length - 1) * 16 }}>
           {expanded.map((id) => {
             const Icon = ICONS[id];
             const categoryItems = items.filter((item) => item.category === id);
