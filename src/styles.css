@@ -218,3 +218,7 @@ kbd { display: inline-flex; align-items: center; justify-content: center; gap: 3
 .item-collections form { display: inline-flex; gap: 6px; margin-left: auto; }
 .item-collections input[type=text], .item-collections input:not([type]) { height: 26px; border: 1px solid var(--input-line); border-radius: 8px; background: var(--input); color: var(--text); font-size: 12px; padding: 0 8px; }
 .detail-actions { flex-wrap: wrap; }
+.context-menu { position: fixed; z-index: 50; min-width: 160px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-solid); box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.context-menu button { text-align: left; padding: 6px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--text); font-size: 12px; }
+.context-menu button:hover, .context-menu button:focus-visible { background: var(--hover); outline: none; }
+.context-menu button.danger { color: var(--warning); }

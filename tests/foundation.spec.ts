@@ -672,3 +672,29 @@ test('items can be grouped into collections and viewed by collection', async ({ 
   await expect(page.getByRole('button', { name: 'Preview https://example.org/review' })).toBeVisible();
   expect(await calls(page)).toContainEqual(['set_in_collection', '0'.repeat(29) + '1f4', ['0'.repeat(31) + '1'], true]);
 });
+
+test('right-click and the keyboard open a context menu with item actions', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  const note = page.getByRole('button', { name: 'Preview Synthetic meeting note' });
+  await note.click({ button: 'right' });
+  const menu = page.getByRole('menu', { name: 'Actions for Synthetic meeting note' });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('menuitem', { name: 'Open' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitem', { name: 'Copy' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(menu).toHaveCount(0);
+  await expect(page.locator('.sr-only[role="status"]')).toHaveText('Copied.');
+  await note.focus();
+  await page.keyboard.press('Shift+F10');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await note.click({ button: 'right' });
+  await menu.getByRole('menuitem', { name: 'Delete' }).click();
+  await expect(page.getByRole('region', { name: 'Undo delete' })).toContainText('Item deleted.');
+  const recorded = await calls(page);
+  expect(recorded).toContainEqual(['copy_item', '0'.repeat(31) + '1']);
+  expect(recorded).toContainEqual(['delete_item', '0'.repeat(31) + '1']);
+});
