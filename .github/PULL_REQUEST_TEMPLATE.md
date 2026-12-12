@@ -32,6 +32,7 @@ Record review feedback, revisions and final owner merge authorization. Do not in
 - [ ] Diff reviewed; relevant verification evidence is attached
 - [ ] Charts/docs/issues/manifest updated together, or reviewed-no-change reason recorded
 - [ ] Only synthetic data appears in fixtures and public evidence
+- [ ] Credential modules: no code was copied from GPL or source-available projects (clean-room rule, D18)
 - [ ] Relevant platform/privacy/security/performance/accessibility effects reviewed
 - [ ] Review conversations resolved and changed commits reviewed again
 - [ ] Owner explicitly authorized merge; resulting commit identity verified

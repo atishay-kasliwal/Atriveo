@@ -74,7 +74,7 @@ flowchart TD
 - The vault uses its own keys and its own keychain items. It never reuses the ordinary history keys from ADR 0004, although it may use the same primitives and bindings.
 - Without the master password or recovery key, the vault cannot be recovered. The UI must say this plainly.
 
-## Detected-secret handling (needs owner decision D17)
+## Detected-secret handling (D17 approved 2026-12-11)
 
 ```mermaid
 flowchart TD
@@ -88,7 +88,7 @@ flowchart TD
     G -->|Ignore, timeout or lock| F
 ```
 
-The current approved plan says the vault has **no automatic capture path** from clipboard history ([PRD](../prd.md), [flowchart](../flowchart.md)). This proposal keeps that rule: nothing is saved automatically. It adds a **user-confirmed** path. The owner must approve this change (D17) before the approved chart and PRD are updated.
+The current approved plan says the vault has **no automatic capture path** from clipboard history ([PRD](../prd.md), [flowchart](../flowchart.md)). This proposal keeps that rule: nothing is saved automatically. It adds a **user-confirmed** path. The owner approved this change (D17) on 2026-12-11, and the approved chart and PRD now say so.
 
 Detection will miss some secrets. Users still need the manual controls planned for v1: pause, app exclusions and private sessions (#61).
 

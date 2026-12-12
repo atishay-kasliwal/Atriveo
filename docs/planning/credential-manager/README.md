@@ -1,6 +1,6 @@
 # Credential manager plan: password manager and developer secrets manager
 
-Status: **proposed for owner review.** Tracking issue [#124](https://github.com/atishay-kasliwal/Atriveo/issues/124). Planning, research and design exploration are authorized. Implementation, production UI, new dependencies and store submissions are **not** authorized. Every implementation issue is labeled `blocked` until the owner approves the scope, decision D17, the architecture (ADR 0005), the technology decisions (V1-08) and the final credential UI design (V7-08), the independent reviews in #90 and #91 are complete, and development is explicitly authorized. These modules never block the stable clipboard release.
+Status: **scope accepted on 2026-12-11; D17 and D18 approved** ([owner decision on #124](https://github.com/atishay-kasliwal/Atriveo/issues/124#issuecomment-7643796605)). D19–D25 remain open. Tracking issue [#124](https://github.com/atishay-kasliwal/Atriveo/issues/124). Planning, research and design exploration are authorized. Implementation, production UI, new dependencies and store submissions are **not** authorized. Every implementation issue is labeled `blocked` until the owner approves the architecture (ADR 0005), the technology decisions (V1-08) and the final credential UI design (V7-08), the independent reviews in #90 and #91 are complete, and development is explicitly authorized. These modules never block the stable clipboard release.
 
 ## Documents
 

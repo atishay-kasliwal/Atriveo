@@ -62,12 +62,14 @@ Architecture direction and Apache-2.0 are owner accepted. The [readiness report]
 
 ## Credential manager expansion: decisions and risks (proposed, #124)
 
+Scope accepted and D17/D18 approved on 2026-12-11 ([owner decision on #124](https://github.com/atishay-kasliwal/Atriveo/issues/124#issuecomment-7643796605)). D19–D25 remain open.
+
 ### Decisions needed from the owner
 
 | ID | Decision | Recommendation | Issue |
 |---|---|---|---|
-| D17 | Detected-secret save prompt. Today the vault has no path from clipboard capture | Allow an **optional, off-by-default, user-confirmed** prompt. Value held in memory only, wiped on ignore, timeout or lock. Never automatic | V5-04, V7-04 |
-| D18 | Reuse of Bitwarden code | **Reference only, clean-room.** GPL-3.0 and Bitwarden licenses are incompatible with including code in Apache-2.0 Atriveo | V1-04 |
+| D17 | Detected-secret save prompt. **Approved by the owner on 2026-12-11** | Allow an **optional, off-by-default, user-confirmed** prompt. Value held in memory only, wiped on ignore, timeout or lock. Never automatic | V5-04, V7-04 |
+| D18 | Reuse of Bitwarden code. **Approved by the owner on 2026-12-11** | **Reference only, clean-room.** GPL-3.0 and Bitwarden licenses are incompatible with including code in Apache-2.0 Atriveo | V1-04 |
 | D19 | Release order | Desktop password manager first, then developer secrets, extension, integrations, imports and sync | Roadmap |
 | D20 | Vault layout in the workspace | Use the reserved eighth category for the vault. Choose one column with sub-views or separate Passwords and Secrets columns during design | V7-01 |
 | D21 | Launch browsers | Chromium browsers (Chrome, Edge, Brave) and Firefox first. Safari after macOS signing is in place | V4-01 |

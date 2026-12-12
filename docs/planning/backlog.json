@@ -3515,7 +3515,7 @@
     "policy_merge_commit": "8e2af9c9d5e8c9891134a4708977399774b93aeb"
   },
   "credential_manager_expansion": {
-    "status": "proposed; pending owner review; implementation blocked",
+    "status": "scope accepted 2026-12-11; D17 and D18 approved; implementation blocked",
     "tracking_issue": 124,
     "plan": "docs/planning/credential-manager/README.md",
     "issue_specifications": "docs/planning/credential-manager/issues.json",
@@ -3545,8 +3545,6 @@
       97
     ],
     "owner_decisions_pending": [
-      "D17",
-      "D18",
       "D19",
       "D20",
       "D21",
@@ -3554,6 +3552,11 @@
       "D23",
       "D24",
       "D25"
-    ]
+    ],
+    "owner_decisions_approved": {
+      "D17": "2026-12-11",
+      "D18": "2026-12-11"
+    },
+    "decision_record": "https://github.com/atishay-kasliwal/Atriveo/issues/124#issuecomment-7643796605"
   }
 }

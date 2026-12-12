@@ -31,7 +31,7 @@ None of these is added by this plan. Each goes through [dependency intake](../..
 
 Reading documented export formats (Chrome and Firefox password CSV, Bitwarden JSON and encrypted JSON, `.env` files) is interoperability. Atriveo implements these readers from format documentation and synthetic samples, not from Bitwarden or Infisical code.
 
-## Proposed clean-room rule (needs owner confirmation)
+## Clean-room rule (approved by the owner as D18, 2026-12-11)
 
 1. Do not copy, translate line by line or paste code, tests or comments from GPL-licensed, Bitwarden-licensed or other source-available projects into Atriveo.
 2. Contributors may read those projects to understand behavior. Write designs in our own words first, then implement from the design.

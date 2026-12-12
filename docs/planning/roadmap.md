@@ -61,9 +61,9 @@ Owner accepted Tauri 2 / Rust / React+TypeScript / SQLite+FTS5 / app-managed att
 
 Owner accepted architecture/security directions and the Apache-2.0 license. The [readiness review](readiness-review.md) proposes #33/#34 foundation scope with synthetic content before later feature evidence. [Implementation backlog](implementation-backlog.md) sizes existing work without dates, preserves the native dependency graph and identifies proposed defaults. All application work remains blocked pending explicit scoped readiness authorization under #32. Policy #105 was merged after owner clarification of normal GitHub account identity; its former email blocker is resolved. Later PRs remain open.
 
-## Proposed credential manager milestones (pending owner review)
+## Credential manager milestones (scope accepted 2026-12-11)
 
-Proposed on 2026-12-11 under #124. These milestones exist on GitHub to organize the backlog. They are future tracks and never block M12. Every implementation issue in them is labeled `blocked`.
+Proposed on 2026-12-11 under #124; the owner accepted the scope the same day. These milestones exist on GitHub to organize the backlog. They are future tracks and never block M12. Every implementation issue in them is labeled `blocked`.
 
 | Milestone | Dependency | Exit evidence |
 |---|---|---|
