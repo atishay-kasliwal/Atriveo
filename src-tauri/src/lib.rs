@@ -230,7 +230,7 @@ fn list_history(
     let limit = usize::from(request.limit.unwrap_or(100));
     let items = history
         .with_dataset(|dataset| match request.query.as_deref() {
-            Some(query) if !query.trim().is_empty() => dataset.search(query, limit),
+            Some(query) if !query.trim().is_empty() => dataset.search_in(query, category, limit),
             _ => dataset.list(category, None, limit),
         })
         .ok_or("history unavailable")?
