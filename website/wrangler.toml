@@ -1,0 +1,6 @@
+name = "atriveo-website"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-11"
+
+# Separate website project. No wildcard Worker routes, Durable Object bindings,
+# unrelated subdomains or existing application services are changed here.
