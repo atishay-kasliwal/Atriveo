@@ -17,6 +17,8 @@
     "allow-list-history",
     "allow-read-item-text",
     "allow-copy-item",
-    "allow-delete-item"
+    "allow-delete-item",
+    "allow-list-exclusions",
+    "allow-set-exclusion"
   ]
 }

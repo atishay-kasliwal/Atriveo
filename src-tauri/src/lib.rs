@@ -317,6 +317,65 @@ fn copy_item(
     Ok(runtime.copy(text))
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ExclusionsResponse {
+    protocol_version: u16,
+    apps: Vec<String>,
+    /// Apps seen recently as the source of a copy (memory only).
+    recent_sources: Vec<String>,
+}
+
+fn exclusions_response(
+    history: &HistoryService,
+    runtime: &CaptureRuntime,
+) -> Result<ExclusionsResponse, &'static str> {
+    let apps = history
+        .with_dataset(|dataset| dataset.exclusions())
+        .ok_or("history unavailable")?
+        .map_err(|_| "exclusions could not be read")?;
+    Ok(ExclusionsResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        apps,
+        recent_sources: runtime.recent_sources(),
+    })
+}
+
+#[tauri::command]
+fn list_exclusions(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    request: ProtocolOnly,
+) -> Result<ExclusionsResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    exclusions_response(&history, &runtime)
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct SetExclusionRequest {
+    protocol_version: u16,
+    app: String,
+    excluded: bool,
+}
+
+#[tauri::command]
+fn set_exclusion(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    request: SetExclusionRequest,
+) -> Result<ExclusionsResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    history
+        .with_dataset(|dataset| dataset.set_excluded(&request.app, request.excluded))
+        .ok_or("history unavailable")?
+        .map_err(|_| "invalid app identifier")?;
+    runtime.exclusions_changed();
+    exclusions_response(&history, &runtime)
+}
+
 #[tauri::command]
 fn delete_item(
     window: tauri::WebviewWindow,
@@ -530,7 +589,9 @@ pub fn run() {
             list_history,
             read_item_text,
             copy_item,
-            delete_item
+            delete_item,
+            list_exclusions,
+            set_exclusion
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")

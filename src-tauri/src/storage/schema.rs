@@ -46,6 +46,11 @@ const MIGRATIONS: &[&str] = &[
     // only inside the encrypted database.
     "ALTER TABLE items ADD COLUMN content_hash TEXT;
      CREATE INDEX items_by_hash ON items(content_hash) WHERE content_hash IS NOT NULL;",
+    // 3: apps whose copies are never captured (#61). Kept inside the
+    // encrypted database, never in plaintext settings.
+    "CREATE TABLE capture_exclusions (
+         app TEXT PRIMARY KEY NOT NULL CHECK (length(app) BETWEEN 1 AND 200)
+     ) STRICT;",
 ];
 
 pub const CURRENT_VERSION: i64 = MIGRATIONS.len() as i64;

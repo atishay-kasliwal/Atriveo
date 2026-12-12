@@ -58,6 +58,9 @@ pub struct Coordinator<C: Clipboard> {
     last_sequence: Option<u64>,
     own_writes: Vec<u64>,
     pub counters: Counters,
+    /// Distinct recent source apps, newest first, in memory only, so the
+    /// user can pick one to exclude. Never persisted or logged.
+    pub recent_sources: Vec<String>,
 }
 
 impl<C: Clipboard> Coordinator<C> {
@@ -69,6 +72,7 @@ impl<C: Clipboard> Coordinator<C> {
             last_sequence: None,
             own_writes: Vec::new(),
             counters: Counters::default(),
+            recent_sources: Vec::new(),
         }
     }
 
@@ -166,6 +170,11 @@ impl<C: Clipboard> Coordinator<C> {
             Err(_) => return Outcome::Busy,
         };
         self.last_sequence = Some(snapshot.sequence);
+        if let Some(app) = &snapshot.source_app {
+            self.recent_sources.retain(|known| known != app);
+            self.recent_sources.insert(0, app.clone());
+            self.recent_sources.truncate(8);
+        }
 
         let outcome = self.store(dataset, &snapshot, generation, now);
         match &outcome {

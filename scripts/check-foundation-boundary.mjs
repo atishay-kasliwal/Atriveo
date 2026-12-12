@@ -8,7 +8,7 @@ const capability = await readJson('../src-tauri/capabilities/foundation-main.jso
 assert.equal(config.app.withGlobalTauri, false, 'Do not expose a global privileged API.');
 assert.deepEqual(config.app.security.capabilities, ['foundation-main']);
 assert.deepEqual(capability.windows, ['main']);
-assert.deepEqual(capability.permissions, ['allow-foundation-status', 'allow-read-settings', 'allow-save-settings', 'allow-history-status', 'allow-delete-all-history', 'allow-set-aside-history', 'allow-capture-status', 'allow-set-capture', 'allow-list-history', 'allow-read-item-text', 'allow-copy-item', 'allow-delete-item'], 'The main window may expose only the reviewed command set.');
+assert.deepEqual(capability.permissions, ['allow-foundation-status', 'allow-read-settings', 'allow-save-settings', 'allow-history-status', 'allow-delete-all-history', 'allow-set-aside-history', 'allow-capture-status', 'allow-set-capture', 'allow-list-history', 'allow-read-item-text', 'allow-copy-item', 'allow-delete-item', 'allow-list-exclusions', 'allow-set-exclusion'], 'The main window may expose only the reviewed command set.');
 assert.equal(capability.remote, undefined, 'No remote origin may receive native authority.');
 assert.equal(config.app.windows.length, 1);
 assert.equal(config.app.windows[0].label, 'main');

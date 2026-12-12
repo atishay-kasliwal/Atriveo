@@ -58,6 +58,16 @@ New commands each check the caller and protocol on every call: `capture_status`,
 | Source app | Frontmost app's bundle ID | Foreground window's executable name |
 | Images | PNG or TIFF | `PNG` registered format. DIB-only images are not yet captured |
 
+## App exclusions (#61)
+
+- **Storage:** excluded apps (macOS bundle IDs, Windows executable names) are stored in the encrypted database (schema v3, `capture_exclusions`), never in plaintext settings.
+- **Where to manage them:** *Settings → Never capture from*.
+  - Add an app from the *Recently copied from* suggestions, or type its identifier.
+  - The suggestions are kept only in memory and never saved.
+- **When changes apply:** the capture thread reloads exclusions before the next capture. It does not capture at all until exclusions have loaded once after start.
+- **Matching:** case-insensitive.
+- **Not done yet:** private sessions, where content stays in memory and is cleared on exit, remain open in #61.
+
 **Source app is evidence, not proof.** The frontmost app can differ from the app that copied. App exclusions are best effort, and this limitation must be shown in the exclusions UI (#61).
 
 **Secret screening cannot catch everything.** An ordinary-looking password copied from an app that sets no marker will be stored. Some generated identifiers may be skipped as likely secrets.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monitor, Moon, Palette, Pin, Plus, Search, Settings2, ShieldCheck, StickyNote, Sun, Type, X, type LucideIcon } from 'lucide-react';
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
-import { copyItem, deleteAllHistory, deleteItem, listHistory, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
+import { copyItem, deleteAllHistory, deleteItem, listExclusions, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
 
 const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
   off: 'Capture off',
@@ -125,6 +125,8 @@ function App() {
   const [capture, setCaptureStatus] = useState<CaptureStatus | null>(null);
   const [remoteResults, setRemoteResults] = useState<readonly WorkspaceItem[]>([]);
   const [detail, setDetail] = useState<{ text: string | null; truncated: boolean } | null>(null);
+  const [exclusions, setExclusions] = useState<Exclusions | null>(null);
+  const [newExclusion, setNewExclusion] = useState('');
   const desktopHistory = capture !== null && history !== null && (history.health === 'ready' || history.health === 'created');
   const results = desktopHistory ? remoteResults : searchItems(items, query);
   const searching = query.trim().length > 0;
@@ -200,6 +202,13 @@ function App() {
     }, 150);
     return () => { active = false; window.clearTimeout(timer); };
   }, [desktopHistory, query, revision]);
+  // Exclusions are loaded when settings open (desktop history only).
+  useEffect(() => {
+    if (!settingsOpen || !desktopHistory) return;
+    let active = true;
+    listExclusions().then((value) => { if (active) setExclusions(value); }).catch(() => { if (active) setExclusions(null); });
+    return () => { active = false; };
+  }, [settingsOpen, desktopHistory]);
   // Full text for the detail view of a real history item.
   useEffect(() => {
     setDetail(null);
@@ -345,6 +354,15 @@ function App() {
             </> : <button type="button" className="subtle-button" onClick={() => setHistoryConfirm(true)}>{recoverable ? 'Set aside and start fresh' : 'Delete all history'}</button>}</div>}
           </section>;
         })()}
+        {desktopHistory && exclusions && <section className="settings-section exclusions-section" aria-label="Never capture from"><h3>Never capture from</h3>
+          <p>Copies made while these apps are in front are never saved. This is best effort: the app in front is not always the one that copied.</p>
+          {exclusions.apps.length > 0 ? <ul className="exclusion-list">{exclusions.apps.map((app) => <li key={app}><span>{app}</span><button type="button" className="icon-button" aria-label={`Stop excluding ${app}`} onClick={() => setExclusion(app, false).then(setExclusions).catch(() => setNotice('That didn’t work.'))}><X size={14} /></button></li>)}</ul> : <p className="muted-note">No apps excluded yet.</p>}
+          {exclusions.recentSources.filter((app) => !exclusions.apps.some((known) => known.toLowerCase() === app.toLowerCase())).length > 0 && <div className="exclusion-suggestions"><span>Recently copied from:</span>{exclusions.recentSources.filter((app) => !exclusions.apps.some((known) => known.toLowerCase() === app.toLowerCase())).map((app) => <button type="button" className="subtle-button" key={app} onClick={() => setExclusion(app, true).then((value) => { setExclusions(value); setNotice(`${app} excluded.`); }).catch(() => setNotice('That didn’t work.'))}>Exclude {app}</button>)}</div>}
+          <form className="exclusion-add" onSubmit={(event) => { event.preventDefault(); const app = newExclusion.trim(); if (!app) return; setExclusion(app, true).then((value) => { setExclusions(value); setNewExclusion(''); setNotice(`${app} excluded.`); }).catch(() => setNotice('Use an app ID like com.example.app or an executable like App.exe.')); }}>
+            <input aria-label="App to exclude" placeholder={status?.platform === 'windows' ? 'App.exe' : 'com.example.app'} value={newExclusion} onChange={(event) => setNewExclusion(event.target.value)} maxLength={200} />
+            <button type="submit" className="subtle-button">Exclude</button>
+          </form>
+        </section>}
         <section className="foundation-note"><ShieldCheck size={18} strokeWidth={1.5} /><div><h3>Your clipboard is untouched</h3><p>This foundation uses optional sample content. Clipboard access and external processing are off. {STORAGE_NOTES[storage]}</p>{statusFailed && <p className="connection-note">Native status could not be verified. No additional access has been enabled.</p>}</div></section>
         <div className="settings-footer"><span>Atriveo {status?.appVersion ?? '0.1.0'}</span><span>Foundation preview</span></div>
       </Dialog>}

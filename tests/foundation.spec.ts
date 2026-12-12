@@ -315,3 +315,33 @@ test('pause and resume, and a clear message when permission is needed', async ({
   await expect(denied.getByRole('region', { name: 'Clipboard permission' })).toContainText('Paste from Other Apps');
   await expect(denied.getByRole('status', { name: 'Capture status' })).toHaveText('Permission needed');
 });
+
+test('apps can be excluded from capture, from suggestions or by name', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.addInitScript(() => {
+    let apps: string[] = [];
+    const internals = (window as unknown as { __TAURI_INTERNALS__: { invoke: (c: string, a: { request: Record<string, unknown> }) => Promise<unknown> } }).__TAURI_INTERNALS__;
+    const base = internals.invoke;
+    internals.invoke = async (command, args) => {
+      if (command === 'list_exclusions') return { protocolVersion: 1, apps, recentSources: ['com.example.Notes', 'com.example.Vault'] };
+      if (command === 'set_exclusion') {
+        const { app, excluded } = args.request as { app: string; excluded: boolean };
+        if (!/^[\w .()+-]+$/.test(app)) throw new Error('invalid');
+        apps = excluded ? [...new Set([...apps, app])] : apps.filter((a) => a !== app);
+        return { protocolVersion: 1, apps, recentSources: ['com.example.Notes', 'com.example.Vault'] };
+      }
+      return base(command, args);
+    };
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  const section = page.getByRole('region', { name: 'Never capture from' });
+  await expect(section).toContainText('No apps excluded yet.');
+  await section.getByRole('button', { name: 'Exclude com.example.Vault' }).click();
+  await expect(section.getByRole('listitem')).toHaveText(['com.example.Vault']);
+  await section.getByRole('textbox', { name: 'App to exclude' }).fill('KeePassXC.exe');
+  await section.getByRole('button', { name: 'Exclude', exact: true }).click();
+  await expect(section.getByRole('listitem')).toHaveCount(2);
+  await section.getByRole('button', { name: 'Stop excluding com.example.Vault' }).click();
+  await expect(section.getByRole('listitem')).toHaveText(['KeePassXC.exe']);
+});

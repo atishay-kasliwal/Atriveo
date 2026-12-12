@@ -191,3 +191,25 @@ export async function copyItem(id: string): Promise<boolean> {
 export async function deleteItem(id: string): Promise<boolean> {
   return (await invoke<unknown>('delete_item', { request: { protocolVersion: 1, id } })) === true;
 }
+
+export interface Exclusions {
+  apps: string[];
+  recentSources: string[];
+}
+
+function verifyExclusions(result: unknown): Exclusions {
+  const fail = () => { throw new Error('Exclusions could not be verified.'); };
+  if (typeof result !== 'object' || result === null) return fail();
+  const { protocolVersion, apps, recentSources } = result as Record<string, unknown>;
+  const strings = (value: unknown) => Array.isArray(value) && value.length <= 500 && value.every((s) => typeof s === 'string' && s.length <= 200);
+  if (protocolVersion !== 1 || !strings(apps) || !strings(recentSources)) return fail();
+  return { apps: apps as string[], recentSources: recentSources as string[] };
+}
+
+export async function listExclusions(): Promise<Exclusions> {
+  return verifyExclusions(await invoke<unknown>('list_exclusions', { request: { protocolVersion: 1 } }));
+}
+
+export async function setExclusion(app: string, excluded: boolean): Promise<Exclusions> {
+  return verifyExclusions(await invoke<unknown>('set_exclusion', { request: { protocolVersion: 1, app, excluded } }));
+}
