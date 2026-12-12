@@ -1,0 +1,472 @@
+//! Turns clipboard changes into stored history items (#36).
+//!
+//! - A change is detected by the platform's change counter. Contents are
+//!   only read after a change, and only while capture is on.
+//! - A snapshot is accepted only if the counter is unchanged after reading
+//!   (stable); otherwise it is retried up to three times, then dropped.
+//! - Atriveo's own writes are ignored by their exact counter value, never by
+//!   a time window that could swallow another app's copy.
+//! - The privacy policy runs before persistence. The privacy generation is
+//!   captured when the change is seen, so a purge, pause or lock that happens
+//!   meanwhile prevents the item from ever being stored.
+//! - The same content copied again does not create a duplicate; it moves the
+//!   existing item to the top.
+
+use super::policy::{self, CapturePolicy, Decision, SkipReason};
+use super::{Clipboard, ClipboardError, Snapshot};
+use crate::storage::StorageError;
+use crate::storage::history::{Dataset, NewItem, NewRepresentation};
+use std::collections::BTreeMap;
+
+const STABLE_READ_ATTEMPTS: usize = 3;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum State {
+    Off,
+    On,
+    Paused,
+    Denied,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Outcome {
+    NoChange,
+    Stored(String),
+    Refreshed(String),
+    Skipped(SkipReason),
+    OwnWrite,
+    Unstable,
+    Busy,
+    Denied,
+    Superseded,
+    Failed,
+}
+
+/// Content-free counters for the status view and diagnostics.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Counters {
+    pub stored: u64,
+    pub skipped: BTreeMap<&'static str, u64>,
+    pub unstable: u64,
+    pub failed: u64,
+}
+
+pub struct Coordinator<C: Clipboard> {
+    clipboard: C,
+    state: State,
+    policy: CapturePolicy,
+    last_sequence: Option<u64>,
+    own_writes: Vec<u64>,
+    pub counters: Counters,
+}
+
+impl<C: Clipboard> Coordinator<C> {
+    pub fn new(clipboard: C, policy: CapturePolicy) -> Self {
+        Self {
+            clipboard,
+            state: State::Off,
+            policy,
+            last_sequence: None,
+            own_writes: Vec::new(),
+            counters: Counters::default(),
+        }
+    }
+
+    pub fn state(&self) -> State {
+        self.state
+    }
+
+    /// Turn capture on. Whatever is already on the clipboard is *not*
+    /// captured; only changes after this point are.
+    pub fn start(&mut self) -> State {
+        match self.clipboard.sequence() {
+            Ok(sequence) => {
+                self.last_sequence = Some(sequence);
+                self.state = State::On;
+            }
+            Err(ClipboardError::Denied) => self.state = State::Denied,
+            Err(_) => {
+                self.last_sequence = None;
+                self.state = State::On;
+            }
+        }
+        self.state
+    }
+
+    pub fn stop(&mut self) {
+        self.state = State::Off;
+    }
+
+    /// Pause keeps the change counter moving so resuming does not capture
+    /// what was copied while paused.
+    pub fn pause(&mut self) {
+        if self.state == State::On {
+            self.state = State::Paused;
+        }
+    }
+
+    pub fn resume(&mut self) {
+        if self.state == State::Paused {
+            if let Ok(sequence) = self.clipboard.sequence() {
+                self.last_sequence = Some(sequence);
+            }
+            self.state = State::On;
+        }
+    }
+
+    pub fn set_policy(&mut self, policy: CapturePolicy) {
+        self.policy = policy;
+    }
+
+    /// Write text for the user (for example "copy again") without
+    /// re-capturing it.
+    pub fn write_text(&mut self, text: &str) -> Result<(), ClipboardError> {
+        let sequence = self.clipboard.write_text(text)?;
+        self.own_writes.push(sequence);
+        if self.own_writes.len() > 8 {
+            self.own_writes.remove(0);
+        }
+        Ok(())
+    }
+
+    /// Check for one change and handle it. `now` is Unix milliseconds.
+    pub fn poll(&mut self, dataset: &Dataset, now: i64) -> Outcome {
+        if self.state != State::On {
+            return Outcome::NoChange;
+        }
+        let sequence = match self.clipboard.sequence() {
+            Ok(sequence) => sequence,
+            Err(ClipboardError::Denied) => {
+                self.state = State::Denied;
+                return Outcome::Denied;
+            }
+            Err(_) => return Outcome::Busy,
+        };
+        if Some(sequence) == self.last_sequence {
+            return Outcome::NoChange;
+        }
+        // Generation at the moment the change was observed.
+        let generation = dataset.generation();
+        if let Some(position) = self.own_writes.iter().position(|own| *own == sequence) {
+            self.own_writes.remove(position);
+            self.last_sequence = Some(sequence);
+            return Outcome::OwnWrite;
+        }
+
+        let snapshot = match self.read_stable(sequence) {
+            Ok(Some(snapshot)) => snapshot,
+            Ok(None) => {
+                self.counters.unstable += 1;
+                return Outcome::Unstable;
+            }
+            Err(ClipboardError::Denied) => {
+                self.state = State::Denied;
+                return Outcome::Denied;
+            }
+            Err(_) => return Outcome::Busy,
+        };
+        self.last_sequence = Some(snapshot.sequence);
+
+        let outcome = self.store(dataset, &snapshot, generation, now);
+        match &outcome {
+            Outcome::Stored(_) | Outcome::Refreshed(_) => self.counters.stored += 1,
+            Outcome::Skipped(reason) => {
+                *self.counters.skipped.entry(reason.code()).or_default() += 1;
+            }
+            Outcome::Failed => self.counters.failed += 1,
+            _ => {}
+        }
+        // `snapshot` (clipboard bytes) is dropped here; nothing else kept it.
+        outcome
+    }
+
+    fn read_stable(&mut self, mut sequence: u64) -> Result<Option<Snapshot>, ClipboardError> {
+        for _ in 0..STABLE_READ_ATTEMPTS {
+            let mut snapshot = self.clipboard.read()?;
+            let after = self.clipboard.sequence()?;
+            if after == sequence {
+                snapshot.sequence = sequence;
+                return Ok(Some(snapshot));
+            }
+            // Changed while reading: never combine two clipboard generations.
+            sequence = after;
+        }
+        self.last_sequence = Some(sequence);
+        Ok(None)
+    }
+
+    fn store(&self, dataset: &Dataset, snapshot: &Snapshot, generation: u64, now: i64) -> Outcome {
+        let (category, search_text) = match policy::evaluate(snapshot, &self.policy) {
+            Decision::Store {
+                category,
+                search_text,
+            } => (category, search_text),
+            Decision::Skip(reason) => return Outcome::Skipped(reason),
+        };
+        let representations: Vec<NewRepresentation<'_>> = snapshot
+            .representations
+            .iter()
+            .filter(|r| policy::SUPPORTED_FORMATS.contains(&r.format.as_str()))
+            .map(|r| NewRepresentation {
+                format: &r.format,
+                data: &r.data,
+            })
+            .collect();
+        match dataset.insert_or_refresh(
+            NewItem {
+                category,
+                representations,
+                search_text: search_text.as_deref(),
+                now,
+            },
+            generation,
+        ) {
+            Ok((id, true)) => Outcome::Stored(id),
+            Ok((id, false)) => Outcome::Refreshed(id),
+            Err(StorageError::Superseded) => Outcome::Superseded,
+            Err(_) => Outcome::Failed,
+        }
+    }
+}
+
+#[cfg(test)]
+pub mod tests {
+    use super::super::{Representation, Signals};
+    use super::*;
+    use crate::storage::keys::KeyBundle;
+    use std::collections::VecDeque;
+    use std::path::PathBuf;
+
+    /// Scriptable in-memory clipboard. `changes_during_read` simulates
+    /// another app copying while we read.
+    #[derive(Default)]
+    pub struct FakeClipboard {
+        pub sequence: u64,
+        pub contents: Vec<Representation>,
+        pub signals: Signals,
+        pub source_app: Option<String>,
+        pub changes_during_read: VecDeque<u32>,
+        pub denied: bool,
+        pub reads: u32,
+    }
+
+    impl FakeClipboard {
+        pub fn copy(&mut self, text: &str) {
+            self.sequence += 1;
+            self.signals = Signals::default();
+            self.contents = vec![Representation {
+                format: "text/plain".into(),
+                data: text.as_bytes().to_vec(),
+            }];
+        }
+    }
+
+    impl Clipboard for FakeClipboard {
+        fn sequence(&mut self) -> Result<u64, ClipboardError> {
+            if self.denied {
+                return Err(ClipboardError::Denied);
+            }
+            Ok(self.sequence)
+        }
+        fn read(&mut self) -> Result<Snapshot, ClipboardError> {
+            if self.denied {
+                return Err(ClipboardError::Denied);
+            }
+            self.reads += 1;
+            if let Some(n) = self.changes_during_read.pop_front() {
+                self.sequence += u64::from(n);
+            }
+            Ok(Snapshot {
+                sequence: self.sequence,
+                representations: self.contents.clone(),
+                signals: self.signals,
+                source_app: self.source_app.clone(),
+            })
+        }
+        fn write_text(&mut self, text: &str) -> Result<u64, ClipboardError> {
+            self.copy(text);
+            Ok(self.sequence)
+        }
+    }
+
+    struct Fixture {
+        root: PathBuf,
+        dataset: Dataset,
+    }
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.root);
+        }
+    }
+    fn fixture(name: &str) -> Fixture {
+        let root =
+            std::env::temp_dir().join(format!("atriveo-capture-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let keys = KeyBundle::generate().unwrap();
+        let (dataset, _) = Dataset::open_with(&root, &keys, true).unwrap();
+        Fixture { root, dataset }
+    }
+
+    fn policy() -> CapturePolicy {
+        CapturePolicy {
+            paused: false,
+            excluded_apps: vec!["com.example.vault".into()],
+            screen_secrets: true,
+        }
+    }
+
+    #[test]
+    fn captures_only_changes_after_capture_is_turned_on() {
+        let f = fixture("start");
+        let mut clipboard = FakeClipboard::default();
+        clipboard.copy("copied before Atriveo was on");
+        let mut c = Coordinator::new(clipboard, policy());
+        assert_eq!(
+            c.poll(&f.dataset, 1),
+            Outcome::NoChange,
+            "off reads nothing"
+        );
+        assert_eq!(c.clipboard.reads, 0);
+        c.start();
+        assert_eq!(c.poll(&f.dataset, 2), Outcome::NoChange);
+        c.clipboard.copy("synthetic note");
+        assert!(matches!(c.poll(&f.dataset, 3), Outcome::Stored(_)));
+        let items = f.dataset.list(None, None, 10).unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].preview.as_deref(), Some("synthetic note"));
+    }
+
+    #[test]
+    fn privacy_rules_drop_content_before_storage() {
+        let f = fixture("privacy");
+        let mut c = Coordinator::new(FakeClipboard::default(), policy());
+        c.start();
+        c.clipboard.copy("concealed synthetic value");
+        c.clipboard.signals.concealed = true;
+        assert_eq!(
+            c.poll(&f.dataset, 1),
+            Outcome::Skipped(SkipReason::Concealed)
+        );
+        c.clipboard.copy("from an excluded app");
+        c.clipboard.source_app = Some("com.example.vault".into());
+        assert_eq!(
+            c.poll(&f.dataset, 2),
+            Outcome::Skipped(SkipReason::ExcludedApp)
+        );
+        c.clipboard.source_app = None;
+        c.clipboard
+            .copy(&crate::capture::policy::tests::synthetic_secrets()[0]);
+        assert_eq!(
+            c.poll(&f.dataset, 3),
+            Outcome::Skipped(SkipReason::LikelySecret)
+        );
+        assert_eq!(f.dataset.count().unwrap(), 0);
+        assert_eq!(c.counters.skipped.values().sum::<u64>(), 3);
+        assert!(!std::fs::read_dir(&f.root).unwrap().any(|entry| {
+            std::fs::read(entry.unwrap().path())
+                .map(|bytes| bytes.windows(9).any(|w| w == b"concealed"))
+                .unwrap_or(false)
+        }));
+    }
+
+    #[test]
+    fn pausing_skips_and_resuming_ignores_what_was_copied_while_paused() {
+        let f = fixture("pause");
+        let mut c = Coordinator::new(FakeClipboard::default(), policy());
+        c.start();
+        c.pause();
+        c.clipboard.copy("copied while paused");
+        assert_eq!(c.poll(&f.dataset, 1), Outcome::NoChange);
+        assert_eq!(c.clipboard.reads, 0, "paused reads nothing");
+        c.resume();
+        assert_eq!(c.poll(&f.dataset, 2), Outcome::NoChange);
+        c.clipboard.copy("after resume");
+        assert!(matches!(c.poll(&f.dataset, 3), Outcome::Stored(_)));
+        assert_eq!(f.dataset.count().unwrap(), 1);
+    }
+
+    #[test]
+    fn unstable_snapshots_are_retried_then_dropped_never_mixed() {
+        let f = fixture("unstable");
+        let mut c = Coordinator::new(FakeClipboard::default(), policy());
+        c.start();
+        c.clipboard.copy("first");
+        c.clipboard.changes_during_read = VecDeque::from([1]);
+        // One change during read, then stable on retry.
+        assert!(matches!(c.poll(&f.dataset, 1), Outcome::Stored(_)));
+        c.clipboard.copy("busy producer");
+        c.clipboard.changes_during_read = VecDeque::from([1, 1, 1]);
+        assert_eq!(c.poll(&f.dataset, 2), Outcome::Unstable);
+        assert_eq!(c.counters.unstable, 1);
+        assert_eq!(f.dataset.count().unwrap(), 1);
+    }
+
+    #[test]
+    fn atriveos_own_writes_are_not_captured_but_other_copies_are() {
+        let f = fixture("self");
+        let mut c = Coordinator::new(FakeClipboard::default(), policy());
+        c.start();
+        c.write_text("copied back by the user from Atriveo")
+            .unwrap();
+        assert_eq!(c.poll(&f.dataset, 1), Outcome::OwnWrite);
+        c.clipboard.copy("another app copied right after");
+        assert!(matches!(c.poll(&f.dataset, 2), Outcome::Stored(_)));
+        assert_eq!(f.dataset.count().unwrap(), 1);
+    }
+
+    #[test]
+    fn copying_the_same_content_again_refreshes_instead_of_duplicating() {
+        let f = fixture("dedupe");
+        let mut c = Coordinator::new(FakeClipboard::default(), policy());
+        c.start();
+        c.clipboard.copy("same words");
+        let Outcome::Stored(first) = c.poll(&f.dataset, 1) else {
+            panic!()
+        };
+        c.clipboard.copy("different words");
+        c.poll(&f.dataset, 2);
+        c.clipboard.copy("same words");
+        assert_eq!(c.poll(&f.dataset, 3), Outcome::Refreshed(first.clone()));
+        let items = f.dataset.list(None, None, 10).unwrap();
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0].id, first, "moved to the top");
+    }
+
+    #[test]
+    fn a_purge_during_capture_prevents_storage() {
+        let f = fixture("purge");
+        let mut c = Coordinator::new(FakeClipboard::default(), policy());
+        c.start();
+        c.clipboard.copy("in flight");
+        let sequence = c.clipboard.sequence;
+        let generation = f.dataset.generation();
+        f.dataset.purge_all().unwrap();
+        let snapshot = c.clipboard.read().unwrap();
+        assert_eq!(snapshot.sequence, sequence);
+        assert_eq!(
+            c.store(&f.dataset, &snapshot, generation, 5),
+            Outcome::Superseded
+        );
+        assert_eq!(f.dataset.count().unwrap(), 0);
+    }
+
+    #[test]
+    fn denied_access_stops_capture_without_retry_loops() {
+        let f = fixture("denied");
+        let mut c = Coordinator::new(FakeClipboard::default(), policy());
+        c.start();
+        c.clipboard.denied = true;
+        assert_eq!(c.poll(&f.dataset, 1), Outcome::Denied);
+        assert_eq!(c.state(), State::Denied);
+        assert_eq!(c.poll(&f.dataset, 2), Outcome::NoChange);
+        let mut denied_from_start = Coordinator::new(
+            FakeClipboard {
+                denied: true,
+                ..Default::default()
+            },
+            policy(),
+        );
+        assert_eq!(denied_from_start.start(), State::Denied);
+    }
+}

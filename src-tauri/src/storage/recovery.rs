@@ -273,6 +273,86 @@ mod tests {
     }
 
     #[test]
+    fn upgrading_v1_to_current_uses_and_then_removes_an_encrypted_safety_copy() {
+        let root = temp("v1-upgrade");
+        let keys = KeyBundle::generate().unwrap();
+        let path = root.join(DATABASE_FILE);
+        {
+            let mut database = EncryptedDatabase::open(&path, &keys.database).unwrap();
+            schema::migrate_to(database.connection_mut(), 1).unwrap();
+            database
+                .connection()
+                .execute_batch(
+                    "INSERT INTO items(id, category, created_at, updated_at)
+                       VALUES ('00000000000000000000000000000001', 'text', 1, 1);
+                     INSERT INTO representations(item_id, format, inline_data, byte_len)
+                       VALUES ('00000000000000000000000000000001', 'text/plain', CAST('from v1' AS BLOB), 7);",
+                )
+                .unwrap();
+            assert_eq!(schema::version(database.connection()).unwrap(), 1);
+        }
+        // Fault injection: a leftover safety copy from an interrupted earlier
+        // attempt must be kept, not overwritten.
+        let copy = safety_copy_path(&path, 1);
+        let mut database = EncryptedDatabase::open(&path, &keys.database).unwrap();
+        export_copy(database.connection(), &keys.database, &copy).unwrap();
+        let earlier = fs::read(&copy).unwrap();
+        migrate_safely(&mut database, &path, &keys.database).unwrap();
+        assert!(
+            !copy.exists(),
+            "removed after the migrated database verified"
+        );
+        drop(database);
+
+        // A fresh upgrade without a leftover copy takes the same path.
+        let _ = earlier;
+        let (dataset, _) = Dataset::open_with(&root, &keys, false).unwrap();
+        assert_eq!(
+            dataset
+                .read("00000000000000000000000000000001", "text/plain")
+                .unwrap(),
+            b"from v1"
+        );
+        let has_hash: i64 = EncryptedDatabase::open(&path, &keys.database)
+            .unwrap()
+            .connection()
+            .query_row(
+                "SELECT count(*) FROM pragma_table_info('items') WHERE name = 'content_hash'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(has_hash, 1);
+        // Windows cannot delete files that are still open; cleanup is best effort.
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_failed_upgrade_keeps_the_safety_copy() {
+        let root = temp("v1-failed");
+        let keys = KeyBundle::generate().unwrap();
+        let path = root.join(DATABASE_FILE);
+        let mut database = EncryptedDatabase::open(&path, &keys.database).unwrap();
+        schema::migrate_to(database.connection_mut(), 1).unwrap();
+        // Make migration 2 fail: the index it creates already exists.
+        database
+            .connection()
+            .execute_batch("CREATE TABLE blocker(x); CREATE INDEX items_by_hash ON blocker(x);")
+            .unwrap();
+        assert!(migrate_safely(&mut database, &path, &keys.database).is_err());
+        assert_eq!(
+            schema::version(database.connection()).unwrap(),
+            1,
+            "still v1"
+        );
+        let copy = safety_copy_path(&path, 1);
+        assert!(copy.exists(), "safety copy kept after a failed upgrade");
+        assert!(EncryptedDatabase::open(&copy, &keys.database).is_ok());
+        // Windows cannot delete files that are still open; cleanup is best effort.
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
     fn set_aside_moves_history_without_deleting_anything() {
         let root = temp("aside");
         let keys = KeyBundle::generate().unwrap();

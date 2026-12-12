@@ -1,3 +1,4 @@
+pub mod capture;
 mod lifecycle;
 mod settings;
 mod status;
