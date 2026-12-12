@@ -173,6 +173,7 @@ export interface HistoryItem {
   updatedAt: number;
   pinned: boolean;
   permanent: boolean;
+  revision: number;
 }
 
 const ITEM_ID = /^[0-9a-f]{32}$/;
@@ -184,13 +185,14 @@ function verifyItems(result: unknown): HistoryItem[] {
   if (protocolVersion !== 1 || !Array.isArray(items) || items.length > 100) return fail();
   return items.map((raw: unknown) => {
     if (typeof raw !== 'object' || raw === null) return fail();
-    const { id, category, preview, formats, updatedAt, pinned, permanent } = raw as Record<string, unknown>;
+    const { id, category, preview, formats, updatedAt, pinned, permanent, revision } = raw as Record<string, unknown>;
     if (typeof id !== 'string' || !ITEM_ID.test(id)) return fail();
     if (!(CATEGORY_IDS as readonly unknown[]).includes(category)) return fail();
     if (preview !== null && typeof preview !== 'string') return fail();
     if (!Array.isArray(formats) || !formats.every((f) => typeof f === 'string')) return fail();
     if (!count(updatedAt) || (pinned !== undefined && typeof pinned !== 'boolean') || (permanent !== undefined && typeof permanent !== 'boolean')) return fail();
-    return { id, category: category as CategoryId, preview: preview as string | null, formats: formats as string[], updatedAt: updatedAt as number, pinned: pinned === true, permanent: permanent === true };
+    if (revision !== undefined && !count(revision)) return fail();
+    return { id, category: category as CategoryId, preview: preview as string | null, formats: formats as string[], updatedAt: updatedAt as number, pinned: pinned === true, permanent: permanent === true, revision: (revision as number | undefined) ?? 0 };
   });
 }
 
@@ -296,4 +298,12 @@ export async function itemFiles(id: string): Promise<FileReference[]> {
     && typeof (f as FileReference).name === 'string' && typeof (f as FileReference).folder === 'string' && states.includes((f as FileReference).availability));
   if (protocolVersion !== 1 || !valid) throw new Error('File references could not be verified.');
   return files as FileReference[];
+}
+
+/** Replace an item's text. Returns the new revision, or null on conflict. */
+export async function editItemText(id: string, revision: number, text: string): Promise<number | null> {
+  const result = await invoke<unknown>('edit_item_text', { request: { protocolVersion: 1, id, revision, text } });
+  const { protocolVersion, revision: next } = (result ?? {}) as Record<string, unknown>;
+  if (protocolVersion !== 1 || (next !== null && !count(next))) throw new Error('Edit could not be verified.');
+  return next as number | null;
 }

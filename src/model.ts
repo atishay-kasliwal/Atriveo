@@ -21,6 +21,7 @@ export interface WorkspaceItem {
   pinned?: boolean;
   artwork?: 'dunes' | 'paper';
   permanent?: boolean;
+  revision?: number;
   swatch?: string;
 }
 

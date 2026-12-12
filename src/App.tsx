@@ -3,7 +3,7 @@ import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monito
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
 import { formats as colorFormats, parseColor } from './colors';
 import { detectLanguage, lineCount, linkDetails } from './content';
-import { itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
+import { editItemText, itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
 
 const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
   off: 'Capture off',
@@ -35,7 +35,7 @@ function toWorkspaceItem(item: HistoryItem): WorkspaceItem {
   const swatch = item.category === 'colors' && item.preview && /^#[0-9a-f]{3,8}$/i.test(item.preview.trim()) ? item.preview.trim() : undefined;
   const language = item.category === 'code' && item.preview ? detectLanguage(item.preview) : null;
   const host = item.category === 'links' && item.preview ? linkDetails(item.preview)?.host : undefined;
-  return { permanent: item.permanent, id: item.id, category: item.category, title, content: item.preview ?? '', meta: `${ago(item.updatedAt)}${item.formats.some((f) => f.startsWith('image/')) ? ' · Image' : ''}${language ? ` · ${language}` : ''}${host ? ` · ${host}` : ''}`, pinned: item.pinned, swatch };
+  return { revision: item.revision, permanent: item.permanent, id: item.id, category: item.category, title, content: item.preview ?? '', meta: `${ago(item.updatedAt)}${item.formats.some((f) => f.startsWith('image/')) ? ' · Image' : ''}${language ? ` · ${language}` : ''}${host ? ` · ${host}` : ''}`, pinned: item.pinned, swatch };
 }
 
 function historyText(history: HistoryStatus): string {
@@ -137,6 +137,7 @@ function App() {
   const [exclusions, setExclusions] = useState<Exclusions | null>(null);
   const [newExclusion, setNewExclusion] = useState('');
   const [retention, setRetention] = useState<Retention | null>(null);
+  const [draft, setDraft] = useState<string | null>(null);
   const [fileRefs, setFileRefs] = useState<FileReference[] | null>(null);
   const [preview, setPreview] = useState<{ dataUrl: string | null; reason: ThumbnailReason | null } | null>(null);
   const desktopHistory = capture !== null && history !== null && (history.health === 'ready' || history.health === 'created');
@@ -223,6 +224,17 @@ function App() {
     readRetention().then((value) => { if (active) setRetention(value); }).catch(() => { if (active) setRetention(null); });
     return () => { active = false; };
   }, [settingsOpen, desktopHistory]);
+  useEffect(() => { setDraft(null); }, [selected?.id]);
+  function saveDraft() {
+    if (!selected || draft === null) return;
+    editItemText(selected.id, selected.revision ?? 0, draft).then((next) => {
+      if (next === null) { setNotice('This item changed since you opened it. Your edit wasn’t saved.'); setSelected(null); return; }
+      setSelected({ ...selected, revision: next, content: draft });
+      setDetail({ text: draft, truncated: false });
+      setDraft(null);
+      setNotice('Edit saved. The original text is kept.');
+    }).catch(() => setNotice('This text can’t be edited.'));
+  }
   // File references: names and local availability, checked on open only.
   useEffect(() => {
     setFileRefs(null);
@@ -368,9 +380,10 @@ function App() {
       <span role="status" className="sr-only">{notice}</span>
 
       {selected && <Dialog title={selected.title} onClose={() => setSelected(null)} className="detail-dialog"><span className="detail-category">{CATEGORIES[selected.category].label} · {desktopHistory ? selected.meta : 'Sample content'}</span>{selected.artwork && <div className="detail-artwork"><Artwork kind={selected.artwork} /></div>}{selected.swatch && <div className="detail-swatch" style={{ backgroundColor: selected.swatch }} />}{selected.category === 'code' && (() => { const code = detail?.text ?? selected.content; const language = detectLanguage(code); return <p className="content-facts" aria-label="Code details">{language ?? 'Code'} · {lineCount(code)} {lineCount(code) === 1 ? 'line' : 'lines'}</p>; })()}{selected.category === 'links' && (() => { const link = linkDetails(detail?.text ?? selected.content); return link ? <dl className="link-facts" aria-label="Link details"><div><dt>Site</dt><dd>{link.host}</dd></div>{link.path && <div><dt>Path</dt><dd>{link.path}</dd></div>}{!link.secure && <p className="link-warning">This link isn’t secure (it doesn’t use HTTPS).</p>}<p className="dialog-note">Atriveo never opens or fetches links by itself.</p></dl> : null; })()}{selected.category === 'colors' && (() => { const color = parseColor(detail?.text ?? selected.content); return color ? <dl className="color-formats" aria-label="Color formats">{colorFormats(color).map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl> : null; })()}{desktopHistory && selected.category === 'files' && fileRefs && fileRefs.length > 0 && <ul className="file-refs" aria-label="Referenced files">{fileRefs.map((file, index) => <li key={`${file.folder}/${file.name}/${index}`}><span className="file-name">{file.name}</span><span className="file-folder">{file.folder}</span><span className={`file-state file-${file.availability}`}>{file.availability === 'available' ? 'Available' : file.availability === 'missing' ? 'Moved or deleted' : 'Not checked (network or removable drive)'}</span></li>)}</ul>}{desktopHistory && selected.category === 'images' && <div className="detail-preview">{preview?.dataUrl ? <img src={preview.dataUrl} alt="Preview of the copied image" /> : <p className="dialog-note">{preview === null ? 'Preparing preview…' : preview.reason === 'unavailableOnPlatform' ? 'Image previews aren’t available on this system yet. The image is stored safely.' : preview.reason === 'unsupportedFormat' ? 'This image format can’t be previewed yet.' : preview.reason === 'tooLarge' ? 'This image is too large to preview.' : 'A preview couldn’t be made for this image.'}</p>}</div>}
-      <pre className={`detail-content ${selected.category === 'code' ? 'code-content' : ''}`}>{desktopHistory ? (detail?.text ?? (detail ? 'This item has no text to show yet.' : 'Loading…')) : selected.content}</pre>{desktopHistory ? <div className="detail-actions">
+      {draft !== null ? <div className="edit-area"><textarea aria-label="Edit text" value={draft} onChange={(event) => setDraft(event.target.value)} rows={8} spellCheck={selected.category !== 'code'} /><div className="detail-actions"><button type="button" className="subtle-button" onClick={() => setDraft(null)}>Cancel</button><button type="button" className="subtle-button" disabled={!draft.trim()} onClick={saveDraft}>Save edit</button></div></div> : <pre className={`detail-content ${selected.category === 'code' ? 'code-content' : ''}`}>{desktopHistory ? (detail?.text ?? (detail ? 'This item has no text to show yet.' : 'Loading…')) : selected.content}</pre>}{desktopHistory ? <div className="detail-actions">
         {detail?.truncated && <p className="dialog-note">Showing the first 256 KB.</p>}
         <button type="button" className="subtle-button" disabled={!detail?.text} onClick={() => (capture?.private ? copyPrivate(selected.id) : copyItem(selected.id)).then((ok) => setNotice(ok ? 'Copied.' : 'Couldn’t copy right now.')).catch(() => setNotice('Couldn’t copy right now.'))}>Copy</button>
+        {!capture?.private && draft === null && detail?.text && ['text', 'code', 'links', 'snippets', 'colors'].includes(selected.category) && <button type="button" className="subtle-button" onClick={() => setDraft(detail.text ?? '')}>Edit</button>}
         {!capture?.private && <label className="move-to"><span className="sr-only">Move to category</span><select aria-label="Move to category" value={selected.category} onChange={(event) => { const category = event.target.value as CategoryId; updateItem(selected.id, { category }).then(() => { setSelected({ ...selected, category }); setNotice(`Moved to ${CATEGORIES[category].label}.`); }).catch(() => setNotice('That didn’t work.')); }}>{CATEGORY_IDS.map((id) => <option key={id} value={id}>{CATEGORIES[id].label}</option>)}</select></label>}
         {!capture?.private && <button type="button" className="subtle-button" aria-pressed={selected.permanent === true} onClick={() => { const permanent = !selected.permanent; updateItem(selected.id, permanent ? { category: 'snippets', permanent } : { permanent }).then(() => { setSelected({ ...selected, permanent, category: permanent ? 'snippets' : selected.category }); setNotice(permanent ? 'Saved as a permanent snippet.' : 'No longer a permanent snippet.'); }).catch(() => setNotice('That didn’t work.')); }}>{selected.permanent ? 'Remove from snippets' : 'Save as snippet'}</button>}
         {!capture?.private && <button type="button" className="subtle-button" aria-pressed={selected.pinned === true} onClick={() => { const next = !selected.pinned; setPinned(selected.id, next).then(() => { setSelected({ ...selected, pinned: next }); setNotice(next ? 'Pinned. This item is always kept.' : 'Unpinned.'); }).catch(() => setNotice('That didn’t work.')); }}>{selected.pinned ? 'Unpin' : 'Pin'}</button>}

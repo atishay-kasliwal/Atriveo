@@ -91,6 +91,14 @@ Item details list each file's name and folder with an availability state, checke
 
 Opening files or revealing them in the file manager, and optional managed copies (#47), remain open.
 
+## Editing text (#41)
+
+- **Editing:** **Edit** in item details replaces an item's plain text, in a single transaction that updates the text, the search index and the revision.
+- **The original is kept:** the first edit keeps the original as `text/plain;original`. Later edits never replace that original.
+- **Conflicts:** edits carry the revision the user opened. If the item changed meanwhile, the edit is refused (`Conflict`) and the UI says so, so nothing is silently overwritten.
+- **Duplicates:** an edited item drops its content fingerprint, so copying text that matches an edit creates a new item rather than "refreshing" the edited one.
+- **Limits:** texts stored as attachments (over 64 KiB) and items without plain text are not editable yet.
+
 ## Code and link details (#42, #43)
 
 Both are computed locally and offline (`src/content.ts`):

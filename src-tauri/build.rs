@@ -23,6 +23,7 @@ fn main() {
             "item_thumbnail",
             "update_item",
             "item_files",
+            "edit_item_text",
         ]),
     ))
     .expect("unable to validate the Atriveo desktop configuration");

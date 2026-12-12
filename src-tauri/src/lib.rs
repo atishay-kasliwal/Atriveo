@@ -188,6 +188,7 @@ struct ItemView {
     updated_at: i64,
     pinned: bool,
     permanent: bool,
+    revision: u32,
 }
 
 impl From<ItemSummary> for ItemView {
@@ -200,6 +201,7 @@ impl From<ItemSummary> for ItemView {
             updated_at: item.updated_at,
             pinned: item.pinned,
             permanent: item.permanent,
+            revision: item.revision,
         }
     }
 }
@@ -649,6 +651,56 @@ fn item_files(
     })
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct EditTextRequest {
+    protocol_version: u16,
+    id: String,
+    revision: u32,
+    text: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct EditTextResponse {
+    protocol_version: u16,
+    /// New revision, or `None` when the item changed meanwhile (conflict).
+    revision: Option<u32>,
+}
+
+/// Replace an item's text; the original is kept the first time.
+#[tauri::command]
+fn edit_item_text(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    request: EditTextRequest,
+) -> Result<EditTextResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !valid_item_id(&request.id) {
+        return Err("invalid item");
+    }
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as i64)
+        .unwrap_or_default();
+    let result = history
+        .with_dataset(|dataset| {
+            dataset.edit_text(&request.id, request.revision, &request.text, now)
+        })
+        .ok_or("history unavailable")?;
+    let revision = match result {
+        Ok(revision) => Some(revision),
+        Err(storage::StorageError::Conflict) => None,
+        Err(storage::StorageError::InvalidInput) => return Err("this text can't be edited"),
+        Err(_) => return Err("item could not be edited"),
+    };
+    history.touch();
+    Ok(EditTextResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        revision,
+    })
+}
+
 #[tauri::command]
 fn delete_item(
     window: tauri::WebviewWindow,
@@ -872,7 +924,8 @@ pub fn run() {
             set_pinned,
             item_thumbnail,
             update_item,
-            item_files
+            item_files,
+            edit_item_text
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")
