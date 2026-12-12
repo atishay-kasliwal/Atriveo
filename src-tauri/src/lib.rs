@@ -1,5 +1,6 @@
 pub mod capture;
 pub mod decoder;
+mod files;
 mod lifecycle;
 mod settings;
 mod status;
@@ -616,6 +617,38 @@ fn update_item(
     Ok(true)
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct FileReferencesResponse {
+    protocol_version: u16,
+    files: Vec<files::FileReference>,
+}
+
+/// File references of an item, with availability checked now (local only).
+#[tauri::command]
+fn item_files(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    request: ItemRequest,
+) -> Result<FileReferencesResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !valid_item_id(&request.id) {
+        return Err("invalid item");
+    }
+    let list = match history
+        .with_dataset(|dataset| dataset.read(&request.id, "text/uri-list"))
+        .ok_or("history unavailable")?
+    {
+        Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
+        Err(storage::StorageError::NotFound) => String::new(),
+        Err(_) => return Err("item could not be read"),
+    };
+    Ok(FileReferencesResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        files: files::describe(&list),
+    })
+}
+
 #[tauri::command]
 fn delete_item(
     window: tauri::WebviewWindow,
@@ -838,7 +871,8 @@ pub fn run() {
             retention,
             set_pinned,
             item_thumbnail,
-            update_item
+            update_item,
+            item_files
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")

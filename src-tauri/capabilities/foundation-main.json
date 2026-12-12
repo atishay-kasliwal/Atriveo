@@ -26,6 +26,7 @@
     "allow-retention",
     "allow-set-pinned",
     "allow-item-thumbnail",
-    "allow-update-item"
+    "allow-update-item",
+    "allow-item-files"
   ]
 }

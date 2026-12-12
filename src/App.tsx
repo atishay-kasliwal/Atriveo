@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monitor, Moon, Palette, Pin, Plus, Search, Settings2, ShieldCheck, StickyNote, Sun, Type, X, type LucideIcon } from 'lucide-react';
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
 import { formats as colorFormats, parseColor } from './colors';
-import { updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
+import { itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
 
 const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
   off: 'Capture off',
@@ -134,6 +134,7 @@ function App() {
   const [exclusions, setExclusions] = useState<Exclusions | null>(null);
   const [newExclusion, setNewExclusion] = useState('');
   const [retention, setRetention] = useState<Retention | null>(null);
+  const [fileRefs, setFileRefs] = useState<FileReference[] | null>(null);
   const [preview, setPreview] = useState<{ dataUrl: string | null; reason: ThumbnailReason | null } | null>(null);
   const desktopHistory = capture !== null && history !== null && (history.health === 'ready' || history.health === 'created');
   const results = desktopHistory ? remoteResults : searchItems(items, query);
@@ -219,6 +220,14 @@ function App() {
     readRetention().then((value) => { if (active) setRetention(value); }).catch(() => { if (active) setRetention(null); });
     return () => { active = false; };
   }, [settingsOpen, desktopHistory]);
+  // File references: names and local availability, checked on open only.
+  useEffect(() => {
+    setFileRefs(null);
+    if (!selected || !desktopHistory || capture?.private || selected.category !== 'files') return;
+    let active = true;
+    itemFiles(selected.id).then((value) => { if (active) setFileRefs(value); }).catch(() => { if (active) setFileRefs([]); });
+    return () => { active = false; };
+  }, [selected, desktopHistory, capture?.private]);
   // Image preview (restricted helper) for image items in history.
   useEffect(() => {
     setPreview(null);
@@ -355,7 +364,7 @@ function App() {
       </section>
       <span role="status" className="sr-only">{notice}</span>
 
-      {selected && <Dialog title={selected.title} onClose={() => setSelected(null)} className="detail-dialog"><span className="detail-category">{CATEGORIES[selected.category].label} · {desktopHistory ? selected.meta : 'Sample content'}</span>{selected.artwork && <div className="detail-artwork"><Artwork kind={selected.artwork} /></div>}{selected.swatch && <div className="detail-swatch" style={{ backgroundColor: selected.swatch }} />}{selected.category === 'colors' && (() => { const color = parseColor(detail?.text ?? selected.content); return color ? <dl className="color-formats" aria-label="Color formats">{colorFormats(color).map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl> : null; })()}{desktopHistory && selected.category === 'images' && <div className="detail-preview">{preview?.dataUrl ? <img src={preview.dataUrl} alt="Preview of the copied image" /> : <p className="dialog-note">{preview === null ? 'Preparing preview…' : preview.reason === 'unavailableOnPlatform' ? 'Image previews aren’t available on this system yet. The image is stored safely.' : preview.reason === 'unsupportedFormat' ? 'This image format can’t be previewed yet.' : preview.reason === 'tooLarge' ? 'This image is too large to preview.' : 'A preview couldn’t be made for this image.'}</p>}</div>}
+      {selected && <Dialog title={selected.title} onClose={() => setSelected(null)} className="detail-dialog"><span className="detail-category">{CATEGORIES[selected.category].label} · {desktopHistory ? selected.meta : 'Sample content'}</span>{selected.artwork && <div className="detail-artwork"><Artwork kind={selected.artwork} /></div>}{selected.swatch && <div className="detail-swatch" style={{ backgroundColor: selected.swatch }} />}{selected.category === 'colors' && (() => { const color = parseColor(detail?.text ?? selected.content); return color ? <dl className="color-formats" aria-label="Color formats">{colorFormats(color).map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl> : null; })()}{desktopHistory && selected.category === 'files' && fileRefs && fileRefs.length > 0 && <ul className="file-refs" aria-label="Referenced files">{fileRefs.map((file, index) => <li key={`${file.folder}/${file.name}/${index}`}><span className="file-name">{file.name}</span><span className="file-folder">{file.folder}</span><span className={`file-state file-${file.availability}`}>{file.availability === 'available' ? 'Available' : file.availability === 'missing' ? 'Moved or deleted' : 'Not checked (network or removable drive)'}</span></li>)}</ul>}{desktopHistory && selected.category === 'images' && <div className="detail-preview">{preview?.dataUrl ? <img src={preview.dataUrl} alt="Preview of the copied image" /> : <p className="dialog-note">{preview === null ? 'Preparing preview…' : preview.reason === 'unavailableOnPlatform' ? 'Image previews aren’t available on this system yet. The image is stored safely.' : preview.reason === 'unsupportedFormat' ? 'This image format can’t be previewed yet.' : preview.reason === 'tooLarge' ? 'This image is too large to preview.' : 'A preview couldn’t be made for this image.'}</p>}</div>}
       <pre className={`detail-content ${selected.category === 'code' ? 'code-content' : ''}`}>{desktopHistory ? (detail?.text ?? (detail ? 'This item has no text to show yet.' : 'Loading…')) : selected.content}</pre>{desktopHistory ? <div className="detail-actions">
         {detail?.truncated && <p className="dialog-note">Showing the first 256 KB.</p>}
         <button type="button" className="subtle-button" disabled={!detail?.text} onClick={() => (capture?.private ? copyPrivate(selected.id) : copyItem(selected.id)).then((ok) => setNotice(ok ? 'Copied.' : 'Couldn’t copy right now.')).catch(() => setNotice('Couldn’t copy right now.'))}>Copy</button>

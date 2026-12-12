@@ -80,6 +80,17 @@ The defaults are proposals recorded for #39. The owner may adjust them.
 - **Permanent snippets** (#48): **Save as snippet** moves an item to *Snippets* and marks it permanent. Like pinned items, permanent items are never removed by retention. **Remove from snippets** clears the flag.
 - **Color formats** (#45): color items show HEX, RGB and HSL, computed locally from the stored text. Saved palettes remain open in #45.
 
+## File references (#46)
+
+Copied files are stored as `text/uri-list` **references only**, and their contents are never read.
+
+Item details list each file's name and folder with an availability state, checked **only when the item is opened**:
+- **Available.**
+- **Moved or deleted:** a local path that no longer exists.
+- **Not checked (network or removable drive):** paths under `/Volumes` or `/Network` on macOS, UNC shares or non-system drives on Windows, and `/mnt` or `/media` on Linux are never touched. Viewing history cannot wake a disk or reach a remote share.
+
+Opening files or revealing them in the file manager, and optional managed copies (#47), remain open.
+
 ## Diagnostics (#62)
 
 `storage/diagnostics.rs` keeps an in-memory log of at most 200 events. An event can only be one of a fixed list of codes (for example `storage.purge.completed` or `storage.error.wrong_key_or_damaged`), with an optional count and a timestamp. Errors are mapped to a code, and their details, such as an underlying SQLite message or I/O text, are discarded. Nothing is sent anywhere. Export is a user action that produces JSON with the app version, the OS and the events. By construction, diagnostics cannot contain clipboard content, URLs, file names, queries, paths or keys.
