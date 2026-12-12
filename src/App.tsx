@@ -3,7 +3,7 @@ import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monito
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
 import { formats as colorFormats, parseColor } from './colors';
 import { detectLanguage, lineCount, linkDetails } from './content';
-import { deleteItems, pinItems, undoDelete, editItemText, itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
+import { createCollection, deleteCollection, listCollections, setInCollection, type Collection, deleteItems, pinItems, undoDelete, editItemText, itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
 
 const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
   off: 'Capture off',
@@ -139,6 +139,10 @@ function App() {
   const [retention, setRetention] = useState<Retention | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const [selecting, setSelecting] = useState(false);
+  const [collectionList, setCollectionList] = useState<Collection[]>([]);
+  const [activeCollection, setActiveCollection] = useState<string | null>(null);
+  const [itemCollections, setItemCollections] = useState<string[]>([]);
+  const [newCollection, setNewCollection] = useState('');
   const [searchCategory, setSearchCategory] = useState<CategoryId | null>(null);
   const [widths, setWidths] = useState<Partial<Record<CategoryId, number>>>({});
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -209,10 +213,22 @@ function App() {
     let active = true;
     const load = capture?.private
       ? listPrivate().then((found) => found.map((item) => ({ ...toWorkspaceItem(item), meta: `${ago(item.updatedAt)} · Private, not saved` })))
-      : Promise.all(expanded.map((category) => listHistory({ category }))).then((lists) => lists.flat().map(toWorkspaceItem));
+      : Promise.all(expanded.map((category) => listHistory({ category, collection: activeCollection ?? undefined }))).then((lists) => lists.flat().map(toWorkspaceItem));
     load.then((found) => { if (active) setItems(found); }).catch(() => { if (active) setNotice('History could not be loaded.'); });
     return () => { active = false; };
-  }, [desktopHistory, revision, expanded, capture?.private]);
+  }, [desktopHistory, revision, expanded, capture?.private, activeCollection]);
+  // Collections list (and which ones contain the open item).
+  useEffect(() => {
+    if (!desktopHistory) return;
+    let active = true;
+    listCollections(selected && !capture?.private ? selected.id : undefined).then((value) => {
+      if (!active) return;
+      setCollectionList(value.collections);
+      setItemCollections(value.itemIn);
+      if (activeCollection && !value.collections.some((c) => c.id === activeCollection)) setActiveCollection(null);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [desktopHistory, revision, selected, capture?.private, activeCollection]);
   // Search the encrypted history (desktop) as the user types.
   useEffect(() => {
     if (!desktopHistory || !query.trim()) { setRemoteResults([]); return; }
@@ -427,6 +443,13 @@ function App() {
       <header className="app-chrome">
         <span className="brand"><span className="brand-mark" aria-hidden="true"><span /><span /></span>Atriveo</span>
         <span className="preview-label">Foundation preview</span>
+        {desktopHistory && !capture?.private && <span className="collection-view">
+          <select aria-label="Show" value={activeCollection ?? ''} onChange={(event) => setActiveCollection(event.target.value || null)}>
+            <option value="">All history</option>
+            {collectionList.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.count})</option>)}
+          </select>
+          {activeCollection && <button type="button" className="subtle-button" onClick={() => { const name = collectionList.find((c) => c.id === activeCollection)?.name ?? 'collection'; deleteCollection(activeCollection).then((value) => { setCollectionList(value.collections); setActiveCollection(null); setNotice(`Deleted ${name}. Its items are still in history.`); }).catch(() => setNotice('That didn’t work.')); }}>Delete collection</button>}
+        </span>}
         {desktopHistory && !capture?.private && <button type="button" className="sample-toggle" aria-pressed={selecting} onClick={() => { setSelecting(!selecting); setPicked(new Set()); }}>{selecting ? 'Done' : 'Select'}</button>}
         {!desktopHistory && <button type="button" className="sample-toggle" onClick={toggleSamples}>{items.length > 0 ? 'Clear samples' : 'Try sample content'}<span aria-hidden="true">{items.length > 0 ? '↺' : '↗'}</span></button>}
       </header>
@@ -498,6 +521,13 @@ function App() {
         {detail?.truncated && <p className="dialog-note">Showing the first 256 KB.</p>}
         <button type="button" className="subtle-button" disabled={!detail?.text} onClick={() => (capture?.private ? copyPrivate(selected.id) : copyItem(selected.id)).then((ok) => setNotice(ok ? 'Copied.' : 'Couldn’t copy right now.')).catch(() => setNotice('Couldn’t copy right now.'))}>Copy</button>
         {!capture?.private && draft === null && detail?.text && ['text', 'code', 'links', 'snippets', 'colors'].includes(selected.category) && <button type="button" className="subtle-button" onClick={() => setDraft(detail.text ?? '')}>Edit</button>}
+        {!capture?.private && <fieldset className="item-collections"><legend>Collections</legend>
+          {collectionList.map((c) => <label key={c.id}><input type="checkbox" checked={itemCollections.includes(c.id)} onChange={(event) => { const member = event.target.checked; setInCollection(c.id, [selected.id], member).then(() => { setItemCollections((current) => member ? [...current, c.id] : current.filter((id) => id !== c.id)); setNotice(member ? `Added to ${c.name}. Items in collections are always kept.` : `Removed from ${c.name}.`); }).catch(() => setNotice('That didn’t work.')); }} />{c.name}</label>)}
+          <form onSubmit={(event) => { event.preventDefault(); const name = newCollection.trim(); if (!name) return; createCollection(name).then((value) => { setCollectionList(value.collections); setNewCollection(''); const made = value.collections.find((c) => c.name.toLowerCase() === name.toLowerCase()); if (made) return setInCollection(made.id, [selected.id], true).then(() => { setItemCollections((current) => [...current, made.id]); setNotice(`Created ${made.name} and added this item.`); }); return undefined; }).catch(() => setNotice('Use a new name of up to 60 characters.')); }}>
+            <input aria-label="New collection name" placeholder="New collection…" value={newCollection} maxLength={60} onChange={(event) => setNewCollection(event.target.value)} />
+            <button type="submit" className="subtle-button">Add</button>
+          </form>
+        </fieldset>}
         {!capture?.private && <label className="move-to"><span className="sr-only">Move to category</span><select aria-label="Move to category" value={selected.category} onChange={(event) => { const category = event.target.value as CategoryId; updateItem(selected.id, { category }).then(() => { setSelected({ ...selected, category }); setNotice(`Moved to ${CATEGORIES[category].label}.`); }).catch(() => setNotice('That didn’t work.')); }}>{CATEGORY_IDS.map((id) => <option key={id} value={id}>{CATEGORIES[id].label}</option>)}</select></label>}
         {!capture?.private && <button type="button" className="subtle-button" aria-pressed={selected.permanent === true} onClick={() => { const permanent = !selected.permanent; updateItem(selected.id, permanent ? { category: 'snippets', permanent } : { permanent }).then(() => { setSelected({ ...selected, permanent, category: permanent ? 'snippets' : selected.category }); setNotice(permanent ? 'Saved as a permanent snippet.' : 'No longer a permanent snippet.'); }).catch(() => setNotice('That didn’t work.')); }}>{selected.permanent ? 'Remove from snippets' : 'Save as snippet'}</button>}
         {!capture?.private && <button type="button" className="subtle-button" aria-pressed={selected.pinned === true} onClick={() => { const next = !selected.pinned; setPinned(selected.id, next).then(() => { setSelected({ ...selected, pinned: next }); setNotice(next ? 'Pinned. This item is always kept.' : 'Unpinned.'); }).catch(() => setNotice('That didn’t work.')); }}>{selected.pinned ? 'Unpin' : 'Pin'}</button>}

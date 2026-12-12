@@ -175,6 +175,8 @@ struct ListHistoryRequest {
     category: Option<String>,
     query: Option<String>,
     limit: Option<u16>,
+    /// Show only items in this collection.
+    collection: Option<String>,
 }
 
 /// Item summary for display: a short text preview only, never full payloads.
@@ -228,11 +230,23 @@ fn list_history(
         return Err("query too long");
     }
     let limit = usize::from(request.limit.unwrap_or(100));
+    if request
+        .collection
+        .as_deref()
+        .is_some_and(|id| !valid_item_id(id))
+    {
+        return Err("invalid collection");
+    }
     let items = history
-        .with_dataset(|dataset| match request.query.as_deref() {
-            Some(query) if !query.trim().is_empty() => dataset.search_in(query, category, limit),
-            _ => dataset.list(category, None, limit),
-        })
+        .with_dataset(
+            |dataset| match (request.collection.as_deref(), request.query.as_deref()) {
+                (_, Some(query)) if !query.trim().is_empty() => {
+                    dataset.search_in(query, category, limit)
+                }
+                (Some(collection), _) => dataset.list_collection(collection, category, limit),
+                _ => dataset.list(category, None, limit),
+            },
+        )
         .ok_or("history unavailable")?
         .map_err(|_| "history could not be read")?;
     Ok(ListHistoryResponse {
@@ -701,6 +715,106 @@ fn edit_item_text(
     })
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CollectionsResponse {
+    protocol_version: u16,
+    collections: Vec<storage::history::Collection>,
+    /// Collections containing the requested item, if one was given.
+    item_in: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct CollectionsRequest {
+    protocol_version: u16,
+    /// Create a collection with this name.
+    create: Option<String>,
+    /// Delete this collection (its items stay in history).
+    delete: Option<String>,
+    /// Report which collections contain this item.
+    item: Option<String>,
+}
+
+/// List, create or delete collections (#48; palettes for #45).
+#[tauri::command]
+fn collections(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    request: CollectionsRequest,
+) -> Result<CollectionsResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    for id in [&request.delete, &request.item].into_iter().flatten() {
+        if !valid_item_id(id) {
+            return Err("invalid id");
+        }
+    }
+    let response = history
+        .with_dataset(|dataset| -> Result<CollectionsResponse, &'static str> {
+            if let Some(name) = &request.create {
+                dataset
+                    .create_collection(name, now_ms())
+                    .map_err(|_| "a collection needs a new, unique name of up to 60 characters")?;
+            }
+            if let Some(id) = &request.delete {
+                dataset
+                    .delete_collection(id)
+                    .map_err(|_| "collection could not be deleted")?;
+            }
+            let item_in = match &request.item {
+                Some(id) => dataset
+                    .item_collections(id)
+                    .map_err(|_| "collections could not be read")?,
+                None => Vec::new(),
+            };
+            Ok(CollectionsResponse {
+                protocol_version: status::PROTOCOL_VERSION,
+                collections: dataset
+                    .collections()
+                    .map_err(|_| "collections could not be read")?,
+                item_in,
+            })
+        })
+        .ok_or("history unavailable")??;
+    if request.create.is_some() || request.delete.is_some() {
+        history.touch();
+    }
+    Ok(response)
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct CollectionMembershipRequest {
+    protocol_version: u16,
+    collection: String,
+    ids: Vec<String>,
+    member: bool,
+}
+
+/// Add items to, or remove them from, a collection.
+#[tauri::command]
+fn set_in_collection(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    request: CollectionMembershipRequest,
+) -> Result<usize, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !valid_item_id(&request.collection) {
+        return Err("invalid collection");
+    }
+    valid_ids(&request.ids)?;
+    let changed = history
+        .with_dataset(|dataset| {
+            dataset.set_in_collection(&request.collection, &request.ids, request.member, now_ms())
+        })
+        .ok_or("history unavailable")?
+        .map_err(|_| "collection could not be updated")?;
+    history.touch();
+    runtime.retention_changed();
+    Ok(changed)
+}
+
 #[tauri::command]
 fn delete_item(
     window: tauri::WebviewWindow,
@@ -1010,7 +1124,9 @@ pub fn run() {
             edit_item_text,
             delete_items,
             undo_delete,
-            pin_items
+            pin_items,
+            collections,
+            set_in_collection
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")

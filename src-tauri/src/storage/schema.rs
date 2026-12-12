@@ -63,6 +63,20 @@ const MIGRATIONS: &[&str] = &[
     // permanently removed after a short undo window.
     "ALTER TABLE items ADD COLUMN deleted_at INTEGER;
      CREATE INDEX items_deleted ON items(deleted_at) WHERE deleted_at IS NOT NULL;",
+    // 6: collections (#48), including color palettes (#45). Items in a
+    // collection are exempt from automatic retention.
+    "CREATE TABLE collections (
+         id         TEXT PRIMARY KEY NOT NULL,
+         name       TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (length(name) BETWEEN 1 AND 60),
+         created_at INTEGER NOT NULL
+     ) STRICT;
+     CREATE TABLE collection_items (
+         collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
+         item_id       TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+         added_at      INTEGER NOT NULL,
+         PRIMARY KEY (collection_id, item_id)
+     ) STRICT;
+     CREATE INDEX collection_items_by_item ON collection_items(item_id);",
 ];
 
 pub const CURRENT_VERSION: i64 = MIGRATIONS.len() as i64;

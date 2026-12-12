@@ -91,6 +91,15 @@ Item details list each file's name and folder with an availability state, checke
 
 Opening files or revealing them in the file manager, and optional managed copies (#47), remain open.
 
+## Collections and palettes (#48, #45)
+
+- **Storage:** collections live in the encrypted database (schema v6: `collections` and `collection_items`). Names are unique (case-insensitive) and at most 60 characters.
+- **Adding items:** item details show a *Collections* group of checkboxes, and **New collection…** creates one and adds the item.
+- **Viewing:** the header **Show** menu switches the workspace between *All history* and one collection, still laid out in category columns.
+- **Deleting:** **Delete collection** removes the collection but keeps its items.
+- **Retention:** items in any collection are **exempt from automatic retention**, like pinned and permanent items.
+- **Palettes:** a collection of color items is a saved palette (#45), shown in the Colors column with HEX, RGB and HSL details.
+
 ## Bulk actions and undo (#58)
 
 - **Select** (header, desktop history only) turns card clicks into selection. A bar then offers **Pin**, **Unpin** and **Delete** for up to 500 items at once.

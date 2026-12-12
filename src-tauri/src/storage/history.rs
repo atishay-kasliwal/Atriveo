@@ -143,6 +143,14 @@ impl Default for Retention {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Collection {
+    pub id: String,
+    pub name: String,
+    pub count: u64,
+}
+
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct RetentionReport {
     pub removed: usize,
@@ -491,7 +499,8 @@ impl Dataset {
             if limits.max_days > 0 {
                 let cutoff = now - i64::from(limits.max_days) * 86_400_000;
                 let mut statement = connection.prepare(
-                    "SELECT id FROM items WHERE pinned = 0 AND permanent = 0 AND deleted_at IS NULL AND updated_at < ?1",
+                    "SELECT id FROM items WHERE pinned = 0 AND permanent = 0 AND deleted_at IS NULL AND updated_at < ?1
+                   AND NOT EXISTS (SELECT 1 FROM collection_items c WHERE c.item_id = items.id)",
                 )?;
                 doomed.extend(
                     statement
@@ -501,7 +510,9 @@ impl Dataset {
             }
             // Walk newest to oldest, keeping items until a limit is reached.
             let mut statement = connection.prepare(
-                "SELECT items.id, items.pinned OR items.permanent,
+                "SELECT items.id,
+                        items.pinned OR items.permanent
+                          OR EXISTS (SELECT 1 FROM collection_items c WHERE c.item_id = items.id),
                         COALESCE((SELECT sum(byte_len) FROM representations r WHERE r.item_id = items.id), 0)
                  FROM items WHERE deleted_at IS NULL ORDER BY updated_at DESC, id DESC",
             )?;
@@ -621,6 +632,135 @@ impl Dataset {
             }
         }
         Ok(count)
+    }
+
+    pub fn collections(&self) -> Result<Vec<Collection>> {
+        let database = self.lock();
+        let mut statement = database.connection().prepare(
+            "SELECT c.id, c.name,
+                    (SELECT count(*) FROM collection_items ci JOIN items i ON i.id = ci.item_id
+                     WHERE ci.collection_id = c.id AND i.deleted_at IS NULL)
+             FROM collections c ORDER BY c.name COLLATE NOCASE",
+        )?;
+        let collections = statement
+            .query_map([], |row| {
+                Ok(Collection {
+                    id: row.get(0)?,
+                    name: row.get(1)?,
+                    count: row.get::<_, i64>(2)? as u64,
+                })
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(collections)
+    }
+
+    /// Create a collection; names are unique (case-insensitive).
+    pub fn create_collection(&self, name: &str, now: i64) -> Result<String> {
+        let name = name.trim();
+        if name.is_empty() || name.chars().count() > 60 || name.chars().any(char::is_control) {
+            return Err(StorageError::InvalidInput);
+        }
+        let id = blobstore::new_id()?;
+        let database = self.lock();
+        match database.connection().execute(
+            "INSERT INTO collections(id, name, created_at) VALUES (?1, ?2, ?3)",
+            params![id, name, now],
+        ) {
+            Ok(_) => Ok(id),
+            Err(rusqlite::Error::SqliteFailure(failure, _))
+                if failure.code == rusqlite::ErrorCode::ConstraintViolation =>
+            {
+                Err(StorageError::InvalidInput)
+            }
+            Err(error) => Err(error.into()),
+        }
+    }
+
+    /// Delete a collection. Its items stay in history.
+    pub fn delete_collection(&self, id: &str) -> Result<()> {
+        let database = self.lock();
+        if database
+            .connection()
+            .execute("DELETE FROM collections WHERE id = ?1", [id])?
+            == 0
+        {
+            return Err(StorageError::NotFound);
+        }
+        Ok(())
+    }
+
+    pub fn set_in_collection(
+        &self,
+        collection: &str,
+        ids: &[String],
+        member: bool,
+        now: i64,
+    ) -> Result<usize> {
+        let mut database = self.lock();
+        let transaction = database
+            .connection_mut()
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let exists: bool = transaction.query_row(
+            "SELECT EXISTS(SELECT 1 FROM collections WHERE id = ?1)",
+            [collection],
+            |row| row.get(0),
+        )?;
+        if !exists {
+            return Err(StorageError::NotFound);
+        }
+        let mut changed = 0;
+        for id in ids.iter().take(MAX_BULK) {
+            changed += if member {
+                transaction.execute(
+                    "INSERT OR IGNORE INTO collection_items(collection_id, item_id, added_at)
+                     SELECT ?1, id, ?3 FROM items WHERE id = ?2 AND deleted_at IS NULL",
+                    params![collection, id, now],
+                )?
+            } else {
+                transaction.execute(
+                    "DELETE FROM collection_items WHERE collection_id = ?1 AND item_id = ?2",
+                    params![collection, id],
+                )?
+            };
+        }
+        transaction.commit()?;
+        Ok(changed)
+    }
+
+    /// Items in a collection, newest first, optionally one category.
+    pub fn list_collection(
+        &self,
+        collection: &str,
+        category: Option<Category>,
+        limit: usize,
+    ) -> Result<Vec<ItemSummary>> {
+        let limit = limit.clamp(1, MAX_PAGE) as i64;
+        let database = self.lock();
+        let mut statement = database.connection().prepare(
+            "SELECT i.id FROM collection_items ci JOIN items i ON i.id = ci.item_id
+             WHERE ci.collection_id = ?1 AND i.deleted_at IS NULL AND (?2 IS NULL OR i.category = ?2)
+             ORDER BY i.updated_at DESC, i.id DESC LIMIT ?3",
+        )?;
+        let ids: Vec<String> = statement
+            .query_map(
+                params![collection, category.map(Category::as_str), limit],
+                |row| row.get(0),
+            )?
+            .collect::<rusqlite::Result<_>>()?;
+        drop(statement);
+        ids.iter().map(|id| summary(&database, id)).collect()
+    }
+
+    /// Collections an item belongs to.
+    pub fn item_collections(&self, id: &str) -> Result<Vec<String>> {
+        let database = self.lock();
+        let mut statement = database
+            .connection()
+            .prepare("SELECT collection_id FROM collection_items WHERE item_id = ?1")?;
+        let ids = statement
+            .query_map([id], |row| row.get(0))?
+            .collect::<rusqlite::Result<Vec<String>>>()?;
+        Ok(ids)
     }
 
     pub fn count(&self) -> Result<u64> {
@@ -1500,6 +1640,81 @@ mod tests {
                 .unwrap()
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn collections_group_items_and_protect_them_from_retention() {
+        let fixture = Fixture::new("collections");
+        let (dataset, _) = fixture.open();
+        let pearl = text(&dataset, "#F3EFE9", 1);
+        let slate = text(&dataset, "#4A5061", 2);
+        let other = text(&dataset, "unrelated", 3);
+        let palette = dataset.create_collection("Brand palette", 4).unwrap();
+        assert!(matches!(
+            dataset.create_collection("brand PALETTE", 5),
+            Err(StorageError::InvalidInput)
+        ));
+        assert!(matches!(
+            dataset.create_collection("  ", 5),
+            Err(StorageError::InvalidInput)
+        ));
+        assert_eq!(
+            dataset
+                .set_in_collection(&palette, &[pearl.clone(), slate.clone()], true, 6)
+                .unwrap(),
+            2
+        );
+        assert_eq!(
+            dataset
+                .set_in_collection(&palette, std::slice::from_ref(&pearl), true, 7)
+                .unwrap(),
+            0,
+            "no duplicates"
+        );
+        assert_eq!(
+            dataset.collections().unwrap(),
+            vec![Collection {
+                id: palette.clone(),
+                name: "Brand palette".into(),
+                count: 2
+            }]
+        );
+        let members: Vec<String> = dataset
+            .list_collection(&palette, None, 10)
+            .unwrap()
+            .into_iter()
+            .map(|i| i.id)
+            .collect();
+        assert_eq!(members, vec![slate.clone(), pearl.clone()]);
+        assert_eq!(
+            dataset.item_collections(&pearl).unwrap(),
+            vec![palette.clone()]
+        );
+        // Collected items survive a 1-day / 10-item limit; the other one doesn't.
+        dataset
+            .set_retention(Retention {
+                max_days: 1,
+                max_items: 10,
+                max_bytes: 0,
+            })
+            .unwrap();
+        dataset.enforce_retention(10 * 86_400_000).unwrap();
+        assert!(dataset.read(&pearl, "text/plain").is_ok());
+        assert!(matches!(
+            dataset.read(&other, "text/plain"),
+            Err(StorageError::NotFound)
+        ));
+        // Removing from a collection and deleting the collection keep items.
+        dataset
+            .set_in_collection(&palette, std::slice::from_ref(&slate), false, 8)
+            .unwrap();
+        dataset.delete_collection(&palette).unwrap();
+        assert!(dataset.collections().unwrap().is_empty());
+        assert!(dataset.read(&slate, "text/plain").is_ok());
+        assert!(matches!(
+            dataset.set_in_collection(&palette, &[pearl], true, 9),
+            Err(StorageError::NotFound)
+        ));
     }
 
     #[test]
