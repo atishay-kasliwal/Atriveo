@@ -432,6 +432,79 @@ fn copy_private(
     Ok(runtime.copy(text))
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RetentionRequest {
+    protocol_version: u16,
+    retention: Option<storage::history::Retention>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RetentionResponse {
+    protocol_version: u16,
+    retention: storage::history::Retention,
+}
+
+/// Read, or set and immediately apply, how much history to keep.
+#[tauri::command]
+fn retention(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    request: RetentionRequest,
+) -> Result<RetentionResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if let Some(next) = request.retention {
+        history
+            .with_dataset(|dataset| dataset.set_retention(next))
+            .ok_or("history unavailable")?
+            .map_err(|_| "invalid retention limits")?;
+        runtime.retention_changed();
+    }
+    let current = history
+        .with_dataset(|dataset| dataset.retention())
+        .ok_or("history unavailable")?
+        .map_err(|_| "retention could not be read")?;
+    Ok(RetentionResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        retention: current,
+    })
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct PinRequest {
+    protocol_version: u16,
+    id: String,
+    pinned: bool,
+}
+
+/// Pinned items are kept regardless of retention limits.
+#[tauri::command]
+fn set_pinned(
+    window: tauri::WebviewWindow,
+    history: State<'_, Arc<HistoryService>>,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    request: PinRequest,
+) -> Result<bool, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !valid_item_id(&request.id) {
+        return Err("invalid item");
+    }
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as i64)
+        .unwrap_or_default();
+    history
+        .with_dataset(|dataset| dataset.set_pinned(&request.id, request.pinned, now))
+        .ok_or("history unavailable")?
+        .map_err(|_| "item could not be updated")?;
+    history.touch();
+    runtime.retention_changed();
+    Ok(request.pinned)
+}
+
 #[tauri::command]
 fn delete_item(
     window: tauri::WebviewWindow,
@@ -650,7 +723,9 @@ pub fn run() {
             set_exclusion,
             list_private,
             read_private_text,
-            copy_private
+            copy_private,
+            retention,
+            set_pinned
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")

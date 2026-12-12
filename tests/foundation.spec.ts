@@ -228,6 +228,7 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
     let revision = 1;
     let capture = { protocolVersion: 1, state: options.captureEnabled ? (options.captureState ?? 'on') : 'off', stored: 0, skipped: 0, historyRevision: revision, platform: 'macos', private: false, privateCount: 0 };
     let privateItems: { id: string; category: string; preview: string | null; formats: string[]; updatedAt: number }[] = [];
+    let retention = { maxDays: 90, maxItems: 5000, maxBytes: 2147483648 };
     const settings = { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true, captureEnabled: options.captureEnabled };
     const status = { protocolVersion: 1, mode: 'foundation', clipboardAccess: false, persistentPayloads: false, externalProcessing: false, appVersion: '0.1.0', platform: 'macos' };
     (window as unknown as { __capture: () => void }).__capture = () => {
@@ -255,6 +256,16 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
         const query = typeof request.query === 'string' ? request.query.toLowerCase() : '';
         const found = items.filter((item) => (request.category ? item.category === request.category : true) && (query ? (item.preview ?? '').toLowerCase().includes(query) : true));
         return { protocolVersion: 1, items: found };
+      }
+      if (command === 'retention') {
+        if (request.retention) { calls.push([command, request.retention]); retention = request.retention as typeof retention; }
+        return { protocolVersion: 1, retention };
+      }
+      if (command === 'set_pinned') {
+        calls.push([command, request.id, request.pinned]);
+        items = items.map((item) => item.id === request.id ? { ...item, pinned: request.pinned as boolean } : item);
+        revision += 1; capture = { ...capture, historyRevision: revision };
+        return request.pinned;
       }
       if (command === 'list_private') return { protocolVersion: 1, items: privateItems };
       if (command === 'read_private_text') return { protocolVersion: 1, text: privateItems.find((item) => item.id === request.id)?.preview ?? null, truncated: false };
@@ -371,4 +382,29 @@ test('a private session shows only unsaved items and forgets them when it ends',
   await expect(text).toContainText('Synthetic meeting note');
   await expect(text).not.toContainText('Synthetic private note');
   expect(await calls(page)).toContainEqual(['copy_private', '0'.repeat(30) + '63']);
+});
+
+test('history limits can be changed and items pinned so they are always kept', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Preview Synthetic meeting note' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Pin', exact: true }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Unpin' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  const section = page.getByRole('region', { name: 'Keep history' });
+  await expect(section.getByRole('combobox', { name: 'Keep history: For' })).toHaveValue('90');
+  await section.getByRole('combobox', { name: 'Keep history: For' }).selectOption('30');
+  await section.getByRole('combobox', { name: 'Keep history: Up to' }).selectOption('1000');
+  await expect(section.getByRole('combobox', { name: 'Keep history: Up to' })).toHaveValue('1000');
+  const recorded = await calls(page);
+  expect(recorded).toContainEqual(['set_pinned', '0'.repeat(31) + '1', true]);
+  expect(recorded).toContainEqual(['retention', { maxDays: 30, maxItems: 1000, maxBytes: 2147483648 }]);
+});
+
+test('storage full explains how to make room', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true, captureState: 'storageFull' });
+  await page.goto('/');
+  await expect(page.getByRole('status', { name: 'Capture status' })).toHaveText('Storage full');
+  await expect(page.getByRole('region', { name: 'Storage full' })).toContainText('Unpin or delete some items');
 });

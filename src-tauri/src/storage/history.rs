@@ -117,6 +117,35 @@ impl ItemSummary {
     }
 }
 
+/// How much history to keep (#39). `0` in a field means no limit.
+/// Pinned items are never removed automatically.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Retention {
+    pub max_days: u32,
+    pub max_items: u32,
+    pub max_bytes: u64,
+}
+
+impl Default for Retention {
+    fn default() -> Self {
+        Self {
+            max_days: 90,
+            max_items: 5_000,
+            max_bytes: 2 * 1024 * 1024 * 1024,
+        }
+    }
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct RetentionReport {
+    pub removed: usize,
+    /// Pinned items alone exceed the item or size limit: new items should
+    /// not be saved until the user makes room. Pinned items are never
+    /// deleted to fix this.
+    pub over_quota: bool,
+}
+
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct OpenReport {
     pub created: bool,
@@ -406,6 +435,118 @@ impl Dataset {
             )?;
         }
         Ok(())
+    }
+
+    pub fn retention(&self) -> Result<Retention> {
+        let database = self.lock();
+        Ok(database.connection().query_row(
+            "SELECT max_days, max_items, max_bytes FROM retention WHERE id = 1",
+            [],
+            |row| {
+                Ok(Retention {
+                    max_days: row.get(0)?,
+                    max_items: row.get(1)?,
+                    max_bytes: row.get::<_, i64>(2)? as u64,
+                })
+            },
+        )?)
+    }
+
+    pub fn set_retention(&self, retention: Retention) -> Result<()> {
+        // Guard against nonsensical tiny limits from a bad request.
+        if (retention.max_items != 0 && retention.max_items < 10)
+            || (retention.max_bytes != 0 && retention.max_bytes < 1024 * 1024)
+            || retention.max_days > 36_500
+        {
+            return Err(StorageError::InvalidInput);
+        }
+        let database = self.lock();
+        database.connection().execute(
+            "UPDATE retention SET max_days = ?1, max_items = ?2, max_bytes = ?3 WHERE id = 1",
+            params![
+                retention.max_days,
+                retention.max_items,
+                retention.max_bytes as i64
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// Remove the oldest unpinned items beyond the age, count and size
+    /// limits. `now` is Unix milliseconds.
+    pub fn enforce_retention(&self, now: i64) -> Result<RetentionReport> {
+        let limits = self.retention()?;
+        let mut doomed: Vec<String> = Vec::new();
+        {
+            let database = self.lock();
+            let connection = database.connection();
+            if limits.max_days > 0 {
+                let cutoff = now - i64::from(limits.max_days) * 86_400_000;
+                let mut statement = connection.prepare(
+                    "SELECT id FROM items WHERE pinned = 0 AND permanent = 0 AND updated_at < ?1",
+                )?;
+                doomed.extend(
+                    statement
+                        .query_map([cutoff], |row| row.get::<_, String>(0))?
+                        .collect::<rusqlite::Result<Vec<_>>>()?,
+                );
+            }
+            // Walk newest to oldest, keeping items until a limit is reached.
+            let mut statement = connection.prepare(
+                "SELECT items.id, items.pinned OR items.permanent,
+                        COALESCE((SELECT sum(byte_len) FROM representations r WHERE r.item_id = items.id), 0)
+                 FROM items ORDER BY updated_at DESC, id DESC",
+            )?;
+            let rows = statement
+                .query_map([], |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, bool>(1)?,
+                        row.get::<_, i64>(2)? as u64,
+                    ))
+                })?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            let (mut kept_items, mut kept_bytes) = (0u64, 0u64);
+            for (_, exempt, bytes) in &rows {
+                if *exempt {
+                    kept_items += 1;
+                    kept_bytes += bytes;
+                }
+            }
+            let over_items = limits.max_items != 0 && kept_items > u64::from(limits.max_items);
+            let over_bytes = limits.max_bytes != 0 && kept_bytes > limits.max_bytes;
+            for (id, exempt, bytes) in rows {
+                if exempt || doomed.contains(&id) {
+                    continue;
+                }
+                let fits_items = limits.max_items == 0 || kept_items < u64::from(limits.max_items);
+                let fits_bytes = limits.max_bytes == 0 || kept_bytes + bytes <= limits.max_bytes;
+                if fits_items && fits_bytes {
+                    kept_items += 1;
+                    kept_bytes += bytes;
+                } else {
+                    doomed.push(id);
+                }
+            }
+            if over_items || over_bytes {
+                drop(statement);
+                drop(database);
+                for id in &doomed {
+                    self.delete(id)?;
+                }
+                return Ok(RetentionReport {
+                    removed: doomed.len(),
+                    over_quota: true,
+                });
+            }
+        }
+        for id in &doomed {
+            self.delete(id)?;
+        }
+        Ok(RetentionReport {
+            removed: doomed.len(),
+            over_quota: false,
+        })
     }
 
     pub fn count(&self) -> Result<u64> {
@@ -891,6 +1032,111 @@ mod tests {
         );
         let (dataset, _) = fixture.open();
         assert_eq!(dataset.exclusions().unwrap(), vec!["KeePassXC.exe"]);
+    }
+
+    #[test]
+    fn retention_removes_oldest_unpinned_items_and_never_pinned_ones() {
+        let fixture = Fixture::new("retention");
+        let (dataset, _) = fixture.open();
+        assert_eq!(dataset.retention().unwrap(), Retention::default());
+        let day = 86_400_000i64;
+        let now = 1_000 * day;
+        let old = text(&dataset, "very old", now - 200 * day);
+        let pinned_old = text(&dataset, "pinned and old", now - 300 * day);
+        dataset
+            .set_pinned(&pinned_old, true, now - 300 * day)
+            .unwrap();
+        for n in 0..30 {
+            text(&dataset, &format!("recent {n}"), now - n);
+        }
+        // Age: 90-day default removes the 200-day-old item, not the pinned one.
+        assert_eq!(
+            dataset.enforce_retention(now).unwrap(),
+            RetentionReport {
+                removed: 1,
+                over_quota: false
+            }
+        );
+        assert!(matches!(
+            dataset.read(&old, "text/plain"),
+            Err(StorageError::NotFound)
+        ));
+        assert!(dataset.read(&pinned_old, "text/plain").is_ok());
+
+        // Count: keep 10 items (the pinned one counts but is never removed).
+        dataset
+            .set_retention(Retention {
+                max_days: 0,
+                max_items: 10,
+                max_bytes: 0,
+            })
+            .unwrap();
+        let report = dataset.enforce_retention(now).unwrap();
+        assert_eq!(
+            report,
+            RetentionReport {
+                removed: 21,
+                over_quota: false
+            }
+        );
+        assert_eq!(dataset.count().unwrap(), 10);
+        assert!(dataset.read(&pinned_old, "text/plain").is_ok());
+        let newest = dataset.list(None, None, 1).unwrap();
+        assert_eq!(
+            newest[0].preview.as_deref(),
+            Some("recent 0"),
+            "newest kept"
+        );
+
+        // Nonsense limits are refused.
+        for bad in [
+            Retention {
+                max_days: 0,
+                max_items: 3,
+                max_bytes: 0,
+            },
+            Retention {
+                max_days: 0,
+                max_items: 0,
+                max_bytes: 10,
+            },
+            Retention {
+                max_days: 40_000,
+                max_items: 0,
+                max_bytes: 0,
+            },
+        ] {
+            assert!(dataset.set_retention(bad).is_err());
+        }
+    }
+
+    #[test]
+    fn retention_reports_over_quota_when_pinned_items_alone_exceed_it() {
+        let fixture = Fixture::new("quota");
+        let (dataset, _) = fixture.open();
+        dataset
+            .set_retention(Retention {
+                max_days: 0,
+                max_items: 10,
+                max_bytes: 0,
+            })
+            .unwrap();
+        let mut pinned = Vec::new();
+        for n in 0..12 {
+            let id = text(&dataset, &format!("pinned {n}"), n);
+            dataset.set_pinned(&id, true, n).unwrap();
+            pinned.push(id);
+        }
+        text(&dataset, "unpinned", 100);
+        let report = dataset.enforce_retention(200).unwrap();
+        assert!(report.over_quota);
+        assert_eq!(report.removed, 1, "only the unpinned item is removed");
+        for id in &pinned {
+            assert!(
+                dataset.read(id, "text/plain").is_ok(),
+                "pinned items are never deleted"
+            );
+        }
     }
 
     #[test]

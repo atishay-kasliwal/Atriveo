@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monitor, Moon, Palette, Pin, Plus, Search, Settings2, ShieldCheck, StickyNote, Sun, Type, X, type LucideIcon } from 'lucide-react';
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
-import { copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
+import { readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings } from './foundation';
 
 const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
   off: 'Capture off',
@@ -9,7 +9,12 @@ const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
   paused: 'Paused',
   permissionNeeded: 'Permission needed',
   historyUnavailable: 'History unavailable',
+  storageFull: 'Storage full',
 };
+
+const KEEP_DAYS: readonly [number, string][] = [[7, '1 week'], [30, '1 month'], [90, '3 months'], [365, '1 year'], [0, 'Forever']];
+const KEEP_ITEMS: readonly [number, string][] = [[1000, '1,000 items'], [5000, '5,000 items'], [20000, '20,000 items'], [0, 'No item limit']];
+const KEEP_BYTES: readonly [number, string][] = [[512 * 1024 * 1024, '512 MB'], [2 * 1024 * 1024 * 1024, '2 GB'], [10 * 1024 * 1024 * 1024, '10 GB'], [0, 'No size limit']];
 
 function ago(ms: number): string {
   const seconds = Math.max(0, Math.round((Date.now() - ms) / 1000));
@@ -127,6 +132,7 @@ function App() {
   const [detail, setDetail] = useState<{ text: string | null; truncated: boolean } | null>(null);
   const [exclusions, setExclusions] = useState<Exclusions | null>(null);
   const [newExclusion, setNewExclusion] = useState('');
+  const [retention, setRetention] = useState<Retention | null>(null);
   const desktopHistory = capture !== null && history !== null && (history.health === 'ready' || history.health === 'created');
   const results = desktopHistory ? remoteResults : searchItems(items, query);
   const searching = query.trim().length > 0;
@@ -208,6 +214,7 @@ function App() {
     if (!settingsOpen || !desktopHistory) return;
     let active = true;
     listExclusions().then((value) => { if (active) setExclusions(value); }).catch(() => { if (active) setExclusions(null); });
+    readRetention().then((value) => { if (active) setRetention(value); }).catch(() => { if (active) setRetention(null); });
     return () => { active = false; };
   }, [settingsOpen, desktopHistory]);
   // Full text for the detail view of a real history item.
@@ -287,6 +294,9 @@ function App() {
         <div><h2>Keep what you copy</h2><p>Atriveo can save what you copy, encrypted, on this device only. Content that password managers mark as private is never saved, and likely secrets are skipped. You can pause at any time.</p></div>
         <button type="button" className="subtle-button" onClick={turnOnCapture}>Turn on capture</button>
       </section>}
+      {capture?.state === 'storageFull' && <section className="capture-intro" aria-label="Storage full">
+        <div><h2>History is full of pinned items</h2><p>New copies aren’t being saved because pinned items alone reach your history limit. Unpin or delete some items, or raise the limit in Settings → Keep history.</p></div>
+      </section>}
       {capture?.private && <section className="capture-intro private-banner" aria-label="Private session">
         <div><h2>Private session</h2><p>Nothing you copy now is saved. These items live only in memory and disappear when you end the session or quit Atriveo.</p></div>
       </section>}
@@ -338,6 +348,7 @@ function App() {
       {selected && <Dialog title={selected.title} onClose={() => setSelected(null)} className="detail-dialog"><span className="detail-category">{CATEGORIES[selected.category].label} · {desktopHistory ? selected.meta : 'Sample content'}</span>{selected.artwork && <div className="detail-artwork"><Artwork kind={selected.artwork} /></div>}{selected.swatch && <div className="detail-swatch" style={{ backgroundColor: selected.swatch }} />}<pre className={`detail-content ${selected.category === 'code' ? 'code-content' : ''}`}>{desktopHistory ? (detail?.text ?? (detail ? 'This item has no text to show yet.' : 'Loading…')) : selected.content}</pre>{desktopHistory ? <div className="detail-actions">
         {detail?.truncated && <p className="dialog-note">Showing the first 256 KB.</p>}
         <button type="button" className="subtle-button" disabled={!detail?.text} onClick={() => (capture?.private ? copyPrivate(selected.id) : copyItem(selected.id)).then((ok) => setNotice(ok ? 'Copied.' : 'Couldn’t copy right now.')).catch(() => setNotice('Couldn’t copy right now.'))}>Copy</button>
+        {!capture?.private && <button type="button" className="subtle-button" aria-pressed={selected.pinned === true} onClick={() => { const next = !selected.pinned; setPinned(selected.id, next).then(() => { setSelected({ ...selected, pinned: next }); setNotice(next ? 'Pinned. This item is always kept.' : 'Unpinned.'); }).catch(() => setNotice('That didn’t work.')); }}>{selected.pinned ? 'Unpin' : 'Pin'}</button>}
         {!capture?.private && <button type="button" className="subtle-button danger" onClick={() => deleteItem(selected.id).then(() => { setSelected(null); setNotice('Item deleted.'); }).catch(() => setNotice('Couldn’t delete that item.'))}>Delete</button>}
       </div> : <p className="dialog-note">Read-only sample. Nothing is copied, opened, or saved.</p>}</Dialog>}
 
@@ -369,6 +380,16 @@ function App() {
             </> : <button type="button" className="subtle-button" onClick={() => setHistoryConfirm(true)}>{recoverable ? 'Set aside and start fresh' : 'Delete all history'}</button>}</div>}
           </section>;
         })()}
+        {desktopHistory && retention && <section className="settings-section retention-section" aria-label="Keep history"><h3>Keep history</h3>
+          <p>Older items are removed automatically. Pinned items are always kept.</p>
+          <div className="retention-controls">
+            {([['maxDays', 'For', KEEP_DAYS], ['maxItems', 'Up to', KEEP_ITEMS], ['maxBytes', 'Using at most', KEEP_BYTES]] as const).map(([key, label, options]) => <label key={key}><span>{label}</span>
+              <select aria-label={`Keep history: ${label}`} value={retention[key]} onChange={(event) => { const next = { ...retention, [key]: Number(event.target.value) }; saveRetention(next).then((value) => { setRetention(value); setNotice('History limits updated.'); }).catch(() => setNotice('Those limits couldn’t be saved.')); }}>
+                {options.some(([value]) => value === retention[key]) ? null : <option value={retention[key]}>Custom</option>}
+                {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+              </select></label>)}
+          </div>
+        </section>}
         {desktopHistory && exclusions && <section className="settings-section exclusions-section" aria-label="Never capture from"><h3>Never capture from</h3>
           <p>Copies made while these apps are in front are never saved. This is best effort: the app in front is not always the one that copied.</p>
           {exclusions.apps.length > 0 ? <ul className="exclusion-list">{exclusions.apps.map((app) => <li key={app}><span>{app}</span><button type="button" className="icon-button" aria-label={`Stop excluding ${app}`} onClick={() => setExclusion(app, false).then(setExclusions).catch(() => setNotice('That didn’t work.'))}><X size={14} /></button></li>)}</ul> : <p className="muted-note">No apps excluded yet.</p>}

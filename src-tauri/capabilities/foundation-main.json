@@ -22,6 +22,8 @@
     "allow-set-exclusion",
     "allow-list-private",
     "allow-read-private-text",
-    "allow-copy-private"
+    "allow-copy-private",
+    "allow-retention",
+    "allow-set-pinned"
   ]
 }
