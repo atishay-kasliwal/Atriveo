@@ -45,3 +45,13 @@ Local validation after refinement again passed all 20 Node tests, Astro diagnost
 The repository and website-production environment currently list no Actions secrets. A read-only Wrangler identity check could not resolve Cloudflare API hosts, so Cloudflare authentication or account access is unverified. No replacement CLI, resource migration or DNS change was attempted. Scoped deployment credentials and publication authorization remain necessary.
 
 The first refinement CI failed in the new mobile test because it did not request the local-build fixture. The fixture is now automatic for every browser test; the mobile case also explicitly asserts zero analytics/external requests. The six existing browser tests passed in that failed run. The failed run remains part of the record: https://github.com/atishay-kasliwal/Atriveo/actions/runs/48865255588 .
+
+## Revised-build review
+
+The revised source passed website CI, all seven browser cases, 20 Node tests, static checks and the six-page desktop/mobile/reduced-motion capture: https://github.com/atishay-kasliwal/Atriveo/actions/runs/48865803564 . The mobile study now exposes the dock and can scroll to the Links/Images columns; status remains above the image when the consent banner is shown. Full-size study links follow the selected appearance. The artifact was downloaded and inspected locally.
+
+A fresh independent second review could not execute because the review service reached its usage limit. The revised visual check was therefore a self-review, not a second independent approval. Provisional self-scores are design 7.5, usability 8, creativity 6, content 8, weighted 7.4/10. The quiet layout is consistent and readable; more product-specific editorial compositions could improve originality. Live performance, complete transition/FPS behavior and production analytics remain unscored. No award-readiness or all-scores-above-8 claim is made.
+
+The static production HTML audit found unique titles/descriptions, one H1 and main landmark per page, ordered headings, canonical/OG/viewport metadata and no missing image alt attributes. The total generated site is approximately 197 KB before hosting compression; this does not establish live load performance. Keyboard-focus capture now switches to actual keyboard modality and asserts :focus-visible before taking the screenshot, avoiding a misleading programmatic-focus image.
+
+Publication still requires owner authorization, reviewed merge, Cloudflare environment credentials, apex-routing inspection and live checks. The personal portfolio remains unchanged. The remaining rollout steps belong to #117/#118 and those issues remain open.

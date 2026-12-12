@@ -37,7 +37,9 @@ for (const [name, route] of routes) {
     if (name === 'home' && mode === 'desktop') {
       const target = page.getByRole('link', { name: 'Explore on GitHub', exact: true });
       await target.screenshot({ path: path.join(directory, 'hover-rest.png') }); await target.hover(); await page.waitForTimeout(200); await target.screenshot({ path: path.join(directory, 'hover-active.png') });
-      await target.focus(); await page.screenshot({ path: path.join(directory, 'keyboard-focus.png') });
+      await target.focus(); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');
+      if (!await target.evaluate((element) => element.matches(':focus-visible'))) throw new Error('Primary CTA keyboard focus must be visible.');
+      await page.screenshot({ path: path.join(directory, 'keyboard-focus.png') });
       await page.getByRole('button', { name: 'Dark', exact: true }).click(); await page.waitForTimeout(250); await page.screenshot({ path: path.join(directory, 'dark-study.png') });
     }
     if (name === 'home' && mode === 'desktop') {
