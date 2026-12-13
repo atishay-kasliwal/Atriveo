@@ -81,3 +81,18 @@ flowchart LR
 ```
 
 Examples are illustrative, not a working clipboard or credential vault. Images are bundled locally. No clipboard read, account requirement, analytics event type or external request is added. The same explicit consent and protected publication flows remain in force. Without JavaScript the first example, category inventory, design image and contribution links remain readable; reduced motion removes category transitions.
+
+## Revised art-direction selection
+
+The owner rejected the published visual direction as a whole. Review three full-page concepts in [art-direction-review.md](art-direction-review.md) before another website rebuild. These are design artworks, not functional websites or released-app screenshots.
+
+```mermaid
+flowchart LR
+    A[Review three original website concepts] --> B[Owner selects visual direction]
+    B --> C[Implement real responsive HTML and interactions]
+    C --> D[Build, browser, accessibility and visual review]
+    D --> E[Explicit owner merge authorization]
+    E --> F[Existing protected release workflow]
+```
+
+Application scope, storage/security boundaries, category requirements, analytics consent and existing release protections are unchanged. Artwork cannot substitute for implementation, accessibility testing or approval.
