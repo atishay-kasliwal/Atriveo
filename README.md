@@ -48,3 +48,7 @@ CI runs the same checks on Ubuntu, macOS 15 and Windows 2025, plus license, advi
 Preferences are stored in the app's local data directory. See [application lifecycle](docs/architecture/application-lifecycle.md) for platform paths and behavior.
 
 License: [Apache-2.0](LICENSE). Third-party components retain their own licenses and required notices.
+
+## Security
+
+Please report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
