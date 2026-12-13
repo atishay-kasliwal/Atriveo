@@ -41,14 +41,14 @@ flowchart TD
     E --> H
     I[Retention or explicit deletion] --> J[Remove selected records and owned attachments]
     J --> K[Remove related OCR, indexes, caches and recovery entries]
-    V[Future vault: manual credential entry only] --> W[Independent encrypted storage and keys]
+    V[Future vault: manual entry, or user-confirmed save of a detected credential] --> W[Independent encrypted storage and keys]
 ```
 
 The database and attachment folders form one logical dataset. An interrupted write must not leave an item pointing at a missing attachment. Backups must capture a consistent database/attachment set. Deleting an external file reference must not delete the user's original file. Privacy purge must bypass undo and state the limits of OS backups, SSD erasure and exported copies.
 
 **Approved stack baseline:** Tauri 2; Rust core; React/TypeScript interface; SQLite/FTS5 for records and text search; app-managed local files for large payloads. [ADR 0001](../architecture/decisions/0001-desktop-stack.md) records owner approval and tradeoffs. Encryption, attachment consistency, key protection, native APIs and exact libraries remain architecture decisions. SQLite alone does not encrypt the dataset. Core use requires no server, cloud database or account.
 
-External link metadata defaults off. A future optional request must show what is sent and require consent; it cannot bypass the privacy check. The future vault has no automatic-capture path from ordinary clipboard history, and its contents never join ordinary search or backups. Vault design requires independent security reviews.
+External link metadata defaults off. A future optional request must show what is sent and require consent; it cannot bypass the privacy check. The future vault has no automatic-capture path from ordinary clipboard history, and its contents never join ordinary search or backups. Owner decision D17 (2026-12-11) allows an optional, user-confirmed prompt to save a detected credential, held in memory only; see the credential sections below. Vault design requires independent security reviews.
 
 ## How we move from planning to a release
 
@@ -216,3 +216,68 @@ flowchart TD
 The [readiness report](readiness-review.md) proposed a limited foundation authorization with synthetic content. The owner granted it for #33/#34 only on 2026-12-11 ([recorded in #32](https://github.com/atishay-kasliwal/Atriveo/issues/32#issuecomment-7611401784)); clipboard capture, persistent payloads and the vault remain unauthorized. Keep full issue dependencies intact. Unexecuted feature/installer tests remain explicit feature/release gates rather than falsely completed checks. Apache-2.0 is owner selected. Authored commits keep both Gmail identities; owner-approved normal GitHub account merge identity and GitHub committer metadata are permitted, with no assistant signatures. Policy PR #105 is merged; the earlier forced-email failure is resolved. Other PRs remain open. No diagram edit substitutes for readiness or merge authorization.
 
 Identity clarification review: lifecycle and storage Mermaid nodes are unchanged because this correction changes commit/merge metadata policy only. The contribution workflow still requires issues, PRs, verification and owner-authorized merges. Application readiness approval remains pending.
+
+## Credential manager expansion (scope accepted 2026-12-11)
+
+Status: **scope accepted; D17 and D18 approved** ([owner decision on #124](https://github.com/atishay-kasliwal/Atriveo/issues/124#issuecomment-7643796605)). The owner asked on 2026-12-11 for a plan to add a password manager and a developer secrets manager (#124). The detected-secret chart below reflects approved decision D17. The access and gate charts remain proposals until ADR 0005 is approved. None of these charts grants design, stack, security or development approval, and the independent vault reviews (#90, #91) are still required before implementation. Details: [credential manager plan](credential-manager/README.md) and [proposed security architecture](credential-manager/security-architecture.md).
+
+### Where credential data would go
+
+```mermaid
+flowchart TD
+    A[You copy something] --> B{Local credential detection}
+    B -->|No match| C[Existing privacy check and history flow]
+    B -->|Likely credential| D[Excluded from ordinary history]
+    D --> E{Save prompt turned on?}
+    E -->|No| F[Discard]
+    E -->|Yes| G[Hold in memory and ask you]
+    G -->|Save| H[Unlock vault, then save]
+    G -->|Ignore or timeout| F
+    I[You add a password, note or API key yourself] --> H
+    H --> J[Isolated encrypted vault with its own keys]
+    J --> K[Encrypted vault backup, never with history]
+    J -.->|Optional, off by default| L[End-to-end encrypted device sync]
+```
+
+In plain language: **detected secrets never reach ordinary history.** If you turn on the save prompt, Atriveo holds the value in memory for a short time and asks whether to save it. Nothing is ever saved automatically. The owner approved this user-confirmed prompt (decision D17), so the "Where information goes" chart and the PRD were updated in the same change. Detection misses some secrets, so pause, exclusions and private sessions (#61) stay necessary.
+
+### Who can ask the vault for a secret
+
+```mermaid
+flowchart LR
+    X[Browser extension] --> P[Paired local connection]
+    Y[CLI and terminal] --> P
+    Z[VS Code and Cursor] --> P
+    W[AI agents through MCP] --> P
+    P --> Q{Vault unlocked and client allowed?}
+    Q -->|No| R[Ask you in the desktop app]
+    R -->|Deny| S[Refuse]
+    R -->|Allow| T[Fill, inject or show metadata]
+    Q -->|Yes| T
+    T --> U[Record who asked and when, without the secret]
+```
+
+Every client must be paired and every request is checked by the desktop app. Browser fills only go to the exact site the login belongs to. AI agents get secrets injected into the commands they run, so the values do not enter the model's context. Locking the vault ends every grant.
+
+### Proposed credential programme gates
+
+```mermaid
+flowchart TD
+    A[Research, licensing and platform feasibility: Epic 1] --> B{Owner approves scope and D17: done 2026-12-11}
+    B --> C[Architecture ADR 0005 and threat model V8-01]
+    C --> D{Independent reviews 90 and 91}
+    D --> E[Credential UI design: Epic 7]
+    E --> F{Final credential UI approval V7-08}
+    F --> G{Technology decisions V1-08 and explicit development authorization}
+    G --> H[Vault core and password manager: M13 and M16]
+    G --> I[Developer secrets manager: M18]
+    H --> J[Browser extension and autofill: M17]
+    I --> K[Developer integrations: M19]
+    H --> L[Import and sync: M20]
+    J --> M[Penetration test and independent sign-off: M21]
+    K --> M
+    L --> M
+    M --> N[Release credential features]
+```
+
+The credential programme runs separately from the clipboard release. It never blocks v1. Each phase ships only after its security validation in M21.

@@ -59,3 +59,34 @@ The proposed local-storage flow is documented in [flowchart.md](flowchart.md). S
 ## Readiness refinement
 
 Architecture direction and Apache-2.0 are owner accepted. The [readiness report](readiness-review.md) records remaining scope authorization, native/runtime evidence and resolved policy merge author-email restriction. All 104 native issue dependency sets were read back: 148 edges, no mismatch or cycle. Proposed numeric defaults are in implementation-backlog.md; they remain reviewable decisions before persistence. The GitHub merge exception permits the owner account’s normal identity and GitHub committer metadata; it does not permit assistant signatures or unrelated authorship.
+
+## Credential manager expansion: decisions and risks (proposed, #124)
+
+Scope accepted and D17/D18 approved on 2026-12-11 ([owner decision on #124](https://github.com/atishay-kasliwal/Atriveo/issues/124#issuecomment-7643796605)). D19–D25 remain open.
+
+### Decisions needed from the owner
+
+| ID | Decision | Recommendation | Issue |
+|---|---|---|---|
+| D17 | Detected-secret save prompt. **Approved by the owner on 2026-12-11** | Allow an **optional, off-by-default, user-confirmed** prompt. Value held in memory only, wiped on ignore, timeout or lock. Never automatic | V5-04, V7-04 |
+| D18 | Reuse of Bitwarden code. **Approved by the owner on 2026-12-11** | **Reference only, clean-room.** GPL-3.0 and Bitwarden licenses are incompatible with including code in Apache-2.0 Atriveo | V1-04 |
+| D19 | Release order | Desktop password manager first, then developer secrets, extension, integrations, imports and sync | Roadmap |
+| D20 | Vault layout in the workspace | Use the reserved eighth category for the vault. Choose one column with sub-views or separate Passwords and Secrets columns during design | V7-01 |
+| D21 | Launch browsers | Chromium browsers (Chrome, Edge, Brave) and Firefox first. Safari after macOS signing is in place | V4-01 |
+| D22 | AI agent access model | Injection by default. Raw secret values never returned to agents without a separate per-request approval | V6-05, V6-06 |
+| D23 | Sync approach | Folder-based or device-to-device end-to-end encrypted sync. No Atriveo-run server | V9-05 |
+| D24 | Provider validation | Off by default, consent per provider, read-only endpoints on the provider's own API host | V5-12 |
+| D25 | Passkeys | Extension-based passkeys first. OS provider integration after feasibility evidence | V3-13, V1-06 |
+
+### Risks
+
+| Risk | Likelihood / impact | Mitigation | Issue |
+|---|---|---|---|
+| Credential manager scope delays the clipboard release | High / high | Separate milestones, never blocking M12. Implementation stays blocked behind its own gates | Roadmap |
+| A vault design flaw exposes many credentials | Medium / critical | Independent reviews before code, automated security tests, penetration test, independent sign-off | #90, #91, V8-02, V8-07, V8-08 |
+| Autofill to the wrong site (phishing, iframes) | Medium / critical | Strict origin checks in extension and core, fill on user action, hostile-page tests | V4-04, V8-04 |
+| A prompt-injected agent extracts secrets | Medium / critical | Injection by default, output masking, human approvals that agents cannot answer | V6-05, V8-05 |
+| Detection misses secrets or flags normal text | High / medium | Clear wording that detection is incomplete, manual privacy controls, false-positive measurement | V5-02, #61 |
+| Lost master password means lost data | Medium / high | Optional recovery key and emergency kit, plain warnings, encrypted backups | V2-10, V9-01 |
+| GPL or source-available code copied by mistake | Low / high | Clean-room rule, PR checklist item, review | V1-04 |
+| Store review or signing blocks the extension | Medium / medium | Plan store requirements early, Safari after macOS signing | V4-07, #64 |

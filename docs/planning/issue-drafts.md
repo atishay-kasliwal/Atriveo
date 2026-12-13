@@ -5534,3 +5534,6 @@ Acceptance evidence reviewed; relevant documentation and tests complete; linked 
 
 **Approval gate:** This issue does not authorize application development. Product/design, stack, architecture/security and final development readiness approvals must be recorded in order. Future vault and advanced integrations never block v1.
 
+## Credential manager expansion (#124)
+
+The full issue specifications for the credential manager epics (VE1–VE9) and their 86 child issues are kept in machine-readable form in [credential-manager/issues.json](credential-manager/issues.json) and published on GitHub. They are not repeated here.
