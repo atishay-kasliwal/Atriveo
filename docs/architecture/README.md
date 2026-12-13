@@ -15,6 +15,7 @@ The approved stack is Tauri 2, Rust, React/TypeScript, SQLite/FTS5 and local man
 | [Verification and readiness](verification-readiness.md) | Acceptance scenarios, benchmarks, execution order and remaining gates | #32, #70–#79 |
 | [ADR 0002](decisions/0002-service-boundaries.md) | Accepted Rust ownership and constrained UI commands | #29 |
 | [ADR 0003](decisions/0003-history-protection.md) | Accepted encryption direction and OS-bound keys | #31 |
+| [Security regression suite](security-regression.md) | Threats T01–T15 mapped to the automated tests that cover them, plus known gaps | #76 |
 
 ## Recommendation for review
 

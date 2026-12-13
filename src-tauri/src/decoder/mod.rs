@@ -247,33 +247,74 @@ pub fn request_thumbnail_with(
         Some(3) => return Err(ThumbnailError::RestrictionUnavailable),
         _ => return Err(ThumbnailError::HelperFailed),
     }
-    // Trust nothing from the helper: one framed, small PNG we can re-check.
-    let start = output
-        .windows(FRAME_MAGIC.len())
-        .position(|window| window == FRAME_MAGIC)
-        .ok_or(ThumbnailError::HelperFailed)?
-        + FRAME_MAGIC.len();
-    let length_bytes: [u8; 4] = output
-        .get(start..start + 4)
-        .and_then(|b| b.try_into().ok())
+    // Trust nothing from the helper: exactly one frame and nothing else.
+    let png = unframe(&output)?;
+    canonical_thumbnail(png)
+}
+
+/// Split the helper's reply: magic, big-endian length, PNG, and no other
+/// bytes before or after.
+fn unframe(output: &[u8]) -> Result<&[u8], ThumbnailError> {
+    let rest = output
+        .strip_prefix(FRAME_MAGIC.as_slice())
         .ok_or(ThumbnailError::HelperFailed)?;
-    let length = u32::from_be_bytes(length_bytes) as usize;
-    let output = output
-        .get(start + 4..start + 4 + length)
-        .ok_or(ThumbnailError::HelperFailed)?
-        .to_vec();
-    if output.len() > MAX_OUTPUT || !output.starts_with(b"\x89PNG\r\n\x1a\n") {
+    let (length, png) = rest
+        .split_first_chunk::<4>()
+        .ok_or(ThumbnailError::HelperFailed)?;
+    let length = u32::from_be_bytes(*length) as usize;
+    if length != png.len() || length > MAX_OUTPUT {
         return Err(ThumbnailError::HelperFailed);
     }
-    let decoder = png::Decoder::new(Cursor::new(&output[..]));
-    let reader = decoder
+    Ok(png)
+}
+
+/// Decode the helper's small PNG completely and encode it again, so the
+/// webview only ever receives bytes this process wrote from checked pixels.
+/// The helper could be compromised; its PNG is never passed through as-is.
+fn canonical_thumbnail(png_bytes: &[u8]) -> Result<Vec<u8>, ThumbnailError> {
+    let pixels = THUMB_MAX as usize * THUMB_MAX as usize * 4;
+    if !png_bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        return Err(ThumbnailError::HelperFailed);
+    }
+    let decoder = png::Decoder::new_with_limits(
+        Cursor::new(png_bytes),
+        png::Limits { bytes: pixels * 2 },
+    );
+    let mut reader = decoder
         .read_info()
         .map_err(|_| ThumbnailError::HelperFailed)?;
-    let info = reader.info();
-    if info.width > THUMB_MAX || info.height > THUMB_MAX {
+    let (width, height) = (reader.info().width, reader.info().height);
+    if width == 0 || height == 0 || width > THUMB_MAX || height > THUMB_MAX {
         return Err(ThumbnailError::HelperFailed);
     }
-    Ok(output)
+    let size = reader
+        .output_buffer_size()
+        .filter(|size| *size <= pixels)
+        .ok_or(ThumbnailError::HelperFailed)?;
+    let mut buffer = vec![0u8; size];
+    let frame = reader
+        .next_frame(&mut buffer)
+        .map_err(|_| ThumbnailError::HelperFailed)?;
+    if frame.color_type != png::ColorType::Rgba
+        || frame.bit_depth != png::BitDepth::Eight
+        || frame.line_size != width as usize * 4
+    {
+        return Err(ThumbnailError::HelperFailed);
+    }
+    reader.finish().map_err(|_| ThumbnailError::HelperFailed)?;
+    let mut clean = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut clean, width, height);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder
+            .write_header()
+            .map_err(|_| ThumbnailError::HelperFailed)?;
+        writer
+            .write_image_data(&buffer[..width as usize * height as usize * 4])
+            .map_err(|_| ThumbnailError::HelperFailed)?;
+    }
+    Ok(clean)
 }
 
 #[cfg(test)]
@@ -363,6 +404,129 @@ pub(crate) mod tests {
         assert_eq!(
             thumbnail(&vec![0u8; MAX_INPUT + 1]),
             Err(ThumbnailError::TooLarge)
+        );
+    }
+
+    fn framed(png: &[u8]) -> Vec<u8> {
+        let mut out = FRAME_MAGIC.to_vec();
+        out.extend_from_slice(&(png.len() as u32).to_be_bytes());
+        out.extend_from_slice(png);
+        out
+    }
+
+    /// A small RGBA PNG carrying a text chunk, as a compromised helper might.
+    fn rgba_png_with_text(width: u32, height: u32, text: &str) -> Vec<u8> {
+        let mut out = Vec::new();
+        {
+            let mut encoder = png::Encoder::new(&mut out, width, height);
+            encoder.set_color(png::ColorType::Rgba);
+            encoder.set_depth(png::BitDepth::Eight);
+            encoder
+                .add_text_chunk("Comment".into(), text.into())
+                .unwrap();
+            let mut writer = encoder.write_header().unwrap();
+            writer
+                .write_image_data(&vec![7u8; (width * height * 4) as usize])
+                .unwrap();
+        }
+        out
+    }
+
+    #[test]
+    fn helper_replies_must_be_exactly_one_frame() {
+        let png = thumbnail(&synthetic_png(64, 64)).unwrap();
+        assert_eq!(unframe(&framed(&png)), Ok(png.as_slice()));
+        let mut prefixed = b"noise".to_vec();
+        prefixed.extend_from_slice(&framed(&png));
+        assert!(unframe(&prefixed).is_err(), "bytes before the frame");
+        let mut trailing = framed(&png);
+        trailing.extend_from_slice(b"extra");
+        assert!(unframe(&trailing).is_err(), "bytes after the frame");
+        let short = framed(&png);
+        assert!(unframe(&short[..short.len() - 1]).is_err(), "truncated");
+        assert!(unframe(&FRAME_MAGIC[..]).is_err(), "no length");
+        assert!(unframe(b"").is_err(), "empty");
+    }
+
+    #[test]
+    fn helper_pngs_are_fully_checked_and_re_encoded() {
+        let png = thumbnail(&synthetic_png(300, 100)).unwrap();
+        assert_eq!(dims(&canonical_thumbnail(&png).unwrap()), (300, 100));
+        // Metadata a compromised helper adds never reaches the webview.
+        let marker = "ATRIVEO-SYNTHETIC-<script>";
+        let tagged = rgba_png_with_text(16, 16, marker);
+        assert!(tagged.windows(marker.len()).any(|w| w == marker.as_bytes()));
+        let clean = canonical_thumbnail(&tagged).unwrap();
+        assert!(!clean.windows(marker.len()).any(|w| w == marker.as_bytes()));
+        // Too big for a thumbnail, wrong pixel format, damaged or not a PNG.
+        let wide = rgba_png_with_text(THUMB_MAX + 1, 1, "x");
+        assert!(canonical_thumbnail(&wide).is_err());
+        assert!(canonical_thumbnail(&synthetic_png(16, 16)).is_err(), "RGB");
+        let mut damaged = png.clone();
+        let len = damaged.len();
+        damaged[len / 2] ^= 0xFF;
+        assert!(canonical_thumbnail(&damaged).is_err());
+        let mut truncated = png.clone();
+        truncated.truncate(png.len() - 12);
+        assert!(canonical_thumbnail(&truncated).is_err(), "missing IEND");
+        assert!(canonical_thumbnail(b"<svg onload=alert(1)>").is_err());
+    }
+
+    #[test]
+    fn svg_html_and_other_formats_are_never_decoded() {
+        for input in [
+            &b"<svg xmlns='http://www.w3.org/2000/svg'><script>x</script></svg>"[..],
+            b"<html><img src=x onerror=alert(1)></html>",
+            b"\xff\xd8\xff\xe0 JPEG",
+            b"BM bitmap",
+            b"",
+        ] {
+            assert_eq!(thumbnail(input), Err(ThumbnailError::Unsupported));
+        }
+    }
+
+    /// A stand-in helper that ignores its input and replies with `reply`.
+    #[cfg(target_os = "macos")]
+    fn forged_helper(name: &str, reply: &[u8]) -> (Command, std::path::PathBuf) {
+        let file = format!("atriveo-forged-{name}-{}", std::process::id());
+        let path = std::env::temp_dir().join(file);
+        std::fs::write(&path, reply).unwrap();
+        let mut command = Command::new("/bin/cat");
+        command.arg(&path);
+        (command, path)
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_forged_or_stalled_helper_is_rejected() {
+        let good = thumbnail(&synthetic_png(64, 32)).unwrap();
+        let input = synthetic_png(64, 32);
+        let (mut command, path) = forged_helper("good", &framed(&good));
+        let thumb = request_thumbnail_with(&mut command, &input).unwrap();
+        assert_eq!(dims(&thumb), (64, 32));
+        let _ = std::fs::remove_file(path);
+        let big = rgba_png_with_text(THUMB_MAX * 2, 4, "x");
+        let mut garbage = b"noise".to_vec();
+        garbage.extend_from_slice(&framed(&good));
+        for (name, reply) in [
+            ("empty", Vec::new()),
+            ("big", framed(&big)),
+            ("prefixed", garbage),
+            ("html", framed(b"<html><script>x</script></html>")),
+        ] {
+            let (mut command, path) = forged_helper(name, &reply);
+            assert_eq!(
+                request_thumbnail_with(&mut command, &input),
+                Err(ThumbnailError::HelperFailed),
+                "{name}"
+            );
+            let _ = std::fs::remove_file(path);
+        }
+        let mut stalled = Command::new("/bin/sleep");
+        stalled.arg("30");
+        assert_eq!(
+            request_thumbnail_with(&mut stalled, &input),
+            Err(ThumbnailError::TimedOut)
         );
     }
 }

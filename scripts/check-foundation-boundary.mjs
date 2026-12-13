@@ -26,4 +26,14 @@ for (const name of ['object-src', 'frame-src', 'base-uri', 'form-action']) {
   assert.deepEqual(directives.get(name), ["'none'"]);
 }
 
-console.log('Foundation boundary: one local window, reviewed app commands only, no external connections or plugin capabilities.');
+// Clipboard content is rendered as text only (threat T03, #76).
+const { readdir } = await import('node:fs/promises');
+for (const name of await readdir(new URL('../src/', import.meta.url))) {
+  if (!/\.(tsx?|jsx?)$/.test(name)) continue;
+  const source = await readFile(new URL(`../src/${name}`, import.meta.url), 'utf8');
+  for (const sink of ['dangerouslySetInnerHTML', 'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function(']) {
+    assert.ok(!source.includes(sink), `src/${name} must not use ${sink}; render clipboard content as text.`);
+  }
+}
+
+console.log('Foundation boundary: one local window, reviewed app commands only, no external connections or plugin capabilities, no HTML sinks.');

@@ -583,6 +583,98 @@ pub mod tests {
         assert_eq!(f.dataset.count().unwrap(), 2);
     }
 
+    /// Every file under `root`, including attachment subdirectories.
+    fn all_files(root: &std::path::Path) -> Vec<PathBuf> {
+        let mut found = Vec::new();
+        let mut pending = vec![root.to_path_buf()];
+        while let Some(dir) = pending.pop() {
+            for entry in std::fs::read_dir(&dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    pending.push(path);
+                } else {
+                    found.push(path);
+                }
+            }
+        }
+        found
+    }
+
+    /// T01/T06: copy distinct synthetic markers down every path (stored,
+    /// stored as an attachment, concealed, transient, excluded, secret,
+    /// private) and prove none of them appear in any file on disk.
+    #[test]
+    fn no_synthetic_marker_reaches_any_file_in_plain_text() {
+        let f = fixture("marker-scan");
+        let mut c = Coordinator::new(FakeClipboard::default(), policy());
+        c.start();
+        let stored = "ATRIVEO-SYNTHETIC-STORED-1";
+        c.clipboard.copy(stored);
+        let Outcome::Stored(stored_id) = c.poll(&f.dataset, 1) else {
+            panic!("ordinary text is stored");
+        };
+        let attachment = "ATRIVEO-SYNTHETIC-ATTACHED-2";
+        let limit = crate::storage::history::INLINE_LIMIT;
+        let large = attachment.repeat(limit / 20);
+        c.clipboard.copy(&large);
+        let Outcome::Stored(large_id) = c.poll(&f.dataset, 2) else {
+            panic!("large text is stored as an attachment");
+        };
+        let concealed = "ATRIVEO-SYNTHETIC-CONCEALED-3";
+        c.clipboard.copy(concealed);
+        c.clipboard.signals.concealed = true;
+        assert!(matches!(c.poll(&f.dataset, 3), Outcome::Skipped(_)));
+        let transient = "ATRIVEO-SYNTHETIC-TRANSIENT-4";
+        c.clipboard.copy(transient);
+        c.clipboard.signals.transient = true;
+        assert!(matches!(c.poll(&f.dataset, 4), Outcome::Skipped(_)));
+        let excluded = "ATRIVEO-SYNTHETIC-EXCLUDED-5";
+        c.clipboard.copy(excluded);
+        c.clipboard.source_app = Some("com.example.vault".into());
+        assert!(matches!(c.poll(&f.dataset, 5), Outcome::Skipped(_)));
+        c.clipboard.source_app = None;
+        let secrets = crate::capture::policy::tests::synthetic_secrets();
+        let secret = secrets[0].as_str();
+        c.clipboard.copy(secret);
+        assert!(matches!(c.poll(&f.dataset, 6), Outcome::Skipped(_)));
+        c.set_private(true);
+        let private = "ATRIVEO-SYNTHETIC-PRIVATE-6";
+        c.clipboard.copy(private);
+        assert!(matches!(c.poll(&f.dataset, 7), Outcome::KeptPrivately(_)));
+        c.set_private(false);
+
+        // Control: the stored items really are on disk, readable with the key.
+        assert_eq!(
+            f.dataset.read(&stored_id, "text/plain").unwrap(),
+            stored.as_bytes()
+        );
+        assert_eq!(
+            f.dataset.read(&large_id, "text/plain").unwrap(),
+            large.as_bytes()
+        );
+        assert_eq!(f.dataset.count().unwrap(), 2);
+
+        let files = all_files(&f.root);
+        assert!(files.len() >= 2, "database and attachment files exist");
+        for path in files {
+            let bytes = std::fs::read(&path).unwrap();
+            for marker in [
+                stored,
+                attachment,
+                concealed,
+                transient,
+                excluded,
+                private,
+                secret,
+            ] {
+                assert!(
+                    !bytes.windows(marker.len()).any(|w| w == marker.as_bytes()),
+                    "a synthetic marker appeared in plain text on disk"
+                );
+            }
+        }
+    }
+
     #[test]
     fn denied_access_stops_capture_without_retry_loops() {
         let f = fixture("denied");

@@ -16,8 +16,9 @@ Status: implemented and evidenced on macOS, 2026-12-11. Windows previews are **d
 - **Parent checks:**
   - It kills the helper after 4 s.
   - It accepts at most 2 MiB of output.
-  - It requires the frame and a PNG signature, re-reads the PNG header and rejects anything over 320 px.
-  - Only that re-encoded thumbnail reaches the UI, as a `data:` URL (CSP `img-src 'self' data:`).
+  - The reply must be exactly one frame, with no bytes before or after it and a length that matches.
+  - The parent decodes the helper's PNG completely in memory-safe Rust and rejects anything over 320 px, anything that isn't 8-bit RGBA, and anything damaged or truncated. It then encodes the pixels again, so text chunks and other metadata a compromised helper might add are dropped.
+  - Only the parent's own re-encoded PNG reaches the UI, as a `data:` URL (CSP `img-src 'self' data:`).
 - **Formats:** only PNG is previewed. Other formats report "can't be previewed yet", and the stored original is untouched.
 
 ## Platform restriction
