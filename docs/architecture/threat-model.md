@@ -40,4 +40,29 @@ Before readiness: assign an accountable maintainer, review T01–T15 against act
 
 The password category remains a nonfunctional roadmap placeholder. Do not collect credentials, ship vault entry forms/autofill or reuse ordinary history keys/backup paths. Independent vault threat-model and encryption review is mandatory under #90/#91; this model does not satisfy it.
 
-Credential manager expansion (#124): proposed threats T16–T25 for the browser extension, local IPC, CLI and process injection, AI agents and MCP, imports, the detected-secret prompt, provider validation and sync are listed in the [proposed security architecture](../planning/credential-manager/security-architecture.md). They will be modeled in V8-01 and are not part of this accepted model yet.
+## Credential manager threats (proposed, #207)
+
+Status: **proposed extension for review**, 2026-12-12. It covers the surfaces added by the credential manager plan (#124) and [ADR 0005](decisions/0005-credential-manager-architecture.md) (proposed). The vault core's own model and its independent review are #90. This section feeds that review and does not replace it. No control listed here exists yet.
+
+**New assets:** vault items (passwords, notes, passkeys, API keys), vault, item, device and recovery keys, client pairing keys, grants and audit metadata, values held for the save prompt, and backup files.
+
+**New adversaries:** hostile web pages and iframes, malicious or look-alike browser extensions, other processes running as the same user, AI agents following injected instructions, malicious import files, network attackers on optional validation and sync, and a thief holding a powered-off device or a copied vault file. Root/admin access and active malware running as the user stay outside a reliable guarantee, as in T01–T15.
+
+**New trust boundaries:** web page → extension content script → extension background → native messaging proxy → broker; CLI, IDE and MCP clients → local IPC → broker; broker → child process environment (injection); vault → consent-gated network; vault → backup and sync files.
+
+| ID / threat | Proposed control and acceptance evidence | Residual risk / issue |
+|---|---|---|
+| T16 Hostile page or iframe triggers fill, reads values or spoofs the inline menu | Fill only on user action. Browser-reported origin re-checked by the core. Cross-origin iframe confirmation. Inline menu in an extension frame with clickjacking checks. Hostile-page suite | Compromised legitimate site, or a subdomain sharing the registrable domain; #164, #166, #174, #178, #210 |
+| T17 Malicious or spoofed extension talks to the native host | Host manifests pinned to exact extension IDs, plus pairing with a code confirmed in the desktop app and per-client keys | A user who approves a malicious pairing; #173, #149 |
+| T18 Same-user process connects to IPC, squats the socket or pipe, or impersonates a paired client | Private socket folder or current-user pipe DACL, exclusive first pipe instance, pairing keys, replay protection, broker prompts the client cannot answer | Code injection into a paired client process; #149, #148, #211 |
+| T19 Prompt-injected AI agent tries to read or exfiltrate secrets | Injection by default, raw reads need a separate human approval, output masking, names-only listing, per-client scopes and expiry | Transformed output (for example base64) escapes masking; a user approving a malicious request; #195, #196, #211 |
+| T20 Injected secret leaks through process environment, arguments, temp files or output | Never in arguments. Optional temp file with owner-only permissions, deleted on exit. Masking. Document that same-user processes can read environments on some OSes | Child processes may log or forward values; #192, #211 |
+| T21 Malicious import or backup file (CSV, JSON, dotenv, Atriveo backup) | Bounded parsers in the core, staged all-or-nothing commit, authenticated backups, fuzzing | Parser bugs found after release; #217, #185, #216, #212 |
+| T22 Detected-secret prompt misused: value persists, prompt spoofed, or other managers' copies captured | In-memory zeroizing holder with 60-second limit, wiped on lock. High-confidence matches only. Concealed and transient copies never offered. Masked hint only in the prompt. Disk marker scans | The OS clipboard and other apps still see the value; #182, #209 |
+| T23 Provider validation sends a key to the wrong host or leaks it in logs | Consent per provider, fixed official API hosts, TLS, no redirects to other hosts, metadata-only results, network-denied tests | Provider-side logging of the request; #190, #154 |
+| T24 Sync replay, rollback, conflict abuse or a stolen paired device | End-to-end encryption, version vectors, device revocation with key rotation, rollback detection per ADR 0006 | Offline replay without a trusted counter; #219, #220, #221 |
+| T25 Offline brute force against a copied vault file or backup | Argon2id calibrated per device, high-entropy recovery key, no password-equivalent stored, master password strength guidance | Weak master passwords; #145, #153, #157 |
+| T26 Secret shown on screen, read aloud or kept in UI state | Reveal timeout, values dropped on hide or lock, screen-capture exclusion where the OS allows, screen readers announce masked fields only | Shoulder surfing and OS-level screen recording; #151, #152, #209 |
+| T27 Biometric unlock weaker than it looks | Device key bound to keychain access control (`biometryCurrentSet`) in signed builds. A prompt alone never releases the key. Enrollment changes invalidate it | Unsigned builds have no biometric unlock; Windows Hello behavior unverified; #146, #141 |
+
+**Review steps:** confirm T16–T27 against ADR 0005 once it is approved, add evidence from the spikes in #141, and hand this table to the independent reviewer for #90. High or critical residual risks block the related release phase until they are fixed or the owner accepts them in writing (#214).

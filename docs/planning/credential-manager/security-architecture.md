@@ -121,6 +121,6 @@ sequenceDiagram
 - Memory protection is best effort. Swap, hibernation and crash dumps are documented residual risks (V2-09).
 - Vault backups use their own password-based encryption and never include ordinary history (V9-01).
 
-## Threats to add to the model (V8-01)
+## Threats
 
-T16 hostile web page or iframe, T17 malicious or spoofed extension, T18 same-user process connecting to IPC, T19 prompt-injected AI agent, T20 secret leaking through process environment or output, T21 malicious import file, T22 detected-secret prompt misuse, T23 provider validation sending a key to the wrong host, T24 sync replay, rollback or device theft, T25 brute force against a stolen vault file.
+The credential threats are modeled as T16–T27 in the [threat model](../../architecture/threat-model.md#credential-manager-threats-proposed-207) (#207, proposed). They feed the independent review in #90.
