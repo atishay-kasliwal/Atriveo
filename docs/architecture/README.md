@@ -31,3 +31,5 @@ Keep privileged capture and persistence in Rust behind narrow commands; use an i
 No independent security audit has occurred. The credential vault is excluded from implementation and from ordinary history/search/backups; its mandatory independent review remains separate.
 
 The [readiness report](../planning/readiness-review.md) records actual evidence, the resolved policy merge and proposed first development scope.
+
+Proposed: [ADR 0005, credential manager architecture](decisions/0005-credential-manager-architecture.md) (#140). It is not approved and does not authorize implementation.

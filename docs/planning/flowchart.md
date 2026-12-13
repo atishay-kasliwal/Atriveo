@@ -228,7 +228,7 @@ flowchart TD
     A[You copy something] --> B{Local credential detection}
     B -->|No match| C[Existing privacy check and history flow]
     B -->|Likely credential| D[Excluded from ordinary history]
-    D --> E{Save prompt turned on?}
+    D --> E{Prompt on, high-confidence match and not concealed by another app?}
     E -->|No| F[Discard]
     E -->|Yes| G[Hold in memory and ask you]
     G -->|Save| H[Unlock vault, then save]
@@ -239,7 +239,7 @@ flowchart TD
     J -.->|Optional, off by default| L[End-to-end encrypted device sync]
 ```
 
-In plain language: **detected secrets never reach ordinary history.** If you turn on the save prompt, Atriveo holds the value in memory for a short time and asks whether to save it. Nothing is ever saved automatically. The owner approved this user-confirmed prompt (decision D17), so the "Where information goes" chart and the PRD were updated in the same change. Detection misses some secrets, so pause, exclusions and private sessions (#61) stay necessary.
+In plain language: **detected secrets never reach ordinary history.** Proposed in ADR 0005 (#140): the prompt appears only for high-confidence matches and never for copies that another password manager marked as concealed or transient. If you turn on the save prompt, Atriveo holds the value in memory for a short time and asks whether to save it. Nothing is ever saved automatically. The owner approved this user-confirmed prompt (decision D17), so the "Where information goes" chart and the PRD were updated in the same change. Detection misses some secrets, so pause, exclusions and private sessions (#61) stay necessary.
 
 ### Who can ask the vault for a secret
 
