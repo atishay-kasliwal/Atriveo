@@ -1,6 +1,7 @@
 ---
 import { site, links } from '../data/site.mjs';
 import '../styles/site.css';
+import '../styles/product.css';
 interface Props { title?: string; description?: string; noindex?: boolean; }
 const { title, description = site.description, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | Atriveo` : 'Atriveo | A quieter home for your clipboard';
@@ -39,7 +40,7 @@ const structured = { '@context': 'https://schema.org', '@type': 'SoftwareSourceC
     {verification && <meta name="google-site-verification" content={verification} />}
     <script type="application/ld+json" set:html={JSON.stringify(structured).replaceAll('<', '\\u003c')} />
   </head>
-  <body data-ga-id={measurementId} data-production-host="atriveo.com">
+  <body class={path === "/" ? "product-home" : ""} data-ga-id={measurementId} data-production-host="atriveo.com">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header wrap">
       <a class="wordmark" href="/" aria-label="Atriveo home"><svg viewBox="0 0 22 24" width="20" height="22" aria-hidden="true"><rect x="2" y="2" width="13" height="16" rx="3"/><rect x="7" y="7" width="13" height="16" rx="3"/></svg>Atriveo</a>

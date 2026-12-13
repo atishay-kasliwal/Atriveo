@@ -21,7 +21,7 @@ export async function serveBuild(page) {
     let status = 200;
     try { if ((await stat(filename)).isDirectory()) filename = path.join(filename, 'index.html'); }
     catch { filename = path.join(root, '404.html'); status = 404; }
-    const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.mjs': 'application/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' }[path.extname(filename)] ?? 'application/octet-stream';
+    const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.mjs': 'application/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' }[path.extname(filename)] ?? 'application/octet-stream';
     await route.fulfill({ status, contentType: mime, headers: { 'Content-Security-Policy': csp ?? '', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff' }, body: await readFile(filename) });
   });
   return requests;

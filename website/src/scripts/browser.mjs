@@ -53,6 +53,37 @@ export function initializeWebsite() {
     });
   }
 
+  for (const explorer of document.querySelectorAll('[data-category-explorer]')) {
+    const tabs = [...explorer.querySelectorAll('[data-category-tab]')];
+    const panels = [...explorer.querySelectorAll('[data-category-panel]')];
+    function selectCategory(tab, moveFocus = false) {
+      const selected = tab.dataset.categoryTab;
+      for (const candidate of tabs) {
+        const active = candidate === tab;
+        candidate.setAttribute('aria-selected', String(active));
+        candidate.tabIndex = active ? 0 : -1;
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.categoryPanel !== selected;
+        if (!panel.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) panel.animate([{ opacity: 0.6, translate: '0 4px' }, { opacity: 1, translate: '0 0' }], { duration: 180, easing: 'ease-out' });
+      }
+      if (moveFocus) { tab.focus(); tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    }
+    for (const [index, tab] of tabs.entries()) {
+      tab.addEventListener('click', () => selectCategory(tab));
+      tab.addEventListener('keydown', (event) => {
+        let next;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === 'Home') next = 0;
+        if (event.key === 'End') next = tabs.length - 1;
+        if (next === undefined) return;
+        event.preventDefault();
+        selectCategory(tabs[next], true);
+      });
+    }
+  }
+
   const menu = document.querySelector('.mobile-nav');
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && menu?.open) { menu.open = false; menu.querySelector('summary')?.focus(); } });
 }
