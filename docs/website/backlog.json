@@ -36,19 +36,19 @@
   "publication": {
     "owner_confirmation_required": true,
     "deployed": true,
-    "deployed_source": "64d3ba489bf946f78165ac613533399645254cf4",
+    "deployed_source": "b554fe2e61b215371b8db07799d6064bacc4cead",
     "url": "https://atriveo-website.pages.dev",
     "production_domain_active": false
   },
   "product_redesign": {
     "issue": 117,
     "status": "under_review_not_published",
+    "direction": "actual product captures; no generated hardware imagery",
     "scope": [
-      "full-width laptop visualization",
-      "wider product layouts",
-      "seven-category keyboard tour",
-      "appearance and dock studies",
-      "shared presentation polish"
+      "real app-browser captures with synthetic data",
+      "direct product copy",
+      "local sample search",
+      "wider restrained layouts"
     ],
     "production_application_code_changed": false
   }

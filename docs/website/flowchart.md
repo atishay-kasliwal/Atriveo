@@ -67,17 +67,22 @@ flowchart LR
 
 This review refinement changes only website presentation. It does not change the approved app layout, storage boundaries, roadmap dependencies or application approval gates.
 
-## Product-site exploration revision
 
-Tracking #117. The owner requested wider product imagery, a laptop presentation and less document-like homepage copy. The page now introduces the product visually before the contribution paths. App behavior, storage, launch categories and release approval gates do not change.
+## Product-first website with actual interface captures
+
+The owner rejected the generated hardware scenes and all three generated art directions. This revision uses only captures of the actual application browser-preview build with bundled synthetic samples. It does not change desktop application code or native security/storage behavior.
 
 ```mermaid
 flowchart LR
-    A[See labeled laptop product visualization] --> B[Explore seven planned category examples]
-    B --> C[Select category by click or arrow keys]
-    C --> D[Read matching synthetic example and planned behavior]
-    D --> E[Inspect real approved light or dark design study]
-    E --> F[Follow roadmap, open an issue or read PR guidance]
+    A[Read product purpose and development status] --> B[Inspect actual light or dark browser-preview capture]
+    B --> C[Read copy, find and reuse workflow]
+    C --> D[Try local search over bundled sample entries]
+    D --> E{Matching examples?}
+    E -->|Yes| F[Show matching static samples and count]
+    E -->|No| G[Show empty state and clear/search suggestions]
+    F --> H[Inspect real dock detail and privacy principles]
+    G --> H
+    H --> I[Roadmap, issue or pull request guidance]
 ```
 
-Examples are illustrative, not a working clipboard or credential vault. Images are bundled locally. No clipboard read, account requirement, analytics event type or external request is added. The same explicit consent and protected publication flows remain in force. Without JavaScript the first example, category inventory, design image and contribution links remain readable; reduced motion removes category transitions.
+Sample search is a website-only explanatory feature. It reads no clipboard, makes no external request, persists no query and adds no analytics event. Queries are bounded to 200 characters, matched as plain text and never injected into HTML. Without JavaScript all six sample entries remain visible and the input is disabled. Captures retain development/clipboard-off indicators; synthetic browser-preview evidence is not a native-platform or release-readiness claim. The owner-authorized PR/review/protected-release flow stays unchanged.

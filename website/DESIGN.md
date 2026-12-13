@@ -91,3 +91,16 @@ Still at rest remains intentional. All initial content is visible without motion
 ### Genericness and restraint review
 
 Removed the repeated left-heading/right-paragraph homepage rhythm and the long homepage development timeline. Kept detailed contribution rules on the contribution page. The laptop screen, minimized dock and seven-category tour tie the composition to Atriveo. No fake installers, social proof, performance numbers or functional vault claims. The weakest decorative accessory was removed: category panels do not animate on first load. Only deliberate changes receive optional feedback.
+
+## Grounded product revision
+
+The owner rejected the published version and the three generated concepts as artificial. Those concepts are superseded. Continue in the actual website, grounded in real product behavior and code, with no generated hardware/lifestyle scenes.
+
+Idea: Show the clipboard workspace clearly and let a visitor try finding a sample item.
+Signature: A real application browser-preview capture is followed by a small local sample search. The explanatory interaction is a real website feature, not a fabricated application screenshot.
+System: native system type, a 44px desktop / 35px phone headline, white background, graphite text, restrained slate accents, fine rules and compact rectangular controls. Keep broad 32px desktop / 18px phone gutters with a 1560px maximum. Remove the centered hardware hero, rotated content cards, marketing tile grid and decorative material effects.
+Composition: short split introduction → actual workspace capture with light/dark control → content-type inventory → copy/find/reuse explanation and actual search capture → local synthetic sample search → actual dock detail and privacy principles → direct community links.
+
+All product screenshots come from the existing application browser-preview bundle, activated using its own Try sample content button. Dark mode is selected through the actual app settings. Captures retain sample/development/clipboard-off indicators. Source-bundle hashes and exact capture limitations are recorded in interface-capture-provenance.json; no root app source was edited or embedded into the shipped website. Crop and WebP encoding are deterministic image processing, not generated imagery. The still-at-rest, reduced-motion, no external font request and no extra runtime dependency decisions remain.
+
+The sample search uses fixed examples adapted from the app’s bundled samples. It has no form submission, clipboard access, query persistence or query analytics. Clear, Escape and suggested searches work with keyboard navigation. No-JavaScript mode shows every example and clearly disables the search field.

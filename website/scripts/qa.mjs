@@ -33,19 +33,17 @@ for (const [name, route] of routes) {
     const layout = await page.evaluate(() => ({ overflowX: document.documentElement.scrollWidth > innerWidth, h1Count: document.querySelectorAll('h1').length, h1Size: getComputedStyle(document.querySelector('h1')).fontSize }));
     report.modes[mode] = { ...layout, errors, analyticsRequests: requests.analytics.length, externalRequests: requests.external, a11y: a11y.violations.map(({ id, impact, description, nodes }) => ({ id, impact, description, targets: nodes.map((node) => node.target) })) };
     if (name === 'home' && mode === 'mobile') {
-      const preview = page.getByRole('region', { name: 'Horizontal workspace design preview' });
+      const preview = page.getByRole('region', { name: 'Horizontal workspace development preview' });
       await preview.focus();
       await preview.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
       await page.screenshot({ path: path.join(directory, 'mobile-study-end.png') });
       await preview.evaluate((element) => { element.scrollLeft = 0; });
     }
     if (name === 'home' && mode === 'desktop') {
-      await page.getByRole('tab', { name: 'Code', exact: true }).click();
-      await page.waitForTimeout(220);
-      await page.screenshot({ path: path.join(directory, 'category-code.png'), fullPage: true });
-      await page.getByRole('tab', { name: 'Colors', exact: true }).click();
-      await page.waitForTimeout(220);
-      await page.screenshot({ path: path.join(directory, 'category-colors.png'), fullPage: true });
+      await page.getByRole('searchbox', { name: 'Search sample content' }).fill('reading');
+      await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+      await page.screenshot({ path: path.join(directory, 'sample-search.png'), fullPage: true });
+      await page.getByRole('button', { name: 'Clear sample search', exact: true }).click();
       const target = page.getByRole('link', { name: 'Explore on GitHub', exact: true });
       await target.screenshot({ path: path.join(directory, 'hover-rest.png') }); await target.hover(); await page.waitForTimeout(200); await target.screenshot({ path: path.join(directory, 'hover-active.png') });
       await target.focus(); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');
