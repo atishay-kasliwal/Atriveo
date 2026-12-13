@@ -608,27 +608,27 @@ pub mod tests {
         let f = fixture("marker-scan");
         let mut c = Coordinator::new(FakeClipboard::default(), policy());
         c.start();
-        let stored = "ATRIVEO-SYNTHETIC-STORED-1";
+        let stored = "ATRIVEO SYNTHETIC STORED MARKER";
         c.clipboard.copy(stored);
         let Outcome::Stored(stored_id) = c.poll(&f.dataset, 1) else {
             panic!("ordinary text is stored");
         };
-        let attachment = "ATRIVEO-SYNTHETIC-ATTACHED-2";
+        let attachment = "ATRIVEO SYNTHETIC ATTACHED MARKER ";
         let limit = crate::storage::history::INLINE_LIMIT;
         let large = attachment.repeat(limit / 20);
         c.clipboard.copy(&large);
         let Outcome::Stored(large_id) = c.poll(&f.dataset, 2) else {
             panic!("large text is stored as an attachment");
         };
-        let concealed = "ATRIVEO-SYNTHETIC-CONCEALED-3";
+        let concealed = "ATRIVEO SYNTHETIC CONCEALED MARKER";
         c.clipboard.copy(concealed);
         c.clipboard.signals.concealed = true;
         assert!(matches!(c.poll(&f.dataset, 3), Outcome::Skipped(_)));
-        let transient = "ATRIVEO-SYNTHETIC-TRANSIENT-4";
+        let transient = "ATRIVEO SYNTHETIC TRANSIENT MARKER";
         c.clipboard.copy(transient);
         c.clipboard.signals.transient = true;
         assert!(matches!(c.poll(&f.dataset, 4), Outcome::Skipped(_)));
-        let excluded = "ATRIVEO-SYNTHETIC-EXCLUDED-5";
+        let excluded = "ATRIVEO SYNTHETIC EXCLUDED MARKER";
         c.clipboard.copy(excluded);
         c.clipboard.source_app = Some("com.example.vault".into());
         assert!(matches!(c.poll(&f.dataset, 5), Outcome::Skipped(_)));
@@ -638,7 +638,7 @@ pub mod tests {
         c.clipboard.copy(secret);
         assert!(matches!(c.poll(&f.dataset, 6), Outcome::Skipped(_)));
         c.set_private(true);
-        let private = "ATRIVEO-SYNTHETIC-PRIVATE-6";
+        let private = "ATRIVEO SYNTHETIC PRIVATE MARKER";
         c.clipboard.copy(private);
         assert!(matches!(c.poll(&f.dataset, 7), Outcome::KeptPrivately(_)));
         c.set_private(false);

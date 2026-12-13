@@ -51,7 +51,6 @@ pub fn restrict_current_process() -> bool {
 mod tests {
     //! These tests re-run the test binary as a child that sandboxes itself
     //! and then probes what it can still do. The parent checks the result.
-    use super::super::{ThumbnailError, request_thumbnail_with};
     use std::process::Command;
 
     const CHILD_ENV: &str = "ATRIVEO_SANDBOX_CHILD";
@@ -151,14 +150,33 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// Run the sandboxed helper and return its exit code and the frame it
+    /// wrote. The test harness prints its own lines to stdout first, so the
+    /// test finds the frame by its magic; the app itself requires stdout to
+    /// be exactly one frame.
+    fn run_helper(input: &[u8]) -> (Option<i32>, Vec<u8>) {
+        use std::io::Write;
+        use std::process::Stdio;
+        let mut helper = child("thumbnail")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        helper.stdin.take().unwrap().write_all(input).unwrap();
+        let output = helper.wait_with_output().unwrap();
+        let start = output.stdout.windows(8).position(|w| w == b"ATRVTHB1");
+        let frame = start.map(|at| output.stdout[at..].to_vec());
+        (output.status.code(), frame.unwrap_or_default())
+    }
+
     #[test]
     fn the_sandboxed_helper_produces_a_validated_thumbnail() {
         let png = super::super::tests::synthetic_png(900, 300);
-        let thumb = request_thumbnail_with(&mut child("thumbnail"), &png).unwrap();
+        let (code, frame) = run_helper(&png);
+        assert_eq!(code, Some(0));
+        let reply = super::super::unframe(&frame).unwrap();
+        let thumb = super::super::canonical_thumbnail(reply).unwrap();
         assert!(thumb.starts_with(b"\x89PNG"));
-        assert_eq!(
-            request_thumbnail_with(&mut child("thumbnail"), b"not an image"),
-            Err(ThumbnailError::Unsupported)
-        );
+        assert_eq!(run_helper(b"not an image").0, Some(11), "unsupported");
     }
 }
