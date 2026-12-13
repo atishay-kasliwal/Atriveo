@@ -2,7 +2,7 @@ import { test, expect } from './fixture.mjs';
 
 test('first visit makes no analytics request; declining keeps all site features usable', async ({ page, siteRequests }) => {
   await page.goto('/?synthetic_private_marker=1');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('A quieter home');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Everything you copy');
   await expect(page.getByRole('complementary', { name: 'Optional website analytics' })).toBeVisible();
   expect(siteRequests.analytics).toEqual([]);
   await page.getByRole('button', { name: 'No thanks', exact: true }).click();
@@ -97,4 +97,24 @@ test('phone workspace study exposes its dock and all categories through keyboard
   await page.getByRole('button', { name: 'Dark', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Open full study' })).toHaveAttribute('href', '/images/smoked-study.svg');
   expect(await page.locator('html').evaluate((element) => element.scrollWidth <= innerWidth)).toBe(true);
+});
+
+
+test('category explorer changes examples with pointer and keyboard, without analytics', async ({ page, siteRequests }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'No thanks', exact: true }).click();
+  const textTab = page.getByRole('tab', { name: 'Text', exact: true });
+  await textTab.focus();
+  await page.keyboard.press('ArrowRight');
+  const code = page.getByRole('tab', { name: 'Code', exact: true });
+  await expect(code).toBeFocused();
+  await expect(code).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel', { name: 'Code', exact: true })).toContainText('A little less rewriting');
+  await page.keyboard.press('End');
+  await expect(page.getByRole('tab', { name: 'Snippets', exact: true })).toBeFocused();
+  await page.getByRole('tab', { name: 'Colors', exact: true }).click();
+  await expect(page.getByRole('tabpanel', { name: 'Colors', exact: true })).toContainText('#A8B8CE');
+  await expect(page.getByRole('tabpanel')).toHaveCount(1);
+  expect(siteRequests.analytics).toEqual([]);
+  expect(siteRequests.external).toEqual([]);
 });
