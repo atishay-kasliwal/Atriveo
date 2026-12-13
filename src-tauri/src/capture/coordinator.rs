@@ -659,13 +659,7 @@ pub mod tests {
         for path in files {
             let bytes = std::fs::read(&path).unwrap();
             for marker in [
-                stored,
-                attachment,
-                concealed,
-                transient,
-                excluded,
-                private,
-                secret,
+                stored, attachment, concealed, transient, excluded, private, secret,
             ] {
                 assert!(
                     !bytes.windows(marker.len()).any(|w| w == marker.as_bytes()),

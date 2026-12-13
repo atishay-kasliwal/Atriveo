@@ -276,10 +276,8 @@ fn canonical_thumbnail(png_bytes: &[u8]) -> Result<Vec<u8>, ThumbnailError> {
     if !png_bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
         return Err(ThumbnailError::HelperFailed);
     }
-    let decoder = png::Decoder::new_with_limits(
-        Cursor::new(png_bytes),
-        png::Limits { bytes: pixels * 2 },
-    );
+    let decoder =
+        png::Decoder::new_with_limits(Cursor::new(png_bytes), png::Limits { bytes: pixels * 2 });
     let mut reader = decoder
         .read_info()
         .map_err(|_| ThumbnailError::HelperFailed)?;

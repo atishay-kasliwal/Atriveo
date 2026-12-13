@@ -1195,13 +1195,19 @@ mod tests {
             r#"{"protocolVersion":1,"id":0}"#,
             r#"{"protocolVersion":1}"#,
         ] {
-            assert!(serde_json::from_str::<ItemRequest>(input).is_err(), "{input}");
+            assert!(
+                serde_json::from_str::<ItemRequest>(input).is_err(),
+                "{input}"
+            );
         }
         for input in [
             r#"{"protocolVersion":1,"ids":[],"pinned":true,"delete":true}"#,
             r#"{"protocolVersion":1,"ids":"0123456789abcdef0123456789abcdef"}"#,
         ] {
-            assert!(serde_json::from_str::<BulkRequest>(input).is_err(), "{input}");
+            assert!(
+                serde_json::from_str::<BulkRequest>(input).is_err(),
+                "{input}"
+            );
         }
         assert!(
             serde_json::from_str::<ListHistoryRequest>(
