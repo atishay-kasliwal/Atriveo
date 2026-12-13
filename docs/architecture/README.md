@@ -17,6 +17,7 @@ The approved stack is Tauri 2, Rust, React/TypeScript, SQLite/FTS5 and local man
 | [ADR 0003](decisions/0003-history-protection.md) | Accepted encryption direction and OS-bound keys | #31 |
 | [Security regression suite](security-regression.md) | Threats T01–T15 mapped to the automated tests that cover them, plus known gaps | #76 |
 | [Accessibility and localization checks](accessibility.md) | Automated contrast, right-to-left, long-text and keyboard checks; manual screen-reader passes still to do | #77 |
+| [Managed copies of referenced files](managed-copies.md) | Evaluation of reference-only versus opt-in kept copies; proposed policy awaiting owner approval | #47 |
 
 ## Recommendation for review
 
@@ -33,3 +34,5 @@ Keep privileged capture and persistence in Rust behind narrow commands; use an i
 No independent security audit has occurred. The credential vault is excluded from implementation and from ordinary history/search/backups; its mandatory independent review remains separate.
 
 The [readiness report](../planning/readiness-review.md) records actual evidence, the resolved policy merge and proposed first development scope.
+
+Proposed: [ADR 0005, credential manager architecture](decisions/0005-credential-manager-architecture.md) (#140). It is not approved and does not authorize implementation.

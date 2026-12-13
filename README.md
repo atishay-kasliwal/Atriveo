@@ -8,6 +8,8 @@ The planned workspace combines text, code, links, images, colors, files and perm
 
 Start with the [planning index](docs/planning/README.md), [product requirements](docs/planning/prd.md), [competitor research](docs/planning/competitor-research.md) and [roadmap](docs/planning/roadmap.md).
 
+A [password manager and developer secrets manager plan](docs/planning/credential-manager/README.md) is proposed for owner review. It is not functional and not authorized for development.
+
 Work beyond the foundation slice, such as clipboard capture, encrypted history and the vault, needs its own recorded approval first.
 
 [Roadmap Project](https://github.com/users/atishay-kasliwal/projects/1) · [All issue links and verified planning report](docs/planning/operation-report.md)

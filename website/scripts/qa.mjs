@@ -19,7 +19,12 @@ for (const [name, route] of routes) {
     const page = await context.newPage(); const requests = await serveBuild(page); const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(`https://atriveo.com${route}`);
-    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      const images = [...document.images];
+      images.forEach((image) => { image.loading = 'eager'; });
+      await Promise.all(images.map((image) => image.decode().catch(() => {})));
+    });
     const decline = page.getByRole('button', { name: 'No thanks', exact: true });
     if (await decline.isVisible()) { if (name === 'home') await page.screenshot({ path: path.join(directory, `${mode}-consent.png`) }); await decline.click(); }
     await page.screenshot({ path: path.join(directory, `${mode}.png`), fullPage: true });
@@ -35,6 +40,12 @@ for (const [name, route] of routes) {
       await preview.evaluate((element) => { element.scrollLeft = 0; });
     }
     if (name === 'home' && mode === 'desktop') {
+      await page.getByRole('tab', { name: 'Code', exact: true }).click();
+      await page.waitForTimeout(220);
+      await page.screenshot({ path: path.join(directory, 'category-code.png'), fullPage: true });
+      await page.getByRole('tab', { name: 'Colors', exact: true }).click();
+      await page.waitForTimeout(220);
+      await page.screenshot({ path: path.join(directory, 'category-colors.png'), fullPage: true });
       const target = page.getByRole('link', { name: 'Explore on GitHub', exact: true });
       await target.screenshot({ path: path.join(directory, 'hover-rest.png') }); await target.hover(); await page.waitForTimeout(200); await target.screenshot({ path: path.join(directory, 'hover-active.png') });
       await target.focus(); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');
