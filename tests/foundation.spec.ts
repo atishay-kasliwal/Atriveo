@@ -216,7 +216,7 @@ test('an unverifiable history status is shown as unavailable', async ({ page }) 
   await expect(page.getByRole('region', { name: 'History storage' })).toContainText('unavailable on this device');
 });
 
-async function mockCapture(page: import('@playwright/test').Page, options: { captureEnabled: boolean; captureState?: string; previews?: boolean }) {
+async function mockCapture(page: import('@playwright/test').Page, options: { captureEnabled: boolean; captureState?: string; previews?: boolean; extraItems?: { id: string; category: string; preview: string | null; formats: string[]; updatedAt: number; pinned: boolean }[] }) {
   await page.addInitScript((options) => {
     const calls: unknown[] = [];
     (window as unknown as { __calls: unknown[] }).__calls = calls;
@@ -227,6 +227,7 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
       { id: id(4), category: 'images', preview: null, formats: ['image/png'], updatedAt: Date.now() - 30_000, pinned: false },
       { id: id(5), category: 'files', preview: 'file:///Users/synthetic/Report.pdf', formats: ['text/uri-list'], updatedAt: Date.now() - 40_000, pinned: false },
     ];
+    items = [...(options.extraItems ?? []), ...items];
     let revision = 1;
     let capture = { protocolVersion: 1, state: options.captureEnabled ? (options.captureState ?? 'on') : 'off', stored: 0, skipped: 0, historyRevision: revision, platform: 'macos', private: false, privateCount: 0 };
     let privateItems: { id: string; category: string; preview: string | null; formats: string[]; updatedAt: number }[] = [];
@@ -717,4 +718,37 @@ test('layouts can be saved, applied and deleted', async ({ page }) => {
   await expect.poll(async () => (await saved())?.layoutPresets).toEqual([{ name: 'Writing', expandedCategories: ['text', 'code'], columnWidths: {} }]);
   await layouts.getByRole('button', { name: 'Delete layout Writing' }).click();
   await expect.poll(async () => (await saved())?.layoutPresets).toEqual([]);
+});
+
+test('hostile HTML, scripts and links in clipboard items stay inert text', async ({ page }) => {
+  const external: string[] = [];
+  page.on('request', (request) => { if (!request.url().startsWith('http://127.0.0.1:4173/')) external.push(request.url()); });
+  const dialogs: string[] = [];
+  page.on('dialog', (dialog) => { dialogs.push(dialog.type()); void dialog.dismiss(); });
+  const id = (n: number) => n.toString(16).padStart(32, '0');
+  const now = Date.now();
+  const html = '<img src="https://attacker.invalid/p.png" onerror="window.__pwned=1"><script>window.__pwned=2</script>';
+  const markup = '<iframe src="https://attacker.invalid/"></iframe><svg onload="window.__pwned=3"></svg>';
+  const scriptLink = 'javascript:window.__pwned=4';
+  const spoofed = 'https://attacker.invalid/\u202Egnp.exe';
+  await mockCapture(page, { captureEnabled: true, extraItems: [
+    { id: id(70), category: 'text', preview: html, formats: ['text/html', 'text/plain'], updatedAt: now, pinned: false },
+    { id: id(71), category: 'code', preview: markup, formats: ['text/plain'], updatedAt: now, pinned: false },
+    { id: id(72), category: 'links', preview: scriptLink, formats: ['text/plain'], updatedAt: now, pinned: false },
+    { id: id(73), category: 'links', preview: spoofed, formats: ['text/plain'], updatedAt: now, pinned: false },
+  ] });
+  await page.goto('/');
+  for (const [n, text] of [[70, html], [71, markup], [72, scriptLink], [73, spoofed]] as const) {
+    await page.locator(`[data-item-id="${id(n)}"]`).first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText(text);
+    await expect(dialog.getByRole('link')).toHaveCount(0);
+    if (n === 72) await expect(dialog.getByLabel('Link details')).toHaveCount(0);
+    if (n === 73) await expect(dialog.getByLabel('Link details')).toContainText('%E2%80%AE');
+    await page.keyboard.press('Escape');
+  }
+  await expect(page.locator('script:not([src]), iframe, object, embed, [onerror], [onload], img[src*="attacker"], a[href^="javascript:"]')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned)).toBeUndefined();
+  expect(dialogs).toEqual([]);
+  expect(external).toEqual([]);
 });

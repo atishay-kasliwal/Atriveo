@@ -1164,6 +1164,60 @@ mod tests {
     }
 
     #[test]
+    fn forged_item_ids_and_selections_are_rejected() {
+        let good = "0123456789abcdef0123456789abcdef";
+        assert!(valid_item_id(good));
+        let long = format!("{good}0");
+        for forged in [
+            "",
+            "../../../../etc/passwd",
+            "0123456789ABCDEF0123456789ABCDEF",
+            &good[..31],
+            long.as_str(),
+            "0123456789abcdef0123456789abcde/",
+            "0123456789abcdef0123456789abcde\0",
+            "0123456789abcdef0123456789abcd\u{e9}",
+            "0123456789abcdef' OR '1'='1'--",
+        ] {
+            assert!(!valid_item_id(forged), "{forged:?}");
+        }
+        assert!(valid_ids(&[good.to_owned()]).is_ok());
+        assert!(valid_ids(&[]).is_err());
+        let too_many = vec![good.to_owned(); storage::history::MAX_BULK + 1];
+        assert!(valid_ids(&too_many).is_err());
+        assert!(valid_ids(&[good.to_owned(), "../x".to_owned()]).is_err());
+    }
+
+    #[test]
+    fn item_requests_cannot_carry_paths_or_extra_operations() {
+        for input in [
+            r#"{"protocolVersion":1,"id":"0123456789abcdef0123456789abcdef","path":"/x"}"#,
+            r#"{"protocolVersion":1,"id":0}"#,
+            r#"{"protocolVersion":1}"#,
+        ] {
+            assert!(
+                serde_json::from_str::<ItemRequest>(input).is_err(),
+                "{input}"
+            );
+        }
+        for input in [
+            r#"{"protocolVersion":1,"ids":[],"pinned":true,"delete":true}"#,
+            r#"{"protocolVersion":1,"ids":"0123456789abcdef0123456789abcdef"}"#,
+        ] {
+            assert!(
+                serde_json::from_str::<BulkRequest>(input).is_err(),
+                "{input}"
+            );
+        }
+        assert!(
+            serde_json::from_str::<ListHistoryRequest>(
+                r#"{"protocolVersion":1,"query":"x","sql":"DROP TABLE items"}"#
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
     fn base64_matches_the_standard_alphabet_and_padding() {
         assert_eq!(base64(b""), "");
         assert_eq!(base64(b"f"), "Zg==");
