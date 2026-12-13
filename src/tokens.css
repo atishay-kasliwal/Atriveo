@@ -6,7 +6,7 @@
   --surface-solid: #f4f1ed;
   --text: #29292c;
   --muted: #62636e;
-  --faint: #85848c;
+  --faint: #696870;
   --line: rgb(79 68 62 / .12);
   --edge: rgb(255 255 255 / .84);
   --input: rgb(255 255 255 / .68);
@@ -40,7 +40,7 @@ html[data-theme='dark'] {
   --surface-solid: #27272e;
   --text: #eeeaf0;
   --muted: #b0acb8;
-  --faint: #85818f;
+  --faint: #a8a4b2;
   --line: rgb(234 223 242 / .11);
   --edge: rgb(226 216 239 / .16);
   --input: rgb(255 255 255 / .043);

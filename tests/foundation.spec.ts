@@ -752,3 +752,37 @@ test('hostile HTML, scripts and links in clipboard items stay inert text', async
   expect(dialogs).toEqual([]);
   expect(external).toEqual([]);
 });
+
+test('right-to-left and very long clipboard text read correctly without breaking the layout', async ({ page }) => {
+  const id = (n: number) => n.toString(16).padStart(32, '0');
+  const arabic = 'ملاحظة اجتماع تجريبية';
+  const hebrew = 'הערה לדוגמה';
+  const unbroken = 'x'.repeat(4000);
+  await mockCapture(page, { captureEnabled: true, extraItems: [
+    { id: id(80), category: 'text', preview: arabic, formats: ['text/plain'], updatedAt: Date.now(), pinned: false },
+    { id: id(81), category: 'text', preview: hebrew, formats: ['text/plain'], updatedAt: Date.now(), pinned: false },
+    { id: id(82), category: 'text', preview: unbroken, formats: ['text/plain'], updatedAt: Date.now(), pinned: false },
+  ] });
+  await page.goto('/');
+  for (const n of [80, 81]) {
+    const card = page.locator(`[data-item-id="${id(n)}"]`);
+    expect(await card.locator('.card-content').evaluate((element) => getComputedStyle(element).direction)).toBe('rtl');
+    await card.click();
+    expect(await page.getByRole('dialog').locator('pre').evaluate((element) => getComputedStyle(element).direction)).toBe('rtl');
+    await page.keyboard.press('Escape');
+  }
+  // English interface text stays left to right.
+  expect(await page.locator(`[data-item-id="${id(1)}"] .card-content`).evaluate((element) => getComputedStyle(element).direction)).toBe('ltr');
+  // A 4,000-character word wraps inside its card and column.
+  const long = page.locator(`[data-item-id="${id(82)}"]`);
+  const column = await page.getByRole('region', { name: 'Text category' }).boundingBox();
+  const card = await long.boundingBox();
+  expect(card!.x + card!.width).toBeLessThanOrEqual(column!.x + column!.width + 1);
+  for (const part of ['.card-title', '.card-content']) {
+    const box = await long.locator(part).boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(card!.x + card!.width);
+  }
+  await long.click();
+  const text = await page.getByRole('dialog').locator('pre').evaluate((pre) => pre.scrollWidth <= pre.clientWidth + 1);
+  expect(text).toBe(true);
+});
