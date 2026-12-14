@@ -1173,9 +1173,10 @@ fn create_tray(app: &AppHandle) -> tauri::Result<()> {
 
 pub fn run() {
     tauri::Builder::default()
+        // macOS uses the builder's default, a per-user LaunchAgent (not the
+        // AppleScript mode, which would trigger an Automation prompt).
         .plugin(
             tauri_plugin_autostart::Builder::new()
-                .macos_launcher(tauri_plugin_autostart::MacosLauncher::LaunchAgent)
                 .args([AUTOSTART_ARG])
                 .build(),
         )
