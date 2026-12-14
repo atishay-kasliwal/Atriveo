@@ -1230,16 +1230,17 @@ pub fn run() {
             // macOS can always return through the Dock icon.
             app.manage(BackgroundAvailable(tray_ready || cfg!(target_os = "macos")));
 
+            let settings = app.state::<SettingsStore>().snapshot().0;
             // Re-register the saved summon shortcut. If another app took it
             // meanwhile, Settings shows it as inactive.
-            if let Some(text) = app.state::<SettingsStore>().snapshot().0.summon_shortcut {
+            if let Some(text) = settings.summon_shortcut.as_deref() {
                 use tauri_plugin_global_shortcut::GlobalShortcutExt;
-                let _ = app.global_shortcut().register(text.as_str());
+                let _ = app.global_shortcut().register(text);
             }
 
             // Started by the login item: stay in the background if possible.
-            let background = app.state::<BackgroundAvailable>().0
-                && app.state::<SettingsStore>().snapshot().0.keep_running_in_background;
+            let background =
+                app.state::<BackgroundAvailable>().0 && settings.keep_running_in_background;
             if !(background && std::env::args().any(|arg| arg == AUTOSTART_ARG)) {
                 show_main(app.handle());
             }
