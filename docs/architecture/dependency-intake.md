@@ -47,3 +47,17 @@ Recorded 2026-12-11 for the foundation slice only.
 - Release artifacts are built in CI from a tagged commit and get GitHub build-provenance attestations.
 - Updater keys stay separate from code-signing keys and from user data keys.
 
+## Shortcut and login-item plugins (#56, #67, #68)
+
+Recorded 2026-12-13.
+
+| Direct dependency | Version and release date | License | Why |
+|---|---|---|---|
+| `tauri-plugin-global-shortcut` | 2.4.1, 2026-10-10 | Apache-2.0 OR MIT | System-wide summon shortcut (macOS Carbon hot keys, Windows `RegisterHotKey`) through `global-hotkey` 0.8.0 |
+| `tauri-plugin-autostart` | 2.7.0, 2026-10-01 | Apache-2.0 OR MIT | Per-user login item through `auto-launch` 0.6.0: a LaunchAgent on macOS, the `Run` key on Windows |
+
+- **Version policy:** the newer 3.0 releases are alphas and are not used. `auto-launch` 0.6.1 (2026-12-04) is under 14 days old, so the lockfile pins 0.6.0 (2026-01-10). The newest of the 30 added packages is `tauri-plugin` 2.8.0 (2026-11-28, 14 days).
+- **Licenses:** all 30 added packages are on the allowlist (MIT, Apache-2.0, Apache-2.0 WITH LLVM-exception, Zlib alternatives). Linux-only packages (`x11rb`, `nix`, `rustix` and others) are in the lockfile but not in macOS or Windows builds.
+- **Renderer authority:** neither plugin's permissions are granted to the window. Both default permission sets are empty or unused, and `check-foundation-boundary.mjs` still requires the exact command list.
+- **Not used:** the AppleScript login-item mode, which would send Apple Events to System Events and trigger an Automation prompt.
+

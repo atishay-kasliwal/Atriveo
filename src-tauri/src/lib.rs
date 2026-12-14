@@ -3,6 +3,7 @@ pub mod decoder;
 mod files;
 mod lifecycle;
 mod settings;
+mod shortcut;
 mod status;
 pub mod storage;
 
@@ -964,8 +965,147 @@ fn save_settings(
     request: SaveSettingsRequest,
 ) -> Result<SettingsResponse, &'static str> {
     status::authorize(window.label(), request.protocol_version)?;
-    Ok(store.update(request.settings)?.into())
+    let mut next = request.settings;
+    // The shortcut changes only through `summon_shortcut`, which registers it.
+    next.summon_shortcut = store.snapshot().0.summon_shortcut;
+    Ok(store.update(next)?.into())
 }
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct SummonShortcutRequest {
+    protocol_version: u16,
+    /// True to change the shortcut to `shortcut` (`None` turns it off).
+    change: bool,
+    shortcut: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SummonShortcutResponse {
+    protocol_version: u16,
+    shortcut: Option<String>,
+    /// Registered with the OS right now.
+    active: bool,
+    /// Why the requested change wasn't made, if it wasn't.
+    problem: Option<&'static str>,
+}
+
+/// Read, set or turn off the global summon shortcut (#56).
+#[tauri::command]
+fn summon_shortcut(
+    window: tauri::WebviewWindow,
+    app: AppHandle,
+    store: State<'_, SettingsStore>,
+    request: SummonShortcutRequest,
+) -> Result<SummonShortcutResponse, &'static str> {
+    use tauri_plugin_global_shortcut::GlobalShortcutExt;
+    status::authorize(window.label(), request.protocol_version)?;
+    let shortcuts = app.global_shortcut();
+    let current = store.snapshot().0.summon_shortcut;
+    let respond = |shortcut: Option<String>, problem| {
+        let active = shortcut
+            .as_deref()
+            .is_some_and(|text| shortcuts.is_registered(text));
+        SummonShortcutResponse {
+            protocol_version: status::PROTOCOL_VERSION,
+            shortcut,
+            active,
+            problem,
+        }
+    };
+    if !request.change {
+        return Ok(respond(current, None));
+    }
+    let next = match request.shortcut.as_deref().map(shortcut::canonical) {
+        None => None,
+        Some(Ok(text)) => Some(text),
+        Some(Err(error)) => {
+            let problem = match error {
+                shortcut::ShortcutError::Invalid => "invalid",
+                shortcut::ShortcutError::NeedsModifier => "needsModifier",
+                shortcut::ShortcutError::Reserved => "reserved",
+            };
+            return Ok(respond(current, Some(problem)));
+        }
+    };
+    if next == current && next.as_deref().is_none_or(|t| shortcuts.is_registered(t)) {
+        return Ok(respond(current, None));
+    }
+    // Register the new one first so a taken shortcut leaves the old in place.
+    if let Some(text) = next.as_deref()
+        && shortcuts.register(text).is_err()
+    {
+        return Ok(respond(current, Some("inUse")));
+    }
+    if let Some(old) = current.as_deref()
+        && Some(old) != next.as_deref()
+    {
+        let _ = shortcuts.unregister(old);
+    }
+    let mut settings = store.snapshot().0;
+    settings.summon_shortcut = next.clone();
+    store.update(settings)?;
+    Ok(respond(next, None))
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct LaunchAtLoginRequest {
+    protocol_version: u16,
+    /// Set to turn opening at login on or off; omit to read the state.
+    enabled: Option<bool>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct LaunchAtLoginResponse {
+    protocol_version: u16,
+    enabled: bool,
+    /// False when the OS refused or the state couldn't be read.
+    available: bool,
+}
+
+/// Open Atriveo at login, in the background (#67, #68). The OS holds the
+/// setting (a per-user LaunchAgent on macOS, the per-user Run key on
+/// Windows); no administrator rights are needed.
+#[tauri::command]
+fn launch_at_login(
+    window: tauri::WebviewWindow,
+    app: AppHandle,
+    request: LaunchAtLoginRequest,
+) -> Result<LaunchAtLoginResponse, &'static str> {
+    use tauri_plugin_autostart::ManagerExt;
+    status::authorize(window.label(), request.protocol_version)?;
+    let manager = app.autolaunch();
+    let changed = match request.enabled {
+        Some(true) => manager.enable().is_ok(),
+        Some(false) => manager.disable().is_ok(),
+        None => true,
+    };
+    let state = manager.is_enabled();
+    Ok(LaunchAtLoginResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        enabled: *state.as_ref().unwrap_or(&false),
+        available: changed && state.is_ok(),
+    })
+}
+
+/// Bring the window forward, or hide it if it is already in front.
+fn toggle_main(app: &AppHandle) {
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let in_front = window.is_visible().unwrap_or(false) && window.is_focused().unwrap_or(false);
+    if in_front && app.try_state::<BackgroundAvailable>().is_some_and(|s| s.0) {
+        let _ = window.hide();
+    } else {
+        show_main(app);
+    }
+}
+
+/// Argument the login item passes, so Atriveo starts in the background.
+const AUTOSTART_ARG: &str = "--autostart";
 
 /// Whether closing the window can safely hide it: there must be a way back.
 struct BackgroundAvailable(bool);
@@ -1033,6 +1173,22 @@ fn create_tray(app: &AppHandle) -> tauri::Result<()> {
 
 pub fn run() {
     tauri::Builder::default()
+        // macOS uses the builder's default, a per-user LaunchAgent (not the
+        // AppleScript mode, which would trigger an Automation prompt).
+        .plugin(
+            tauri_plugin_autostart::Builder::new()
+                .args([AUTOSTART_ARG])
+                .build(),
+        )
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _shortcut, event| {
+                    if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        toggle_main(app);
+                    }
+                })
+                .build(),
+        )
         .setup(|app| {
             let data_dir = app
                 .path()
@@ -1075,7 +1231,20 @@ pub fn run() {
             // macOS can always return through the Dock icon.
             app.manage(BackgroundAvailable(tray_ready || cfg!(target_os = "macos")));
 
-            show_main(app.handle());
+            let settings = app.state::<SettingsStore>().snapshot().0;
+            // Re-register the saved summon shortcut. If another app took it
+            // meanwhile, Settings shows it as inactive.
+            if let Some(text) = settings.summon_shortcut.as_deref() {
+                use tauri_plugin_global_shortcut::GlobalShortcutExt;
+                let _ = app.global_shortcut().register(text);
+            }
+
+            // Started by the login item: stay in the background if possible.
+            let background =
+                app.state::<BackgroundAvailable>().0 && settings.keep_running_in_background;
+            if !(background && std::env::args().any(|arg| arg == AUTOSTART_ARG)) {
+                show_main(app.handle());
+            }
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -1126,7 +1295,9 @@ pub fn run() {
             undo_delete,
             pin_items,
             collections,
-            set_in_collection
+            set_in_collection,
+            summon_shortcut,
+            launch_at_login
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")
@@ -1236,6 +1407,6 @@ mod tests {
         .unwrap();
         assert_eq!(value["storage"], "firstRun");
         assert_eq!(value.as_object().unwrap().len(), 3);
-        assert_eq!(value["settings"].as_object().unwrap().len(), 6);
+        assert_eq!(value["settings"].as_object().unwrap().len(), 7);
     }
 }

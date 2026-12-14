@@ -42,6 +42,10 @@ pub struct Settings {
     /// Named layouts the user saved (#51), at most [`MAX_PRESETS`].
     #[serde(default)]
     pub layout_presets: Vec<LayoutPreset>,
+    /// Global shortcut that brings Atriveo forward (#56), stored in canonical
+    /// form. Off (`None`) until the user picks one.
+    #[serde(default)]
+    pub summon_shortcut: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -64,6 +68,7 @@ impl Default for Settings {
             capture_enabled: false,
             column_widths: std::collections::BTreeMap::new(),
             layout_presets: Vec::new(),
+            summon_shortcut: None,
         }
     }
 }
@@ -71,6 +76,11 @@ impl Default for Settings {
 impl Settings {
     pub fn validate(&self) -> Result<(), &'static str> {
         validate_layout(&self.expanded_categories, &self.column_widths)?;
+        if let Some(shortcut) = &self.summon_shortcut
+            && crate::shortcut::canonical(shortcut).as_deref() != Ok(shortcut.as_str())
+        {
+            return Err("invalid shortcut");
+        }
         if self.layout_presets.len() > MAX_PRESETS {
             return Err("too many layouts");
         }
@@ -130,6 +140,8 @@ struct SettingsFile {
     column_widths: std::collections::BTreeMap<String, u16>,
     #[serde(default)]
     layout_presets: Vec<LayoutPreset>,
+    #[serde(default)]
+    summon_shortcut: Option<String>,
 }
 
 /// Content-free description of where preferences stand. Never includes a path.
@@ -232,6 +244,7 @@ fn parse(bytes: &[u8]) -> Option<Settings> {
         capture_enabled: file.capture_enabled,
         column_widths: file.column_widths,
         layout_presets: file.layout_presets,
+        summon_shortcut: file.summon_shortcut,
     };
     settings.validate().ok()?;
     Some(settings)
@@ -265,6 +278,7 @@ pub fn save(dir: &Path, settings: &Settings) -> std::io::Result<()> {
         capture_enabled: settings.capture_enabled,
         column_widths: settings.column_widths.clone(),
         layout_presets: settings.layout_presets.clone(),
+        summon_shortcut: settings.summon_shortcut.clone(),
     };
     let bytes = serde_json::to_vec_pretty(&file).map_err(std::io::Error::other)?;
     let temporary = dir.join(format!("{SETTINGS_FILE}.tmp"));
@@ -309,6 +323,7 @@ mod tests {
             capture_enabled: true,
             column_widths: [("text".to_string(), 320u16)].into_iter().collect(),
             layout_presets: Vec::new(),
+            summon_shortcut: Some("shift+alt+KeyK".into()),
         }
     }
 

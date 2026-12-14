@@ -29,6 +29,8 @@ fn main() {
             "pin_items",
             "collections",
             "set_in_collection",
+            "summon_shortcut",
+            "launch_at_login",
         ]),
     ))
     .expect("unable to validate the Atriveo desktop configuration");

@@ -3,7 +3,7 @@ import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monito
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
 import { formats as colorFormats, parseColor } from './colors';
 import { detectLanguage, lineCount, linkDetails } from './content';
-import { createCollection, deleteCollection, listCollections, setInCollection, type Collection, deleteItems, pinItems, undoDelete, editItemText, itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings, type LayoutPreset } from './foundation';
+import { createCollection, deleteCollection, listCollections, setInCollection, type Collection, deleteItems, pinItems, undoDelete, editItemText, itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings, type LayoutPreset, summonShortcut, launchAtLogin, shortcutFromEvent, shortcutLabel, type ShortcutState, type ShortcutProblem } from './foundation';
 
 const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
   off: 'Capture off',
@@ -110,6 +110,13 @@ function ItemCard({ item, onOpen, compact = false, selected }: { item: Workspace
   );
 }
 
+const SHORTCUT_PROBLEMS: Record<ShortcutProblem, (mac: boolean) => string> = {
+  invalid: () => 'That key can’t be used. Try a letter, number or function key.',
+  needsModifier: (mac) => `Add ${mac ? '⌘, Control or Option' : 'Ctrl, Alt or Windows'} so the shortcut doesn’t get in the way of typing.`,
+  reserved: () => 'Your system or most apps already use that shortcut. Try another.',
+  inUse: () => 'Another app is already using that shortcut. Try another.',
+};
+
 function App() {
   const [items, setItems] = useState<readonly WorkspaceItem[]>([]);
   const [expanded, setExpanded] = useState<readonly CategoryId[]>(['text', 'code', 'links', 'images']);
@@ -122,6 +129,10 @@ function App() {
   const [status, setStatus] = useState<FoundationStatus | null>(null);
   const [statusFailed, setStatusFailed] = useState(false);
   const [keepRunning, setKeepRunning] = useState(true);
+  const [summon, setSummon] = useState<string | null>(null);
+  const [shortcut, setShortcut] = useState<ShortcutState | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [login, setLogin] = useState<{ enabled: boolean; available: boolean } | null>(null);
   const [storage, setStorage] = useState<SettingsStorage>('browser');
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const lastSaved = useRef('');
@@ -187,6 +198,7 @@ function App() {
       setCaptureEnabled(settings.captureEnabled);
       setWidths(settings.columnWidths);
       setPresets(settings.layoutPresets);
+      setSummon(settings.summonShortcut);
       setStorage(result.storage);
       lastSaved.current = JSON.stringify(settings);
       setSettingsLoaded(true);
@@ -197,12 +209,12 @@ function App() {
   }, []);
   useEffect(() => {
     if (!settingsLoaded) return;
-    const next: WorkspaceSettings = { appearance, expandedCategories: expanded, keepRunningInBackground: keepRunning, captureEnabled, columnWidths: widths, layoutPresets: presets };
+    const next: WorkspaceSettings = { appearance, expandedCategories: expanded, keepRunningInBackground: keepRunning, captureEnabled, columnWidths: widths, layoutPresets: presets, summonShortcut: summon };
     const key = JSON.stringify(next);
     if (key === lastSaved.current) return;
     lastSaved.current = key;
     saveSettings(next).then((result) => setStorage(result.storage)).catch(() => setStorage('unavailable'));
-  }, [settingsLoaded, appearance, expanded, keepRunning, captureEnabled, widths, presets]);
+  }, [settingsLoaded, appearance, expanded, keepRunning, captureEnabled, widths, presets, summon]);
   // Capture status: poll once a second in the desktop app (content-free).
   useEffect(() => {
     let active = true;
@@ -249,8 +261,25 @@ function App() {
     let active = true;
     listExclusions().then((value) => { if (active) setExclusions(value); }).catch(() => { if (active) setExclusions(null); });
     readRetention().then((value) => { if (active) setRetention(value); }).catch(() => { if (active) setRetention(null); });
-    return () => { active = false; };
+    summonShortcut().then((value) => { if (active) setShortcut(value); }).catch(() => { if (active) setShortcut(null); });
+    launchAtLogin().then((value) => { if (active) setLogin(value); }).catch(() => { if (active) setLogin(null); });
+    return () => { active = false; setRecording(false); };
   }, [settingsOpen, desktopHistory]);
+  function changeShortcut(next: string | null) {
+    setRecording(false);
+    summonShortcut({ shortcut: next }).then((value) => { setShortcut(value); setSummon(value.shortcut); }).catch(() => setNotice('The shortcut could not be changed.'));
+  }
+  function recordShortcut(event: ReactKeyboardEvent) {
+    if (!recording) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === 'Escape') { setRecording(false); return; }
+    const next = shortcutFromEvent(event);
+    if (next) changeShortcut(next);
+  }
+  function toggleLogin(enabled: boolean) {
+    launchAtLogin(enabled).then(setLogin).catch(() => setLogin({ enabled: !enabled, available: false }));
+  }
   useEffect(() => { setDraft(null); }, [selected?.id]);
   function saveDraft() {
     if (!selected || draft === null) return;
@@ -596,6 +625,9 @@ function App() {
           (event.currentTarget.parentElement?.children[next] as HTMLButtonElement | undefined)?.focus();
         }}><Icon size={20} strokeWidth={1.5} /><span>{value.slice(0, 1).toUpperCase() + value.slice(1)}</span></button>; })}</div></section>
         <section className="settings-section shortcut-section"><div><h3>Find your way</h3><p>Search while the workspace is focused.</p></div><kbd>{modifier === '⌘' ? <Command size={12} /> : 'Ctrl'} K</kbd></section>
+        {desktopHistory && shortcut && <section className="settings-section summon-section" aria-label="Open Atriveo from anywhere"><div><h3>Open Atriveo from anywhere</h3><p id="summon-hint">{recording ? 'Press the keys you want, or Escape to cancel.' : shortcut.shortcut ? (shortcut.active ? 'Press it in any app to bring Atriveo forward, and again to hide it.' : 'Another app is using this shortcut right now, so it isn’t working.') : 'Choose a shortcut to bring Atriveo forward from any app.'}</p>{shortcut.problem && <p className="connection-note" role="alert">{SHORTCUT_PROBLEMS[shortcut.problem](status?.platform === 'macos')}</p>}</div>
+          <div className="summon-actions"><button type="button" className="subtle-button" aria-describedby="summon-hint" aria-pressed={recording} onClick={() => setRecording(!recording)} onKeyDown={recordShortcut}>{recording ? 'Press keys…' : shortcut.shortcut ? shortcutLabel(shortcut.shortcut, status?.platform === 'macos') : 'Choose shortcut'}</button>{shortcut.shortcut && !recording && <button type="button" className="subtle-button" onClick={() => changeShortcut(null)}>Turn off</button>}</div></section>}
+        {desktopHistory && login && <section className="settings-section background-section" aria-label="Open at login"><div><h3>Open at login</h3><p id="login-hint">{login.available ? (keepRunning ? `Atriveo starts quietly in the ${status?.platform === 'macos' ? 'menu bar' : 'system tray'} when you log in.` : 'Atriveo opens when you log in.') : 'Your system didn’t allow this change.'}</p></div><label className="switch"><input type="checkbox" role="switch" checked={login.enabled} aria-describedby="login-hint" onChange={(event) => toggleLogin(event.target.checked)} /><span aria-hidden="true" /><span className="sr-only">Open Atriveo at login</span></label></section>}
         {settingsLoaded && <section className="settings-section background-section"><div><h3>When the window closes</h3><p id="keep-running-hint">{status?.platform === 'macos' ? 'Atriveo stays in the menu bar and Dock. Quit from the menu bar icon or with ⌘ Q.' : 'Atriveo stays in the system tray. Quit from the tray icon menu.'}</p></div><label className="switch"><input type="checkbox" role="switch" checked={keepRunning} aria-describedby="keep-running-hint" onChange={(event) => setKeepRunning(event.target.checked)} /><span aria-hidden="true" /><span className="sr-only">Keep Atriveo running in the background</span></label></section>}
         {history && (() => {
           const recoverable = history.health === 'keysMissing' || history.health === 'damaged';

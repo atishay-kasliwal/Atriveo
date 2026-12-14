@@ -33,6 +33,8 @@
     "allow-undo-delete",
     "allow-pin-items",
     "allow-collections",
-    "allow-set-in-collection"
+    "allow-set-in-collection",
+    "allow-summon-shortcut",
+    "allow-launch-at-login"
   ]
 }
