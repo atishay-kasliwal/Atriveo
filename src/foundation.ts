@@ -46,6 +46,8 @@ export interface WorkspaceSettings {
   columnWidths: Partial<Record<CategoryId, number>>;
   /** Saved named layouts (at most 10). */
   layoutPresets: LayoutPreset[];
+  /** Global shortcut that brings Atriveo forward, or null when off. Changed only through `summonShortcut`. */
+  summonShortcut: string | null;
 }
 
 export interface LayoutPreset {
@@ -64,13 +66,54 @@ export interface SettingsResult {
 
 const STORAGE_STATES: readonly string[] = ['saved', 'firstRun', 'recovered', 'unavailable'];
 
+const validShortcut = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 64 && /^[A-Za-z0-9+]+$/.test(value);
+
+export type ShortcutProblem = 'invalid' | 'needsModifier' | 'reserved' | 'inUse';
+export interface ShortcutState { shortcut: string | null; active: boolean; problem: ShortcutProblem | null }
+
+/** Read the summon shortcut, or change it (`null` turns it off). */
+export async function summonShortcut(change?: { shortcut: string | null }): Promise<ShortcutState> {
+  const result = await invoke<unknown>('summon_shortcut', { request: { protocolVersion: 1, change: change !== undefined, shortcut: change?.shortcut ?? null } });
+  const { protocolVersion, shortcut, active, problem } = (result ?? {}) as Record<string, unknown>;
+  const problems: readonly unknown[] = ['invalid', 'needsModifier', 'reserved', 'inUse'];
+  if (protocolVersion !== 1 || (shortcut !== null && !validShortcut(shortcut)) || typeof active !== 'boolean' || (problem !== null && !problems.includes(problem))) throw new Error('Shortcut could not be verified.');
+  return { shortcut: shortcut as string | null, active, problem: problem as ShortcutProblem | null };
+}
+
+/** Read whether Atriveo opens at login, or turn it on or off. */
+export async function launchAtLogin(enabled?: boolean): Promise<{ enabled: boolean; available: boolean }> {
+  const result = await invoke<unknown>('launch_at_login', { request: { protocolVersion: 1, enabled: enabled ?? null } });
+  const { protocolVersion, enabled: on, available } = (result ?? {}) as Record<string, unknown>;
+  if (protocolVersion !== 1 || typeof on !== 'boolean' || typeof available !== 'boolean') throw new Error('Login setting could not be verified.');
+  return { enabled: on, available };
+}
+
+const MODIFIER_CODES = ['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight', 'OSLeft', 'OSRight'];
+
+/** Shortcut text for a key press, or null while only modifiers are held. */
+export function shortcutFromEvent(event: { code: string; shiftKey: boolean; ctrlKey: boolean; altKey: boolean; metaKey: boolean }): string | null {
+  if (!event.code || MODIFIER_CODES.includes(event.code)) return null;
+  const parts = [event.shiftKey && 'Shift', event.ctrlKey && 'Control', event.altKey && 'Alt', event.metaKey && 'Super'].filter(Boolean);
+  return [...parts, event.code].join('+');
+}
+
+/** Readable shortcut, for example `shift+super+KeyK` → `⇧⌘K` on macOS or `Shift+Win+K` on Windows. */
+export function shortcutLabel(shortcut: string, mac: boolean): string {
+  const names: Record<string, [string, string]> = { shift: ['⇧', 'Shift'], control: ['⌃', 'Ctrl'], alt: ['⌥', 'Alt'], super: ['⌘', 'Win'] };
+  const parts = shortcut.split('+');
+  const key = (parts.pop() ?? '').replace(/^Key|^Digit/, '').replace(/^Arrow/, '');
+  const mods = parts.map((part) => names[part.toLowerCase()]?.[mac ? 0 : 1] ?? part);
+  return mac ? `${mods.join('')}${key}` : [...mods, key].join('+');
+}
+
 function verifySettings(result: unknown): SettingsResult {
   const fail = () => { throw new Error('Workspace settings could not be verified.'); };
   if (typeof result !== 'object' || result === null) return fail();
   const { protocolVersion, settings, storage } = result as Record<string, unknown>;
   if (protocolVersion !== 1 || typeof storage !== 'string' || !STORAGE_STATES.includes(storage)) return fail();
   if (typeof settings !== 'object' || settings === null) return fail();
-  const { appearance, expandedCategories, keepRunningInBackground, captureEnabled, columnWidths, layoutPresets } = settings as Record<string, unknown>;
+  const { appearance, expandedCategories, keepRunningInBackground, captureEnabled, columnWidths, layoutPresets, summonShortcut } = settings as Record<string, unknown>;
+  if (summonShortcut !== undefined && summonShortcut !== null && !validShortcut(summonShortcut)) return fail();
   const presets = (layoutPresets ?? []) as unknown[];
   const validWidths = (value: unknown) => typeof value === 'object' && value !== null && Object.entries(value).every(([key, width]) => (CATEGORY_IDS as readonly string[]).includes(key) && typeof width === 'number' && width >= 200 && width <= 800);
   if (!Array.isArray(presets) || presets.length > 10 || !presets.every((preset) => {
@@ -85,7 +128,7 @@ function verifySettings(result: unknown): SettingsResult {
   const categories = expandedCategories as unknown[];
   if (!categories.every((id, index) => (CATEGORY_IDS as readonly unknown[]).includes(id) && categories.indexOf(id) === index)) return fail();
   return {
-    settings: { appearance: appearance as Appearance, expandedCategories: categories as CategoryId[], keepRunningInBackground, captureEnabled, columnWidths: widths as Partial<Record<CategoryId, number>>, layoutPresets: (presets as LayoutPreset[]).map((preset) => ({ ...preset, columnWidths: preset.columnWidths ?? {} })) },
+    settings: { appearance: appearance as Appearance, expandedCategories: categories as CategoryId[], keepRunningInBackground, captureEnabled, columnWidths: widths as Partial<Record<CategoryId, number>>, layoutPresets: (presets as LayoutPreset[]).map((preset) => ({ ...preset, columnWidths: preset.columnWidths ?? {} })), summonShortcut: (summonShortcut as string | null | undefined) ?? null },
     storage: storage as SettingsStorage,
   };
 }

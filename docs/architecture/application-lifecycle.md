@@ -47,9 +47,25 @@ The webview never receives a filesystem path. The `read_settings` and `save_sett
 | Crash | The OS releases the lock. Settings writes are atomic, so a crash leaves either the old or the new file | Same |
 | First run offline | No network requests. The CSP blocks external connections | Same |
 
+## Summon shortcut and open at login (#56, #67, #68)
+
+Both are off until you turn them on in Settings.
+
+| Behavior | macOS | Windows |
+|---|---|---|
+| Summon shortcut | **Choose shortcut**, then press the keys. It must include ⌘, Control or Option. Pressing it in any app brings Atriveo forward; pressing it again while Atriveo is in front hides it | Same, with Ctrl, Alt or Windows |
+| Refused shortcuts | Shift alone or no modifier (would swallow typing); ⌘C/V/X/Z/A/F/N/O/P/Q/S/W/Tab; ⌘Space and ⌃Space (Spotlight, input sources). The reason is shown | Ctrl+C/V/X/Z/A/F/N/O/P/Q/S/W/Tab; Alt+Tab, Alt+F4, Ctrl+Alt+Delete; Win+V (clipboard history), Win+L, Win+D |
+| Shortcut taken by another app | Registration fails; the old shortcut stays and Settings says "Another app is already using that shortcut" | Same |
+| After restart | The saved shortcut is registered again. If another app took it meanwhile, Settings says it isn't working | Same |
+| Open at login | A per-user LaunchAgent in `~/Library/LaunchAgents` starts Atriveo with `--autostart`. No administrator rights | A per-user `Run` registry value starts Atriveo with `--autostart`. No elevation |
+| Started at login | Starts in the menu bar without showing the window, when "When the window closes" keeps Atriveo running; otherwise the window opens | Starts in the system tray without showing the window, under the same condition |
+| Turning it off | Removes the LaunchAgent. The OS holds this setting, so it survives reinstalls until turned off | Removes the registry value |
+
+The shortcut is stored in `settings.json` in canonical form (for example `shift+alt+KeyK`). It changes only through its own command, which registers it with the OS first; ordinary settings saves keep the stored value. Neither plugin grants the UI any permission: the window can only call Atriveo's own `summon_shortcut` and `launch_at_login` commands.
+
 ## Not in this slice
 
-- Start at login (opt-in) and the global summon shortcut. Both need plugin dependencies that have not been reviewed yet.
+- Remapping in-app shortcuts (search, copy, pause) and conflict detection beyond registration failure (#56).
 - Bringing the first instance forward on Windows when a second copy launches.
 - Screen-lock and sleep behavior, which matters once capture and keys exist (#35+).
 

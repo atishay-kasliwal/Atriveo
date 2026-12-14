@@ -222,3 +222,5 @@ kbd { display: inline-flex; align-items: center; justify-content: center; gap: 3
 .context-menu button { text-align: left; padding: 6px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--text); font-size: 12px; }
 .context-menu button:hover, .context-menu button:focus-visible { background: var(--hover); outline: none; }
 .context-menu button.danger { color: var(--warning); }
+.summon-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.summon-section { display: flex; align-items: center; justify-content: space-between; gap: 18px; }

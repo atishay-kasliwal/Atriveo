@@ -127,7 +127,7 @@ test('restores saved layout and appearance, and saves changes through the core',
   await page.getByRole('button', { name: 'Minimize Colors category' }).click();
   await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
   await page.getByRole('switch', { name: 'Keep Atriveo running in the background' }).uncheck();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __savedSettings: unknown[] }).__savedSettings.at(-1))).toEqual({ appearance: 'dark', expandedCategories: ['text'], keepRunningInBackground: false, captureEnabled: false, columnWidths: {}, layoutPresets: [] });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __savedSettings: unknown[] }).__savedSettings.at(-1))).toEqual({ appearance: 'dark', expandedCategories: ['text'], keepRunningInBackground: false, captureEnabled: false, columnWidths: {}, layoutPresets: [], summonShortcut: null });
   await expect(page.getByRole('dialog')).toContainText('saved on this device');
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
 });
@@ -233,6 +233,8 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
     let privateItems: { id: string; category: string; preview: string | null; formats: string[]; updatedAt: number }[] = [];
     let retention = { maxDays: 90, maxItems: 5000, maxBytes: 2147483648 };
     let collections: { id: string; name: string; members: string[] }[] = [];
+    let summon: string | null = null;
+    let login = false;
     const settings = { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true, captureEnabled: options.captureEnabled };
     const status = { protocolVersion: 1, mode: 'foundation', clipboardAccess: false, persistentPayloads: false, externalProcessing: false, appVersion: '0.1.0', platform: 'macos' };
     (window as unknown as { __capture: () => void }).__capture = () => {
@@ -331,6 +333,20 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
         return options.previews === false
           ? { protocolVersion: 1, pngBase64: null, reason: 'unavailableOnPlatform' }
           : { protocolVersion: 1, pngBase64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', reason: null };
+      }
+      if (command === 'summon_shortcut') {
+        if (request.change) {
+          calls.push([command, request.shortcut]);
+          const text = request.shortcut as string | null;
+          if (text === 'Super+KeyC') return { protocolVersion: 1, shortcut: summon, active: summon !== null, problem: 'reserved' };
+          if (text === 'Shift+KeyJ') return { protocolVersion: 1, shortcut: summon, active: summon !== null, problem: 'needsModifier' };
+          summon = text === null ? null : text.toLowerCase().replace('keyk', 'KeyK');
+        }
+        return { protocolVersion: 1, shortcut: summon, active: summon !== null, problem: null };
+      }
+      if (command === 'launch_at_login') {
+        if (typeof request.enabled === 'boolean') { calls.push([command, request.enabled]); login = request.enabled; }
+        return { protocolVersion: 1, enabled: login, available: true };
       }
       if (command === 'list_private') return { protocolVersion: 1, items: privateItems };
       if (command === 'read_private_text') return { protocolVersion: 1, text: privateItems.find((item) => item.id === request.id)?.preview ?? null, truncated: false };
@@ -785,4 +801,39 @@ test('right-to-left and very long clipboard text read correctly without breaking
   await long.click();
   const text = await page.getByRole('dialog').locator('pre').evaluate((pre) => pre.scrollWidth <= pre.clientWidth + 1);
   expect(text).toBe(true);
+});
+
+test('a global shortcut can be chosen, refused with a reason, turned off, and Atriveo can open at login', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  const section = page.getByRole('region', { name: 'Open Atriveo from anywhere' });
+  await expect(section).toContainText('Choose a shortcut');
+  await section.getByRole('button', { name: 'Choose shortcut' }).click();
+  await expect(section).toContainText('Press the keys you want');
+  await page.keyboard.press('Shift+KeyJ');
+  await expect(section.getByRole('alert')).toContainText('Add ⌘, Control or Option');
+  await section.getByRole('button', { name: 'Choose shortcut' }).click();
+  await page.keyboard.press('Meta+KeyC');
+  await expect(section.getByRole('alert')).toContainText('already use that shortcut');
+  await section.getByRole('button', { name: 'Choose shortcut' }).click();
+  await page.keyboard.press('Shift+Alt+KeyK');
+  await expect(section.getByRole('button', { name: '⇧⌥K' })).toBeVisible();
+  await expect(section).toContainText('Press it in any app');
+  await expect(section.getByRole('alert')).toHaveCount(0);
+  // Escape cancels recording without changing the shortcut or closing settings.
+  await section.getByRole('button', { name: '⇧⌥K' }).click();
+  await page.keyboard.press('Escape');
+  await expect(section.getByRole('button', { name: '⇧⌥K' })).toBeVisible();
+  await section.getByRole('button', { name: 'Turn off' }).click();
+  await expect(section.getByRole('button', { name: 'Choose shortcut' })).toBeVisible();
+  expect(await calls(page)).toEqual(expect.arrayContaining([
+    ['summon_shortcut', 'Shift+KeyJ'], ['summon_shortcut', 'Super+KeyC'], ['summon_shortcut', 'Shift+Alt+KeyK'], ['summon_shortcut', null],
+  ]));
+
+  const login = page.getByRole('region', { name: 'Open at login' });
+  await expect(login).toContainText('starts quietly in the menu bar');
+  await login.getByRole('switch', { name: 'Open Atriveo at login' }).check();
+  await expect(login.getByRole('switch', { name: 'Open Atriveo at login' })).toBeChecked();
+  expect(await calls(page)).toContainEqual(['launch_at_login', true]);
 });
