@@ -75,14 +75,15 @@ The owner rejected the generated hardware scenes and all three generated art dir
 ```mermaid
 flowchart LR
     A[Read product purpose and development status] --> B[Inspect actual light or dark browser-preview capture]
-    B --> C[Read copy, find and reuse workflow]
-    C --> D[Try local search over bundled sample entries]
+    A -->|Try sample search| D[Try local search over bundled sample entries]
+    B --> D
     D --> E{Matching examples?}
     E -->|Yes| F[Show matching static samples and count]
     E -->|No| G[Show empty state and clear/search suggestions]
-    F --> H[Inspect real dock detail and privacy principles]
-    G --> H
+    F --> C[Read copy, find and reuse workflow]
+    G --> C
+    C --> H[Inspect real dock detail and privacy principles]
     H --> I[Roadmap, issue or pull request guidance]
 ```
 
-Sample search is a website-only explanatory feature. It reads no clipboard, makes no external request, persists no query and adds no analytics event. Queries are bounded to 200 characters, matched as plain text and never injected into HTML. Without JavaScript all six sample entries remain visible and the input is disabled. Captures retain development/clipboard-off indicators; synthetic browser-preview evidence is not a native-platform or release-readiness claim. The owner-authorized PR/review/protected-release flow stays unchanged.
+Visitors can jump straight to the sample search from the introduction or scroll past the preview to reach it. The workflow explanation follows the examples. Sample search is a website-only explanatory feature. It reads no clipboard, makes no external request, persists no query and adds no analytics event. Queries are bounded to 200 characters, matched as plain text and never injected into HTML. Without JavaScript all six sample entries remain visible and the input is disabled. Captures retain development/clipboard-off indicators; synthetic browser-preview evidence is not a native-platform or release-readiness claim. The owner-authorized PR/review/protected-release flow stays unchanged.
