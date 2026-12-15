@@ -111,4 +111,4 @@ Lead with the actual workspace and a short invitation to try the bundled search.
 
 ### Brighter homepage styling
 
-Give the browser preview a dark plum frame and bring it closer to both edges of the page. Use violet for actions, a lilac background for sample search, and a warm background for the dock section. Keep legal and policy text in a narrower reading column. Retain real screenshots and compact heading sizes.
+Give the browser preview a dark teal frame and bring it closer to both edges of the page. Use deep teal for actions, a peach masthead, a pale mint background for sample search, and a warm background for the dock section. Keep legal and policy text in a narrower reading column. Retain real screenshots and compact heading sizes.
