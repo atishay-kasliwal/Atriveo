@@ -32,7 +32,7 @@ export function initializeWebsite() {
     if (study) {
       study.dataset.mode = theme;
       const fullStudy = study.querySelector(".study-full-link");
-      if (fullStudy) fullStudy.href = `/images/${theme === "dark" ? "smoked" : "pearl"}-study.svg`;
+      if (fullStudy) fullStudy.href = (theme === "dark" ? study.dataset.darkImage : study.dataset.lightImage) ?? fullStudy.href;
     }
     document.querySelectorAll('[data-study-theme]').forEach((control) => control.setAttribute('aria-pressed', String(control.dataset.studyTheme === theme)));
     document.querySelectorAll('.study-image').forEach((image) => image.setAttribute('aria-hidden', String(!image.classList.contains(`study-${theme}`))));
@@ -53,35 +53,39 @@ export function initializeWebsite() {
     });
   }
 
-  for (const explorer of document.querySelectorAll('[data-category-explorer]')) {
-    const tabs = [...explorer.querySelectorAll('[data-category-tab]')];
-    const panels = [...explorer.querySelectorAll('[data-category-panel]')];
-    function selectCategory(tab, moveFocus = false) {
-      const selected = tab.dataset.categoryTab;
-      for (const candidate of tabs) {
-        const active = candidate === tab;
-        candidate.setAttribute('aria-selected', String(active));
-        candidate.tabIndex = active ? 0 : -1;
+  for (const collection of document.querySelectorAll('[data-sample-search]')) {
+    const input = collection.querySelector('[data-sample-query]');
+    const clear = collection.querySelector('[data-clear-samples]');
+    const count = collection.querySelector('[data-sample-count]');
+    const empty = collection.querySelector('[data-sample-empty]');
+    const items = [...collection.querySelectorAll('[data-sample-item]')];
+    if (!(input instanceof HTMLInputElement)) continue;
+    input.disabled = false;
+    function filterSamples() {
+      const query = input.value.slice(0, 200).trim().toLocaleLowerCase();
+      const words = query.split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const item of items) {
+        const match = words.every((word) => (item.dataset.searchTokens ?? '').includes(word));
+        item.hidden = !match;
+        if (match) visible++;
       }
-      for (const panel of panels) {
-        panel.hidden = panel.dataset.categoryPanel !== selected;
-        if (!panel.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) panel.animate([{ opacity: 0.6, translate: '0 4px' }, { opacity: 1, translate: '0 0' }], { duration: 180, easing: 'ease-out' });
-      }
-      if (moveFocus) { tab.focus(); tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+      if (count) count.textContent = `${visible} sample ${visible === 1 ? 'item' : 'items'}`;
+      if (empty) empty.hidden = visible !== 0;
+      if (clear) clear.hidden = !query;
     }
-    for (const [index, tab] of tabs.entries()) {
-      tab.addEventListener('click', () => selectCategory(tab));
-      tab.addEventListener('keydown', (event) => {
-        let next;
-        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-        if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
-        if (event.key === 'Home') next = 0;
-        if (event.key === 'End') next = tabs.length - 1;
-        if (next === undefined) return;
-        event.preventDefault();
-        selectCategory(tabs[next], true);
-      });
-    }
+    input.addEventListener('input', filterSamples);
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      input.value = '';
+      filterSamples();
+    });
+    clear?.addEventListener('click', () => { input.value = ''; filterSamples(); input.focus(); });
+    collection.querySelectorAll('[data-sample-suggestion]').forEach((button) => button.addEventListener('click', () => {
+      input.value = button.dataset.sampleSuggestion ?? '';
+      filterSamples();
+      input.focus();
+    }));
   }
 
   const menu = document.querySelector('.mobile-nav');

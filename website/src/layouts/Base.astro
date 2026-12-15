@@ -4,7 +4,7 @@ import '../styles/site.css';
 import '../styles/product.css';
 interface Props { title?: string; description?: string; noindex?: boolean; }
 const { title, description = site.description, noindex = false } = Astro.props;
-const fullTitle = title ? `${title} | Atriveo` : 'Atriveo | A quieter home for your clipboard';
+const fullTitle = title ? `${title} | Atriveo` : 'Atriveo | A clipboard workspace for macOS and Windows';
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const measurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? site.measurementId;
 const verification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
@@ -23,7 +23,6 @@ const structured = { '@context': 'https://schema.org', '@type': 'SoftwareSourceC
     <title>{fullTitle}</title>
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Atriveo" />

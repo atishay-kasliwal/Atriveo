@@ -2,7 +2,7 @@ import { test, expect } from './fixture.mjs';
 
 test('first visit makes no analytics request; declining keeps all site features usable', async ({ page, siteRequests }) => {
   await page.goto('/?synthetic_private_marker=1');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Everything you copy');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Copy it.');
   await expect(page.getByRole('complementary', { name: 'Optional website analytics' })).toBeVisible();
   expect(siteRequests.analytics).toEqual([]);
   await page.getByRole('button', { name: 'No thanks', exact: true }).click();
@@ -75,6 +75,8 @@ test('404 is a real error response and no-JavaScript pages remain readable', asy
   await staticPage.goto('https://atriveo.com/');
   await expect(staticPage.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(staticPage.getByRole('link', { name: 'Explore on GitHub' })).toBeVisible();
+  await expect(staticPage.getByRole('searchbox', { name: 'Search sample content' })).toBeDisabled();
+  await expect(staticPage.getByRole('list', { name: 'Sample search results' }).locator('li')).toHaveCount(6);
   await context.close();
   expect(siteRequests.analytics).toEqual([]);
 });
@@ -84,7 +86,7 @@ test('phone workspace study exposes its dock and all categories through keyboard
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.getByRole('button', { name: 'No thanks', exact: true }).click();
-  const preview = page.getByRole('region', { name: 'Horizontal workspace design preview' });
+  const preview = page.getByRole('region', { name: 'Horizontal workspace development preview' });
   await preview.focus();
   await expect(preview).toBeFocused();
   const layout = await preview.evaluate((element) => ({ width: element.clientWidth, content: element.scrollWidth, height: element.clientHeight, imageHeight: element.querySelector('img').getBoundingClientRect().height }));
@@ -95,26 +97,29 @@ test('phone workspace study exposes its dock and all categories through keyboard
   await page.keyboard.press('ArrowRight');
   await expect.poll(() => preview.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Dark', exact: true }).click();
-  await expect(page.getByRole('link', { name: 'Open full study' })).toHaveAttribute('href', '/images/smoked-study.svg');
+  await expect(page.getByRole('link', { name: 'Open full preview' })).toHaveAttribute('href', '/images/app-workspace-dark.webp');
   expect(await page.locator('html').evaluate((element) => element.scrollWidth <= innerWidth)).toBe(true);
 });
 
 
-test('category explorer changes examples with pointer and keyboard, without analytics', async ({ page, siteRequests }) => {
+test('sample search filters only bundled examples and retains keyboard recovery without requests', async ({ page, siteRequests }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'No thanks', exact: true }).click();
-  const textTab = page.getByRole('tab', { name: 'Text', exact: true });
-  await textTab.focus();
-  await page.keyboard.press('ArrowRight');
-  const code = page.getByRole('tab', { name: 'Code', exact: true });
-  await expect(code).toBeFocused();
-  await expect(code).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('tabpanel', { name: 'Code', exact: true })).toContainText('A little less rewriting');
-  await page.keyboard.press('End');
-  await expect(page.getByRole('tab', { name: 'Snippets', exact: true })).toBeFocused();
-  await page.getByRole('tab', { name: 'Colors', exact: true }).click();
-  await expect(page.getByRole('tabpanel', { name: 'Colors', exact: true })).toContainText('#A8B8CE');
-  await expect(page.getByRole('tabpanel')).toHaveCount(1);
+  const search = page.getByRole('searchbox', { name: 'Search sample content' });
+  await search.fill('reading');
+  const results = page.getByRole('list', { name: 'Sample search results' });
+  await expect(results.locator('li:visible')).toHaveCount(2);
+  await expect(results).toContainText('example.org/reading');
+  await search.fill('synthetic_private_marker');
+  await expect(page.getByText('No matching samples.', { exact: false })).toBeVisible();
   expect(siteRequests.analytics).toEqual([]);
   expect(siteRequests.external).toEqual([]);
+  await search.press('Escape');
+  await expect(results.locator('li:visible')).toHaveCount(6);
+  await page.getByRole('button', { name: 'code', exact: true }).click();
+  await expect(results.locator('li:visible')).toHaveCount(1);
+  await expect(results.locator('li:visible')).toContainText('history.ts');
+  await page.getByRole('button', { name: 'Clear sample search', exact: true }).click();
+  await expect(search).toBeFocused();
+  await expect(results.locator('li:visible')).toHaveCount(6);
 });

@@ -1,0 +1,23 @@
+{
+  "origin": "Existing application browser-preview build; synthetic bundled samples only",
+  "js": "/assets/index-B1nHPgwA.js",
+  "css": "/assets/index-DCw_Z3OE.css",
+  "jsSha256": "f8ab297b7072792bb7a4989da7cefbe18e22481d30331dc1d2805b5ff9231c2d",
+  "cssSha256": "1348e89c623bd43870b5505940a718446d448f02c473ef8f251aa94d1d0980c0",
+  "appSourceModified": false,
+  "captureStates": [
+    "workspace with bundled samples",
+    "reading search with bundled samples",
+    "dark appearance selected through app settings"
+  ],
+  "limitations": [
+    "Browser development preview, not a native platform capture",
+    "Synthetic bundled sample data only",
+    "Source bundle hashes identify the captured artifact; no source Git revision is asserted",
+    "No application source modifications or app bundle shipped with website"
+  ],
+  "transforms": [
+    "WebP encoding",
+    "Unmodified rectangular crop for search and dock detail"
+  ]
+}

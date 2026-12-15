@@ -34,3 +34,7 @@ The shared stream should be filtered by hostname in GA4. Disable enhanced-measur
 The site is prepared for a separate Cloudflare Pages project named atriveo-website. It does not alter the existing Worker, Pages resources, personal portfolio or unrelated subdomains. Production publication needs explicit owner approval, a reviewed main-history revision, the website-production environment and scoped Cloudflare secrets. See [deployment runbook](../docs/website/deployment.md).
 
 No deployment is claimed merely because build output or a workflow exists.
+
+## Current product presentation
+
+The homepage uses actual application browser-preview captures with bundled synthetic samples. See docs/website/interface-capture-provenance.json for hashes and limits, and docs/website/real-product-review.md for candidate validation. Generated hardware scenes are removed. Sample search is local to the page, reads no clipboard, persists no query and sends no query event. The app bundle is not shipped as part of this website.

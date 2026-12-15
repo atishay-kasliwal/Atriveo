@@ -11,3 +11,5 @@ Tracking: #117 and #118. Preserve the application work owned by the other proces
 - Build and verify the concrete site before requesting publication approval. Deploy only after explicit approval; preserve all other products/subdomains.
 
 - Product-site revision: the owner explicitly requested laptop imagery and much less side whitespace. Use full-width hardware imagery and up to 1440px content with 18–36px gutters; keep long policy text readable. Product visuals must be labeled as illustrations/design previews until the app behavior is released.
+
+- Latest visual constraint: the owner rejected generated imagery and generated full-page concepts. Use actual app-browser captures with bundled synthetic data, direct HTML copy and restrained layouts. Do not restore generated laptop scenes or represent browser-preview captures as native release evidence.
