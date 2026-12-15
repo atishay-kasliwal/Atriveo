@@ -50,6 +50,25 @@ The database and attachment folders form one logical dataset. An interrupted wri
 
 External link metadata defaults off. A future optional request must show what is sent and require consent; it cannot bypass the privacy check. The future vault has no automatic-capture path from ordinary clipboard history, and its contents never join ordinary search or backups. Owner decision D17 (2026-12-11) allows an optional, user-confirmed prompt to save a detected credential, held in memory only; see the credential sections below. Vault design requires independent security reviews.
 
+### Backup and restore (#59)
+
+```mermaid
+flowchart TD
+    A[Back up: choose a passphrase and a place] --> B[Snapshot of records plus a hold on their attachments]
+    B --> C[Write one encrypted file beside the destination]
+    C --> D{Reads back correctly?}
+    D -->|No| E[Remove it; any earlier backup is untouched]
+    D -->|Yes| F[Rename into place]
+    P[Privacy purge or private session starts] --> E
+    G[Restore: passphrase and file] --> H{Passphrase, format and contents valid?}
+    H -->|No| I[Say why; current history unchanged]
+    H -->|Yes| J[Build a new history with new keys]
+    J --> K[Switch to it in one step]
+    K --> L[Keep the earlier history until the user switches back or deletes it]
+```
+
+A backup never holds this device's keys, private sessions, deleted items or vault data. Restoring replaces what is shown but never overwrites the earlier history. Merging a backup into the current history and plain-text export of selected items are not built yet. Details: [history storage](../architecture/history-storage.md#backup-and-restore-59).
+
 ## How we move from planning to a release
 
 ```mermaid

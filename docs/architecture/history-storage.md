@@ -1,11 +1,13 @@
-# Encrypted history storage (#37, #35, #62)
+# Encrypted history storage (#37, #35, #62, #59)
 
-Status: implemented in `src-tauri/src/storage/`. The app opens (or creates) the encrypted history at launch and shows its status in Settings, with *Delete all history* and, for unreadable history, *Set aside and start fresh*. **Nothing is captured from the clipboard**, so history stays empty in normal use. Capture (#36 onward) needs its own approval. Built on the ADR 0004 libraries.
+Status: implemented in `src-tauri/src/storage/`. The app opens (or creates) the encrypted history at launch and shows its status in Settings, with *Delete all history* and, for unreadable history, *Set aside and start fresh*. Items are added only while [capture](clipboard-capture.md) is turned on. Built on the ADR 0004 libraries.
 
 ## Layout
 
 | Path (in the app's local data directory) | Contents |
 |---|---|
+| `active-history.json` | Written by the first restore. Names the history in use and the one kept from before it (random IDs only). Without it, the history in this folder is used |
+| `history-<random id>/` | A restored history, with the same layout as below and its own keys |
 | `history.db` (+ `-wal`, `-shm`) | SQLCipher database: items, representations, attachment index and the full-text search index. Every page is encrypted |
 | `blobs/<random id>` | Encrypted attachment files (XChaCha20-Poly1305 STREAM), for representations over 64 KiB. Names are random 128-bit IDs, never derived from content |
 | `staging/` | Encrypted files being written. Anything left here after a crash is removed on the next open |
@@ -50,11 +52,60 @@ Limits that remain proposals for #39 and #70: the 64 KiB inline threshold, 100 i
 
 | Health (from `history_status`) | Settings shows | Action offered |
 |---|---|---|
-| `ready` / `created` | "Encrypted on this device · N items. Nothing is captured yet." | *Delete all history* when N > 0, behind a confirmation step |
+| `ready` / `created` | "Encrypted on this device · N items." | *Delete all history* when N > 0, behind a confirmation step |
 | `keysMissing` / `damaged` | That history can't be unlocked or read and has not been changed | *Set aside and start fresh*: moves it to `recovery-<time>/`; nothing is deleted |
 | `newerVersion` / `keystoreUnavailable` / `unavailable` | Explanation that nothing was changed | None |
 
 The commands check the calling window and protocol on every call. The destructive ones also require a fixed confirmation phrase (`delete-all-history`, `set-aside-history`). Responses are content-free: health, an `encrypted` flag and the item count. A launch creates the macOS Keychain item `com.atriveo.workspace.history` / `default`, or on Windows the DPAPI envelope file in the data directory.
+
+## Backup and restore (#59)
+
+*Settings → Backup* saves the whole history to one encrypted file and restores it on the same or another computer, macOS or Windows. The code is in `storage/backup.rs` (format), `storage/active.rs` (which history is in use) and `storage/service.rs`.
+
+**What a backup contains:** every item with its formats, attachments, collections, retention limits and app exclusions, plus the theme, column layout and saved layouts. **What it never contains:** private sessions, items waiting in Undo, this device's keys, the files that file references point to, and anything from the future vault.
+
+### File format (version 1, `.atriveobackup`)
+
+| Part | Contents |
+|---|---|
+| Header, 109 bytes | Magic and version, Argon2id cost, random salt and nonce, and a random backup key sealed with the passphrase key (XChaCha20-Poly1305). The cost and salt are authenticated |
+| Body | One XChaCha20-Poly1305 STREAM, bound to the header: a manifest, a one-time key, an SQLCipher copy of the database under that key, then the attachment contents |
+
+- **Passphrase:** at least 12 characters, hashed with Argon2id (256 MiB, 3 passes, 4 lanes). One hash took 0.36 s on the development Mac; other machines are not measured. There is no recovery for a forgotten passphrase.
+- **Device keys stay on the device.** `storage-security.md` offered two routes: put the device's keys inside the encrypted stream, or re-encrypt under keys made for the export. This uses the second one, so a leaked backup and passphrase never expose the keys of the live history.
+- **Visible to anyone with the file:** that it is an Atriveo backup, its size, and the hashing cost.
+
+### Making a backup
+
+1. The system's save dialog picks the place. The core opens it, so the window never sees or sends a path.
+2. A database snapshot and a lease on its attachment files are taken together. Capture continues, and deleted attachments stay until the backup has read them.
+3. The file is written beside its destination under a temporary name, read back and checked in full, then renamed. A failure leaves an earlier backup with that name as it was.
+4. A privacy purge or the start of a private session cancels a backup in progress.
+
+Attachments that are already missing or damaged don't stop a backup. They are left out and counted in the result.
+
+### Restoring
+
+1. The backup is decrypted and checked into a **new** history folder with new keys. The current history isn't touched.
+2. One atomic rename of `active-history.json` switches to it. A crash before that leaves the old history in use, and the next launch removes the unfinished folder.
+3. The earlier history is kept, encrypted. Settings offers **Switch to it** and **Delete it**. A second restore replaces the kept one, and the form says so first. **Delete all history** removes both.
+
+| Situation | Result |
+|---|---|
+| Wrong passphrase, another kind of file, newer format, damage, full disk | A distinct message; nothing is changed |
+| Current history can't be opened | Restore is still offered; the unreadable history is kept |
+| Items are older or larger than the limits allow | The limits that would delete them are lifted, and the result says so |
+| App exclusions differ | Both lists are kept, so a restore never starts capturing from an app that was excluded here |
+| Capture, summon shortcut, background behavior | Never changed by a backup |
+| `active-history.json` is damaged, or missing while restored histories exist | Reported as unreadable history. Nothing is guessed, replaced or removed |
+
+**A backup file is untrusted input.** Its database is never used directly. Rows are copied one at a time into this app's own schema after validation. Files with triggers or views, or where an expected table is missing or virtual, are refused. Other tables are never read. Sizes and hashing costs have fixed limits. Nothing in the file names a path.
+
+**macOS and Windows:** the format is the same on both. The dialogs are native on each, and new keys go to the Keychain or a DPAPI envelope.
+
+**Not built yet (#59 stays open):** merging a backup into the current history, exporting selected items as plain text with a warning, a cancel button, and a free-space check before starting (a full disk fails safely instead).
+
+**Limits of protection:** a backup keeps items you delete later, until you delete the file. Restoring an old backup brings them back.
 
 ## Retention and limits (#39)
 
@@ -129,7 +180,7 @@ Both are computed locally and offline (`src/content.ts`):
 
 ## Evidence
 
-51 Rust tests, run on macOS locally and in CI on macOS and Windows. The storage tests cover:
+135 Rust tests, run on macOS locally and in CI on macOS and Windows. The storage tests cover:
 
 - Inline and attachment round trips, plus a plaintext marker scan of every file during and after the session.
 - Paging across 250 items with no duplicates, and category filtering.
@@ -147,6 +198,13 @@ Both are computed locally and offline (`src/content.ts`):
   - A synthetic marker, path and URL inside errors never reach the export.
   - The log is bounded and clearable.
   - Destroy removes safety copies and recovery folders but keeps preferences.
+- Backup and restore (#59):
+  - Everything above round-trips into a new history with new keys, including an empty history.
+  - Bytes changed in each part of the file, truncation and trailing data are refused, and so are well-formed files with hostile contents.
+  - A failed backup leaves an earlier file alone, and a failed or interrupted restore leaves the current history in use.
+  - Restore, switch back, second restore, delete, and a lost or damaged `active-history.json` across relaunches.
+  - Argon2id matches the RFC 9106 vector and a value computed with OpenSSL.
+  - Not covered: the native dialogs, and a backup moved between a real Mac and a real Windows PC (#78/#79).
 - Recovery (#35):
   - Healthy history passes both checks.
   - A tampered page is detected and the file is left unchanged.

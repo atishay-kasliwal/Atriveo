@@ -74,6 +74,19 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// These settings with the look and layout from a backup. Capture, the
+    /// global shortcut and background behavior belong to this device: a
+    /// backup must never switch capture on.
+    pub fn with_workspace_of(self, saved: Self) -> Self {
+        Self {
+            appearance: saved.appearance,
+            expanded_categories: saved.expanded_categories,
+            column_widths: saved.column_widths,
+            layout_presets: saved.layout_presets,
+            ..self
+        }
+    }
+
     pub fn validate(&self) -> Result<(), &'static str> {
         validate_layout(&self.expanded_categories, &self.column_widths)?;
         if let Some(shortcut) = &self.summon_shortcut
@@ -325,6 +338,23 @@ mod tests {
             layout_presets: Vec::new(),
             summon_shortcut: Some("shift+alt+KeyK".into()),
         }
+    }
+
+    #[test]
+    fn restored_preferences_never_change_capture_or_device_behavior() {
+        let device = Settings::default();
+        let saved = custom();
+        assert!(saved.capture_enabled && !device.capture_enabled);
+        let merged = device.clone().with_workspace_of(saved.clone());
+        assert_eq!(merged.appearance, saved.appearance);
+        assert_eq!(merged.expanded_categories, saved.expanded_categories);
+        assert_eq!(merged.column_widths, saved.column_widths);
+        assert!(!merged.capture_enabled);
+        assert_eq!(merged.summon_shortcut, None);
+        assert_eq!(
+            merged.keep_running_in_background,
+            device.keep_running_in_background
+        );
     }
 
     #[test]

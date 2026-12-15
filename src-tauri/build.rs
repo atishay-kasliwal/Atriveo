@@ -31,6 +31,9 @@ fn main() {
             "set_in_collection",
             "summon_shortcut",
             "launch_at_login",
+            "create_backup",
+            "restore_backup",
+            "other_history",
         ]),
     ))
     .expect("unable to validate the Atriveo desktop configuration");

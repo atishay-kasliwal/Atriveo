@@ -10,7 +10,7 @@
 //!
 //! No clipboard capture exists yet; callers supply synthetic content.
 
-use super::blobstore::{self, BlobStore};
+use super::blobstore::{self, BlobLease, BlobStore};
 use super::database::EncryptedDatabase;
 use super::keys::{KeyBundle, SecretKey};
 use super::keystore::KeyStore;
@@ -19,8 +19,8 @@ use super::{Result, StorageError};
 use rusqlite::{OptionalExtension, TransactionBehavior, params};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 
 pub const DATABASE_FILE: &str = "history.db";
 /// Representations up to this size live inside the encrypted database;
@@ -33,7 +33,7 @@ pub const UNDO_WINDOW_MS: i64 = 10 * 60 * 1000;
 pub const MAX_BULK: usize = 500;
 const PREVIEW_CHARS: usize = 240;
 const MAX_FORMATS: usize = 16;
-const MAX_SEARCH_TEXT: usize = 256 * 1024;
+pub(crate) const MAX_SEARCH_TEXT: usize = 256 * 1024;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Category {
@@ -143,6 +143,16 @@ impl Default for Retention {
     }
 }
 
+impl Retention {
+    /// Guard against nonsensical tiny limits from a bad request.
+    pub(crate) fn valid(&self) -> bool {
+        (self.max_items == 0 || self.max_items >= 10)
+            && (self.max_bytes == 0 || self.max_bytes >= 1024 * 1024)
+            && i64::try_from(self.max_bytes).is_ok()
+            && self.max_days <= 36_500
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Collection {
@@ -171,10 +181,48 @@ pub struct OpenReport {
 
 pub struct Dataset {
     database: Mutex<EncryptedDatabase>,
-    blobs: BlobStore,
+    blobs: Arc<BlobStore>,
     attachment_key: SecretKey,
-    generation: AtomicU64,
+    generation: Arc<AtomicU64>,
     root: PathBuf,
+}
+
+/// A consistent copy of the history for a backup (#59): an encrypted copy
+/// of the database under its own one-time key, plus a lease on the
+/// attachment files it refers to. Capture and browsing continue while the
+/// backup is written. Recently deleted items are not in it.
+pub struct Snapshot {
+    pub(crate) database: PathBuf,
+    pub(crate) key: SecretKey,
+    pub(crate) attachments: Vec<String>,
+    pub(crate) items: u64,
+    blobs: Arc<BlobStore>,
+    attachment_key: SecretKey,
+    generation: Arc<AtomicU64>,
+    started: u64,
+    _lease: BlobLease,
+}
+
+impl Snapshot {
+    /// Fails once a privacy change (such as *Delete all history*) has
+    /// happened since the snapshot: the backup must then be discarded.
+    pub fn ensure_current(&self) -> Result<()> {
+        if self.generation.load(Ordering::SeqCst) == self.started {
+            Ok(())
+        } else {
+            Err(StorageError::Superseded)
+        }
+    }
+
+    pub(crate) fn read_attachment(&self, id: &str, output: &mut impl std::io::Write) -> Result<()> {
+        self.blobs.read(&self.attachment_key, id, output).map(drop)
+    }
+}
+
+impl Drop for Snapshot {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.database);
+    }
 }
 
 impl Dataset {
@@ -211,12 +259,12 @@ impl Dataset {
     pub fn open_with(root: &Path, keys: &KeyBundle, created: bool) -> Result<(Self, OpenReport)> {
         let mut database = EncryptedDatabase::open(&root.join(DATABASE_FILE), &keys.database)?;
         recovery::migrate_safely(&mut database, &root.join(DATABASE_FILE), &keys.database)?;
-        let blobs = BlobStore::open(root)?;
+        let blobs = Arc::new(BlobStore::open(root)?);
         let dataset = Self {
             database: Mutex::new(database),
             blobs,
             attachment_key: SecretKey::from_bytes(*keys.attachments.expose()),
-            generation: AtomicU64::new(0),
+            generation: Arc::new(AtomicU64::new(0)),
             root: root.to_path_buf(),
         };
         let (orphan_files_removed, items_with_missing_files) = dataset.reconcile()?;
@@ -238,6 +286,96 @@ impl Dataset {
         self.database
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    /// Copy the history for a backup. Writers wait only while the database
+    /// is copied, not while the backup file is written.
+    pub fn snapshot(&self) -> Result<Snapshot> {
+        let database = self.lock();
+        let started = self.generation();
+        let key = SecretKey::generate()?;
+        let path = self.blobs.snapshot_path()?;
+        let copied = (|| -> Result<(Vec<String>, u64)> {
+            recovery::export_copy(database.connection(), &key, &path)?;
+            let copy = EncryptedDatabase::open(&path, &key)?;
+            let connection = copy.connection();
+            // Items waiting out their undo window were deleted by the user.
+            connection.execute_batch(
+                "BEGIN IMMEDIATE;
+                 DELETE FROM items_fts WHERE item_id IN
+                   (SELECT id FROM items WHERE deleted_at IS NOT NULL);
+                 DELETE FROM items WHERE deleted_at IS NOT NULL;
+                 DELETE FROM blobs WHERE id NOT IN
+                   (SELECT blob_id FROM representations WHERE blob_id IS NOT NULL);
+                 COMMIT;",
+            )?;
+            let attachments = connection
+                .prepare("SELECT id FROM blobs ORDER BY id")?
+                .query_map([], |row| row.get(0))?
+                .collect::<rusqlite::Result<Vec<String>>>()?;
+            let items: i64 =
+                connection.query_row("SELECT count(*) FROM items", [], |row| row.get(0))?;
+            // Fold the write-ahead log back in, so the copy is one file.
+            connection.query_row("PRAGMA journal_mode = DELETE", [], |_| Ok(()))?;
+            Ok((attachments, items as u64))
+        })();
+        match copied {
+            Ok((attachments, items)) => Ok(Snapshot {
+                database: path,
+                key,
+                attachments,
+                items,
+                _lease: self.blobs.lease(),
+                blobs: Arc::clone(&self.blobs),
+                attachment_key: SecretKey::from_bytes(*self.attachment_key.expose()),
+                generation: Arc::clone(&self.generation),
+                started,
+            }),
+            Err(error) => {
+                let _ = std::fs::remove_file(&path);
+                Err(error)
+            }
+        }
+    }
+
+    /// Continue the privacy generation of the history this one replaces, so
+    /// work that started against the old one can't match by coincidence.
+    pub(crate) fn continue_generation(&self, previous: u64) {
+        self.generation.store(previous + 1, Ordering::SeqCst);
+    }
+
+    /// Lift any limit that would remove items right now. Restoring an old
+    /// backup would otherwise delete most of it within a minute. Returns
+    /// whether a limit was lifted.
+    pub fn lift_exceeded_limits(&self, now: i64) -> Result<bool> {
+        let limits = self.retention()?;
+        let (count, bytes, oldest): (i64, i64, Option<i64>) = {
+            let database = self.lock();
+            database.connection().query_row(
+                "SELECT (SELECT count(*) FROM items WHERE deleted_at IS NULL),
+                        (SELECT COALESCE(sum(byte_len), 0) FROM representations),
+                        (SELECT min(updated_at) FROM items
+                          WHERE pinned = 0 AND permanent = 0 AND deleted_at IS NULL
+                            AND NOT EXISTS (SELECT 1 FROM collection_items c WHERE c.item_id = items.id))",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )?
+        };
+        let mut next = limits;
+        if oldest.is_some_and(|at| at < now - i64::from(limits.max_days) * 86_400_000) {
+            next.max_days = 0;
+        }
+        if count as u64 > u64::from(limits.max_items) {
+            next.max_items = 0;
+        }
+        if bytes as u64 > limits.max_bytes {
+            next.max_bytes = 0;
+        }
+        if next == limits {
+            return Ok(false);
+        }
+        self.set_retention(next)?;
+        Ok(true)
     }
 
     /// Current privacy generation; writes started before a change are dropped.
@@ -428,12 +566,7 @@ impl Dataset {
 
     pub fn set_excluded(&self, app: &str, excluded: bool) -> Result<()> {
         let app = app.trim();
-        let valid = !app.is_empty()
-            && app.len() <= 200
-            && app
-                .chars()
-                .all(|c| c.is_alphanumeric() || " ._-+()".contains(c));
-        if !valid {
+        if !valid_app(app) {
             return Err(StorageError::InvalidInput);
         }
         let database = self.lock();
@@ -467,11 +600,7 @@ impl Dataset {
     }
 
     pub fn set_retention(&self, retention: Retention) -> Result<()> {
-        // Guard against nonsensical tiny limits from a bad request.
-        if (retention.max_items != 0 && retention.max_items < 10)
-            || (retention.max_bytes != 0 && retention.max_bytes < 1024 * 1024)
-            || retention.max_days > 36_500
-        {
+        if !retention.valid() {
             return Err(StorageError::InvalidInput);
         }
         let database = self.lock();
@@ -657,7 +786,7 @@ impl Dataset {
     /// Create a collection; names are unique (case-insensitive).
     pub fn create_collection(&self, name: &str, now: i64) -> Result<String> {
         let name = name.trim();
-        if name.is_empty() || name.chars().count() > 60 || name.chars().any(char::is_control) {
+        if !valid_collection_name(name) {
             return Err(StorageError::InvalidInput);
         }
         let id = blobstore::new_id()?;
@@ -1073,7 +1202,19 @@ fn content_hash(representations: &[NewRepresentation<'_>]) -> String {
         .collect()
 }
 
-fn valid_format(format: &str) -> bool {
+pub(crate) fn valid_app(app: &str) -> bool {
+    !app.is_empty()
+        && app.len() <= 200
+        && app
+            .chars()
+            .all(|c| c.is_alphanumeric() || " ._-+()".contains(c))
+}
+
+pub(crate) fn valid_collection_name(name: &str) -> bool {
+    !name.trim().is_empty() && name.chars().count() <= 60 && !name.chars().any(char::is_control)
+}
+
+pub(crate) fn valid_format(format: &str) -> bool {
     let token = |part: &str, extra: &[u8]| {
         !part.is_empty()
             && part.as_bytes()[0].is_ascii_alphanumeric()

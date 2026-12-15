@@ -235,7 +235,8 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
     let collections: { id: string; name: string; members: string[] }[] = [];
     let summon: string | null = null;
     let login = false;
-    const settings = { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true, captureEnabled: options.captureEnabled };
+    let otherHistory = false;
+    const settings: Record<string, unknown> = { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true, captureEnabled: options.captureEnabled };
     const status = { protocolVersion: 1, mode: 'foundation', clipboardAccess: false, persistentPayloads: false, externalProcessing: false, appVersion: '0.1.0', platform: 'macos' };
     (window as unknown as { __capture: () => void }).__capture = () => {
       items = [{ id: id(3), category: 'code', preview: 'const synthetic = 1;', formats: ['text/plain'], updatedAt: Date.now(), pinned: false }, ...items];
@@ -247,7 +248,7 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
       if (command === 'foundation_status') return status;
       if (command === 'read_settings') return { protocolVersion: 1, settings, storage: 'saved' };
       if (command === 'save_settings') return { protocolVersion: 1, settings: request.settings, storage: 'saved' };
-      if (command === 'history_status') return { protocolVersion: 1, health: 'ready', encrypted: true, itemCount: items.length };
+      if (command === 'history_status') return { protocolVersion: 1, health: 'ready', encrypted: true, itemCount: items.length, otherHistory };
       if (command === 'capture_status') return capture;
       if (command === 'set_capture') {
         calls.push([command, request]);
@@ -343,6 +344,25 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
           summon = text === null ? null : text.toLowerCase().replace('keyk', 'KeyK');
         }
         return { protocolVersion: 1, shortcut: summon, active: summon !== null, problem: null };
+      }
+      if (command === 'create_backup' || command === 'restore_backup') {
+        calls.push([command, request]);
+        const restoring = command === 'restore_backup';
+        const answer = (problem: string | null, more = {}) => ({ protocolVersion: 1, problem, items: 0, unavailable: 0, limitsLifted: false, ...more });
+        if (request.passphrase === 'synthetic cancelled') return answer('cancelled');
+        if (request.passphrase === 'synthetic wrong one') return answer('wrongPassphrase');
+        if (!restoring) return answer(null, { items: items.length, unavailable: 1 });
+        items = [{ id: id(77), category: 'text', preview: 'Synthetic restored note', formats: ['text/plain'], updatedAt: Date.now(), pinned: false }];
+        otherHistory = true;
+        settings.appearance = 'dark';
+        revision += 1; capture = { ...capture, historyRevision: revision };
+        return answer(null, { items: 1, limitsLifted: true });
+      }
+      if (command === 'other_history') {
+        calls.push([command, request]);
+        if (request.action === 'remove-other-history') otherHistory = false;
+        else { items = [{ id: id(78), category: 'text', preview: 'Synthetic earlier note', formats: ['text/plain'], updatedAt: Date.now(), pinned: false }]; revision += 1; capture = { ...capture, historyRevision: revision }; }
+        return { protocolVersion: 1, health: 'ready', encrypted: true, itemCount: items.length, otherHistory };
       }
       if (command === 'launch_at_login') {
         if (typeof request.enabled === 'boolean') { calls.push([command, request.enabled]); login = request.enabled; }
@@ -836,4 +856,91 @@ test('a global shortcut can be chosen, refused with a reason, turned off, and At
   await login.getByRole('switch', { name: 'Open Atriveo at login' }).check();
   await expect(login.getByRole('switch', { name: 'Open Atriveo at login' })).toBeChecked();
   expect(await calls(page)).toContainEqual(['launch_at_login', true]);
+});
+
+test('a backup needs a long, repeated passphrase and reports what it saved', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('saved only while capture is on');
+  await expect(page.getByRole('dialog')).not.toContainText('Your clipboard is untouched');
+  const section = page.getByRole('region', { name: 'Backup' });
+  await section.getByRole('button', { name: 'Back up…' }).click();
+  const passphrase = section.getByLabel('Passphrase', { exact: true });
+  const repeated = section.getByLabel('Repeat passphrase');
+  const save = section.getByRole('button', { name: 'Choose where to save…' });
+  await expect(passphrase).toBeFocused();
+  await expect(passphrase).toHaveAttribute('type', 'password');
+  await passphrase.fill('eleven char');
+  await repeated.fill('eleven char');
+  await expect(save).toBeDisabled();
+  await passphrase.fill('synthetic passphrase');
+  await expect(section).toContainText('don’t match yet');
+  await expect(save).toBeDisabled();
+  await repeated.fill('synthetic passphrase');
+  await section.getByLabel('Show passphrase').check();
+  await expect(passphrase).toHaveAttribute('type', 'text');
+  await save.click();
+  await expect(section.getByRole('status')).toContainText('Backed up 4 items. Keep the passphrase somewhere safe. 1 attachment was already missing');
+  await expect(passphrase).toHaveCount(0);
+  expect(await calls(page)).toEqual([['create_backup', { protocolVersion: 1, passphrase: 'synthetic passphrase' }]]);
+
+  // Cancelling the file dialog keeps the form; the passphrase is never kept after leaving it.
+  await section.getByRole('button', { name: 'Back up…' }).click();
+  await expect(passphrase).toHaveValue('');
+  await passphrase.fill('synthetic cancelled');
+  await repeated.fill('synthetic cancelled');
+  await save.click();
+  await expect(save).toBeEnabled();
+  await expect(section.getByRole('status')).toHaveText('');
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+});
+
+test('accented passphrases are sent in one form whichever way they were typed', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  const section = page.getByRole('region', { name: 'Backup' });
+  await section.getByRole('button', { name: 'Back up…' }).click();
+  await section.getByLabel('Passphrase', { exact: true }).fill('synthe\u0301tic passphrase');
+  await section.getByLabel('Repeat passphrase').fill('synth\u00e9tic passphrase');
+  await section.getByRole('button', { name: 'Choose where to save…' }).click();
+  await expect(section.getByRole('status')).toContainText('Backed up');
+  expect(await calls(page)).toEqual([['create_backup', { protocolVersion: 1, passphrase: 'synth\u00e9tic passphrase' }]]);
+});
+
+test('restoring replaces what is shown, and the earlier history can be switched to or deleted', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Preview Synthetic meeting note' })).toBeVisible();
+  await page.getByRole('button', { name: 'Workspace settings', exact: true }).click();
+  const section = page.getByRole('region', { name: 'Backup' });
+  await expect(section.getByRole('button', { name: 'Switch to it' })).toHaveCount(0);
+  await section.getByRole('button', { name: 'Restore…' }).click();
+  await expect(section).toContainText('Your current history stays on this device so you can switch back.');
+  const passphrase = section.getByLabel('Passphrase', { exact: true });
+  await passphrase.fill('synthetic wrong one');
+  await section.getByRole('button', { name: 'Choose backup…' }).click();
+  await expect(section.getByRole('status')).toContainText('doesn’t open this backup. Nothing was changed.');
+  await passphrase.fill('synthetic passphrase');
+  await section.getByRole('button', { name: 'Choose backup…' }).click();
+  await expect(section.getByRole('status')).toContainText('Restored 1 item. Some items are older or larger');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('[data-item-id]')).toHaveText([/Synthetic restored note/]);
+
+  await section.getByRole('button', { name: 'Restore…' }).click();
+  await expect(section).toContainText('kept from an earlier restore will be deleted');
+  await section.getByRole('button', { name: 'Cancel' }).click();
+
+  await section.getByRole('button', { name: 'Switch to it' }).click();
+  await expect(page.locator('[data-item-id]')).toHaveText([/Synthetic earlier note/]);
+  await section.getByRole('button', { name: 'Delete it…' }).click();
+  await expect(section).toContainText('permanently deleted from this device');
+  await section.getByRole('button', { name: 'Delete it', exact: true }).click();
+  await expect(section.getByRole('button', { name: 'Switch to it' })).toHaveCount(0);
+  expect((await calls(page) as unknown[][]).slice(1)).toEqual([
+    ['restore_backup', { protocolVersion: 1, confirmation: 'replace-history', passphrase: 'synthetic passphrase' }],
+    ['other_history', { protocolVersion: 1, action: 'switch-history' }],
+    ['other_history', { protocolVersion: 1, action: 'remove-other-history' }],
+  ]);
 });

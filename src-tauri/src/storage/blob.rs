@@ -167,6 +167,165 @@ pub fn decrypt(
     Ok(written)
 }
 
+/// Push-style [`encrypt`] with the same format: bytes written are sealed
+/// chunk by chunk. The stream is valid only after [`SealWriter::finish`].
+pub struct SealWriter<W: Write> {
+    output: W,
+    encryptor: EncryptorBE32<XChaCha20Poly1305>,
+    aad: Vec<u8>,
+    pending: Zeroizing<Vec<u8>>,
+}
+
+impl<W: Write> SealWriter<W> {
+    pub fn new(key: &SecretKey, context: &[u8], mut output: W) -> Result<Self> {
+        let mut prefix = [0u8; NONCE_PREFIX_LEN];
+        getrandom::fill(&mut prefix).map_err(|_| StorageError::Random)?;
+        let mut header = [0u8; HEADER_LEN];
+        header[..MAGIC.len()].copy_from_slice(MAGIC);
+        header[MAGIC.len()] = VERSION;
+        header[MAGIC.len() + 1..].copy_from_slice(&prefix);
+        output.write_all(&header)?;
+        let cipher = XChaCha20Poly1305::new(key.expose().into());
+        Ok(Self {
+            output,
+            encryptor: EncryptorBE32::from_aead(cipher, (&prefix).into()),
+            aad: associated_data(&header, context),
+            pending: Zeroizing::new(Vec::with_capacity(CHUNK_LEN)),
+        })
+    }
+
+    /// Seal the final chunk and return the underlying writer.
+    pub fn finish(mut self) -> Result<W> {
+        let last = self
+            .encryptor
+            .encrypt_last(aead_stream::aead::Payload {
+                msg: &self.pending,
+                aad: &self.aad,
+            })
+            .map_err(|_| StorageError::Authentication)?;
+        self.output.write_all(&last)?;
+        self.output.flush()?;
+        Ok(self.output)
+    }
+}
+
+impl<W: Write> Write for SealWriter<W> {
+    fn write(&mut self, data: &[u8]) -> std::io::Result<usize> {
+        let taken = data.len().min(CHUNK_LEN - self.pending.len());
+        self.pending.extend_from_slice(&data[..taken]);
+        // As in `encrypt`, a full chunk is never the last one.
+        if self.pending.len() == CHUNK_LEN {
+            let chunk = self
+                .encryptor
+                .encrypt_next(aead_stream::aead::Payload {
+                    msg: &self.pending,
+                    aad: &self.aad,
+                })
+                .map_err(|_| std::io::Error::other("encryption failed"))?;
+            self.output.write_all(&chunk)?;
+            zeroize::Zeroize::zeroize(&mut *self.pending);
+        }
+        Ok(taken)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.output.flush()
+    }
+}
+
+/// Pull-style [`decrypt`]: returns only authenticated plaintext.
+pub struct OpenReader<R: Read> {
+    input: R,
+    /// `None` once the last chunk has been authenticated.
+    decryptor: Option<DecryptorBE32<XChaCha20Poly1305>>,
+    aad: Vec<u8>,
+    plain: Zeroizing<Vec<u8>>,
+    position: usize,
+}
+
+impl<R: Read> OpenReader<R> {
+    pub fn new(key: &SecretKey, context: &[u8], mut input: R) -> Result<Self> {
+        let mut header = [0u8; HEADER_LEN];
+        if read_full(&mut input, &mut header)? != HEADER_LEN {
+            return Err(StorageError::Framing);
+        }
+        if &header[..MAGIC.len()] != MAGIC || header[MAGIC.len()] != VERSION {
+            return Err(StorageError::UnsupportedFormat);
+        }
+        let mut prefix = [0u8; NONCE_PREFIX_LEN];
+        prefix.copy_from_slice(&header[MAGIC.len() + 1..]);
+        let cipher = XChaCha20Poly1305::new(key.expose().into());
+        Ok(Self {
+            input,
+            decryptor: Some(DecryptorBE32::from_aead(cipher, (&prefix).into())),
+            aad: associated_data(&header, context),
+            plain: Zeroizing::new(Vec::new()),
+            position: 0,
+        })
+    }
+
+    /// Authenticate the next chunk. Returns false at the end of the stream.
+    fn fill(&mut self) -> Result<bool> {
+        let Some(mut decryptor) = self.decryptor.take() else {
+            return Ok(false);
+        };
+        let mut chunk = vec![0u8; CHUNK_LEN + TAG_LEN];
+        let filled = read_full(&mut self.input, &mut chunk)?;
+        if filled < TAG_LEN {
+            return Err(StorageError::Framing);
+        }
+        let payload = aead_stream::aead::Payload {
+            msg: &chunk[..filled],
+            aad: &self.aad,
+        };
+        let plain = if filled < chunk.len() {
+            decryptor.decrypt_last(payload)
+        } else {
+            let plain = decryptor.decrypt_next(payload);
+            self.decryptor = Some(decryptor);
+            plain
+        };
+        self.plain = Zeroizing::new(plain.map_err(|_| StorageError::Authentication)?);
+        self.position = 0;
+        Ok(true)
+    }
+
+    /// Fill `buffer` completely; a stream that ends first is an error.
+    pub fn read_exact(&mut self, buffer: &mut [u8]) -> Result<()> {
+        let mut done = 0;
+        while done < buffer.len() {
+            if self.position == self.plain.len() {
+                if !self.fill()? {
+                    return Err(StorageError::Framing);
+                }
+                continue;
+            }
+            let count = (buffer.len() - done).min(self.plain.len() - self.position);
+            buffer[done..done + count]
+                .copy_from_slice(&self.plain[self.position..self.position + count]);
+            self.position += count;
+            done += count;
+        }
+        Ok(())
+    }
+
+    /// Require that every byte has been consumed and the end authenticated.
+    pub fn finish(mut self) -> Result<()> {
+        while self.position == self.plain.len() {
+            if !self.fill()? {
+                return Ok(());
+            }
+        }
+        Err(StorageError::Framing)
+    }
+
+    /// Authenticate everything that is left without keeping any of it.
+    pub fn verify_rest(mut self) -> Result<()> {
+        while self.fill()? {}
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -207,6 +366,70 @@ mod tests {
             assert_eq!(sealed.len(), HEADER_LEN + len + chunks * TAG_LEN, "{len}");
             assert_eq!(open(&key, CONTEXT, &sealed).unwrap(), plain, "{len}");
         }
+    }
+
+    #[test]
+    fn push_and_pull_streams_match_the_one_shot_format() {
+        let key = SecretKey::generate().unwrap();
+        for len in [
+            0,
+            1,
+            CHUNK_LEN - 1,
+            CHUNK_LEN,
+            CHUNK_LEN + 1,
+            2 * CHUNK_LEN + 9,
+        ] {
+            let plain = sample(len);
+            let mut writer = SealWriter::new(&key, CONTEXT, Vec::new()).unwrap();
+            // Uneven writes must not change the chunking.
+            for part in plain.chunks(10_007) {
+                writer.write_all(part).unwrap();
+            }
+            let sealed = writer.finish().unwrap();
+            assert_eq!(open(&key, CONTEXT, &sealed).unwrap(), plain, "{len}");
+
+            let sealed = seal(&key, &plain);
+            let mut reader = OpenReader::new(&key, CONTEXT, &sealed[..]).unwrap();
+            let mut out = vec![0u8; len];
+            for part in out.chunks_mut(9_973) {
+                reader.read_exact(part).unwrap();
+            }
+            assert_eq!(out, plain, "{len}");
+            reader.finish().unwrap();
+
+            let reader = OpenReader::new(&key, CONTEXT, &sealed[..]).unwrap();
+            reader.verify_rest().unwrap();
+        }
+    }
+
+    #[test]
+    fn the_pull_reader_rejects_tampering_truncation_and_unread_data() {
+        let key = SecretKey::generate().unwrap();
+        let plain = sample(2 * CHUNK_LEN + 100);
+        let sealed = seal(&key, &plain);
+        let verify =
+            |bytes: &[u8]| OpenReader::new(&key, CONTEXT, bytes).and_then(OpenReader::verify_rest);
+        assert!(verify(&sealed).is_ok());
+        for len in [
+            0,
+            HEADER_LEN,
+            HEADER_LEN + CHUNK_LEN + TAG_LEN,
+            sealed.len() - 1,
+        ] {
+            assert!(verify(&sealed[..len]).is_err(), "truncated to {len}");
+        }
+        let mut flipped = sealed.clone();
+        flipped[HEADER_LEN + CHUNK_LEN + 50] ^= 1;
+        assert!(verify(&flipped).is_err());
+        let mut extended = sealed.clone();
+        extended.push(0);
+        assert!(verify(&extended).is_err());
+
+        let mut reader = OpenReader::new(&key, CONTEXT, &sealed[..]).unwrap();
+        reader.read_exact(&mut [0u8; 10]).unwrap();
+        assert!(matches!(reader.finish(), Err(StorageError::Framing)));
+        let mut reader = OpenReader::new(&key, CONTEXT, &sealed[..]).unwrap();
+        assert!(reader.read_exact(&mut vec![0u8; plain.len() + 1]).is_err());
     }
 
     #[test]
