@@ -144,4 +144,10 @@ jobs:
         env:
           ATRIVEO_PASTE_TESTS: '1'
         run: cargo test --locked --manifest-path src-tauri/Cargo.toml --lib paste_reaches_a_real_app -- --nocapture
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: paste-test-screen-${{ matrix.os }}
+          path: src-tauri/paste-test.png
+          if-no-files-found: ignore
       - run: npm run desktop:build

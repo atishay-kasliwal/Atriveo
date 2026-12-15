@@ -270,9 +270,33 @@ mod tests {
     use super::*;
 
     const S_KEY: u16 = 1;
+    const TEXT_EDIT: &str = "com.apple.TextEdit";
+
+    fn text_edit() -> Option<Retained<NSRunningApplication>> {
+        NSRunningApplication::runningApplicationsWithBundleIdentifier(&NSString::from_str(
+            TEXT_EDIT,
+        ))
+        .firstObject()
+    }
+
+    /// Asked through a separate process: this one has no run loop, so its own
+    /// idea of the front app never changes.
+    fn front_app() -> String {
+        let run = |program: &str, args: &[&str]| {
+            std::process::Command::new(program)
+                .args(args)
+                .output()
+                .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+                .unwrap_or_default()
+        };
+        let front = run("lsappinfo", &["front"]);
+        run("lsappinfo", &["info", "-only", "bundleid", &front])
+    }
 
     #[test]
     fn paste_reaches_a_real_app() {
+        use super::super::wait_until;
+
         if std::env::var("ATRIVEO_PASTE_TESTS").as_deref() != Ok("1") {
             return;
         }
@@ -280,29 +304,46 @@ mod tests {
             eprintln!("PASTE TEST SKIPPED: no Accessibility access on this runner");
             return;
         }
+        let step = Duration::from_millis(250);
         let marker = "ATRIVEO-SYNTHETIC-PASTE-TEST";
         let file = std::env::temp_dir().join("atriveo-paste-test.txt");
         std::fs::write(&file, "").unwrap();
-        let mut editor =
-            std::process::Command::new("/System/Applications/TextEdit.app/Contents/MacOS/TextEdit")
-                .arg(&file)
-                .spawn()
-                .unwrap();
-        let pid = editor.id() as i32;
-        std::thread::sleep(Duration::from_secs(8));
-        if let Some(app) = NSRunningApplication::runningApplicationWithProcessIdentifier(pid) {
-            app.activateWithOptions(NSApplicationActivationOptions::empty());
-        }
-        std::thread::sleep(Duration::from_secs(2));
+        // Through Launch Services, which lets the sandboxed app save the file.
+        let opened = std::process::Command::new("open")
+            .args(["-a", "TextEdit"])
+            .arg(&file)
+            .status()
+            .unwrap();
+        assert!(opened.success());
+        let in_front = wait_until(Duration::from_secs(30), step, || {
+            text_edit().is_some() && front_app().contains(TEXT_EDIT)
+        });
+        std::thread::sleep(Duration::from_secs(5));
+        let app = text_edit().expect("TextEdit is running");
+        let pid = app.processIdentifier();
+        eprintln!(
+            "TextEdit came to the front: {in_front}, now {}",
+            front_app()
+        );
+
         PlatformClipboard::default().write_text(marker).unwrap();
         assert!(press_with_command(pid, DEFAULT_V_KEY));
         std::thread::sleep(Duration::from_secs(1));
         assert!(press_with_command(pid, S_KEY));
-        let saved =
-            super::super::wait_until(Duration::from_secs(10), Duration::from_millis(200), || {
-                std::fs::read_to_string(&file).is_ok_and(|text| text == marker)
-            });
-        let _ = editor.kill().and_then(|()| editor.wait());
+        let saved = wait_until(Duration::from_secs(10), step, || {
+            std::fs::read_to_string(&file).is_ok_and(|text| text == marker)
+        });
+        if !saved {
+            eprintln!(
+                "file after the paste: {:?}, front app {}",
+                std::fs::read_to_string(&file),
+                front_app()
+            );
+            let _ = std::process::Command::new("screencapture")
+                .args(["-x", "paste-test.png"])
+                .status();
+        }
+        app.forceTerminate();
         let _ = std::fs::remove_file(&file);
         assert!(saved, "TextEdit did not receive exactly one paste");
         eprintln!("PASTE TEST RAN: TextEdit received and saved the text");
