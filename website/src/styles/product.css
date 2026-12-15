@@ -102,3 +102,72 @@ body{line-height:1.6}.wrap,.wide{width:min(1440px,calc(100% - 64px));margin-inli
   .sample-heading > p { max-width: none; }
   .real-intro .hero-description { line-height: 1.55; }
 }
+
+/* Give the workspace the full canvas while keeping long text readable. */
+:root {
+  --accent: #5031bc;
+  --line: #e2dcef;
+}
+.wide {
+  width: calc(100% - clamp(24px, 3vw, 48px));
+}
+.site-header.wrap {
+  padding-inline: clamp(12px, 1.5vw, 24px);
+}
+.real-hero {
+  padding-top: 12px;
+}
+.real-intro {
+  padding: clamp(22px, 4vw, 56px) clamp(16px, 3vw, 48px);
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(115deg, #ebe1ff, #f7edff 50%, #fff0dc);
+}
+.real-intro h1 {
+  font-weight: 700;
+}
+.real-actions .button:hover,
+.not-found .button:hover {
+  background: #3d219c;
+}
+.product-study {
+  padding: 0 clamp(8px, 1vw, 16px) 4px;
+  background: #251a38;
+  color: #fff;
+  border-radius: 0 0 18px 18px;
+}
+.product-study .preview-toolbar,
+.product-study figcaption {
+  color: #eee4ff;
+  border-top: 0;
+}
+.product-study :focus-visible {
+  outline-color: #efcfff;
+}
+.study-switch button[aria-pressed=true] {
+  background: #5031bc;
+}
+.sample-section {
+  background: #f2ebff;
+  box-shadow: 0 0 0 100vmax #f2ebff;
+}
+.layout-section {
+  background: #fff4e5;
+  box-shadow: 0 0 0 100vmax #fff4e5;
+}
+.content-types li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #f4effc;
+}
+.real-community nav a:hover {
+  color: var(--accent);
+}
+@media (max-width: 700px) {
+  .content-types {
+    gap: 6px;
+    padding-block: 14px 22px;
+  }
+  .product-study figcaption {
+    gap: 8px;
+  }
+}

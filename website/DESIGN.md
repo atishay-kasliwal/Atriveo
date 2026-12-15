@@ -108,3 +108,7 @@ The sample search uses fixed examples adapted from the app’s bundled samples. 
 ## Current website revision for #117
 
 Lead with the actual workspace and a short invitation to try the bundled search. Keep the development status above the heading. Follow the examples with the workflow, dock detail, privacy principles and contribution links. Use locally hosted Manrope, graphite text and a deep green action color on white. Pale backgrounds separate the interactive example and layout detail. Keep mobile search text at 16px and suggestion targets at least 44px tall. Use compact headings across all six routes and a narrower reading column for policy pages. Earlier design studies are historical references.
+
+### Brighter homepage styling
+
+Give the browser preview a dark plum frame and bring it closer to both edges of the page. Use violet for actions, a lilac background for sample search, and a warm background for the dock section. Keep legal and policy text in a narrower reading column. Retain real screenshots and compact heading sizes.
