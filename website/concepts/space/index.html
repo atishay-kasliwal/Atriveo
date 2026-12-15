@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atriveo — Website concept</title>
+<style>
+@font-face{font-family:Manrope;src:url('../../public/fonts/manrope-latin.woff2')}*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#191b20;font:16px Manrope,system-ui,sans-serif}a{color:inherit;text-underline-offset:4px}header,main,footer{padding-inline:clamp(14px,2vw,32px)}header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}header a,footer a{text-decoration:none}header strong{font-size:22px;letter-spacing:-.06em}header strong::before{content:'▰';color:#244bcc;margin-right:7px}.pitch{background:#f0f3fc;border:1px solid #cdd4e4;padding:clamp(22px,4vw,62px);display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:32px}.pitch h1{margin:0;font-size:clamp(32px,4.1vw,58px);line-height:1.04;letter-spacing:-.055em;max-width:15ch}.pitch p{max-width:40ch;line-height:1.6;margin:0 0 16px}.label{font-size:13px;font-weight:700}.button{display:inline-block;background:#244bcc;color:white;padding:11px 17px;text-decoration:none}.preview{margin:0;background:#1c2029;padding:clamp(9px,1.5vw,24px);color:white}.preview img{display:block;width:100%;height:auto}.preview figcaption{margin-top:10px;font-size:13px}.reasons{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #cdd4e4;margin-top:24px}.reasons article{padding:24px}.reasons article+article{border-left:1px solid #cdd4e4}.reasons h2{margin:0;font-size:20px}.reasons p{margin-bottom:0;line-height:1.55}.contribute{padding:28px 0;border-bottom:1px solid #cdd4e4;display:flex;gap:20px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.contribute h2{margin:0}a:focus-visible{outline:3px solid #266bf3;outline-offset:4px}@media(max-width:650px){.pitch,.reasons{grid-template-columns:1fr;gap:0}.pitch h1{margin-bottom:16px}.reasons article+article{border-left:0;border-top:1px solid #cdd4e4}footer{flex-wrap:wrap}}
+
+.preview{position:relative;isolation:isolate;overflow:hidden;background:#101727;padding:clamp(20px,3vw,48px)}
+.preview::before,.preview::after{content:"";position:absolute;inset:-24px;z-index:-1;pointer-events:none}
+.preview::before{background:radial-gradient(ellipse at 12% 20%,#2d5090 0,transparent 55%),radial-gradient(ellipse at 83% 85%,#185e69 0,transparent 52%);animation:nebula 16s ease-in-out infinite alternate}
+.preview::after{background-image:radial-gradient(circle,#ffffffb5 1px,transparent 1.5px),radial-gradient(circle,#a9c7ff75 1px,transparent 1.5px);background-size:71px 79px,119px 113px;background-position:12px 20px,41px 9px;animation:stars 22s linear infinite alternate}
+.preview img{border-radius:8px;box-shadow:0 14px 44px #0009}
+.preview figcaption{display:inline-block;padding:4px 8px;background:#101727;border-radius:4px}
+@keyframes nebula{from{transform:translate(-12px,8px)}to{transform:translate(12px,-8px)}}
+@keyframes stars{from{transform:translate(0,0)}to{transform:translate(18px,-18px)}}
+@media(prefers-reduced-motion:reduce){.preview::before,.preview::after{animation:none}}
+</style>
+<header><strong>Atriveo</strong><a href="https://github.com/atishay-kasliwal/Atriveo">GitHub ↗</a></header>
+<main>
+<section class="pitch">
+<div><p class="label">Clipboard workspace · In development</p><h1>Keep what you copy.</h1></div>
+<div><p>Find that link, note, or line of code again. Atriveo is a free, open-source clipboard workspace for macOS and Windows.</p><a class="button" href="#workspace">See the workspace ↓</a></div>
+</section>
+<figure id="workspace" class="preview"><img src="../../public/images/app-workspace-dark.webp" width="2400" height="1200" alt="Atriveo’s dark browser preview showing clipboard categories arranged in columns"><figcaption>Browser development preview with sample content. Clipboard access is off.</figcaption></figure>
+<section class="reasons" aria-label="Workspace features"><article><h2>Find past copies</h2><p>Search across categories, from text and links to images and code.</p></article><article><h2>Make room</h2><p>Arrange the columns you use most and tuck the rest into the dock.</p></article><article><h2>Keep it local</h2><p>The desktop workspace is designed to work offline without an account.</p></article></section>
+<section class="contribute"><h2>Help shape Atriveo.</h2><a href="https://github.com/atishay-kasliwal/Atriveo/issues">Explore open issues ↗</a></section>
+</main>
+<footer><span>Free and open source</span><a href="https://github.com/atishay-kasliwal/Atriveo">Project on GitHub ↗</a></footer>
+</html>
