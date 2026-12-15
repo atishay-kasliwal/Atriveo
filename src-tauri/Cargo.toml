@@ -46,14 +46,17 @@ security-framework = { version = "=3.7.0", default-features = false }
 rfd = { version = "=0.18.0", default-features = false }
 # Clipboard capture (NSPasteboard); same versions Tauri already uses.
 objc2 = "=0.6.5"
-objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSString", "NSArray", "NSData"] }
-objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSPasteboard", "NSPasteboardItem", "NSWorkspace", "NSRunningApplication"] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "block2", "NSArray", "NSData", "NSDictionary", "NSNotification", "NSOperation", "NSString", "NSValue"] }
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "libc", "NSPasteboard", "NSPasteboardItem", "NSWorkspace", "NSRunningApplication"] }
+# Direct paste (#55): one keystroke to the app the user came from.
+objc2-core-graphics = { version = "=0.3.2", default-features = false, features = ["std", "libc", "CGEvent", "CGEventSource", "CGEventTypes", "CGRemoteOperation"] }
+block2 = "=0.6.2"
 
 # Windows: SQLCipher with OpenSSL built from source; keys protected with DPAPI.
 [target.'cfg(windows)'.dependencies]
 rfd = { version = "=0.18.0", default-features = false }
 rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled-sqlcipher-vendored-openssl"] }
-windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Threading", "Win32_UI_Accessibility", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 # Other targets (CI metadata and audits only): SQLCipher with vendored OpenSSL.
 [target.'cfg(not(any(target_os = "macos", windows)))'.dependencies]

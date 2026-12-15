@@ -4,6 +4,7 @@ pub mod capture;
 pub mod decoder;
 mod files;
 mod lifecycle;
+mod paste;
 mod settings;
 mod shortcut;
 mod status;
@@ -544,7 +545,7 @@ fn copy_item(
         return Err("invalid item");
     }
     let text = item_text(&history, &request.id)?.ok_or("this item can't be copied yet")?;
-    Ok(runtime.copy(text))
+    Ok(runtime.copy(text).is_some())
 }
 
 #[derive(Debug, Serialize)]
@@ -655,7 +656,117 @@ fn copy_private(
         return Err("invalid item");
     }
     let text = runtime.private_text(request.id).ok_or("item is gone")?;
-    Ok(runtime.copy(text))
+    Ok(runtime.copy(text).is_some())
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct PasteTargetRequest {
+    protocol_version: u16,
+    /// Ask macOS for Accessibility access (an explicit user action).
+    request_permission: bool,
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PasteTargetView {
+    token: u64,
+    /// Stays the same for the same app, unlike the token.
+    app: String,
+    name: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PasteTargetResponse {
+    protocol_version: u16,
+    /// The app in front before Atriveo, if any.
+    target: Option<PasteTargetView>,
+    permitted: bool,
+}
+
+/// Which app a paste would go to, and whether the OS allows it (#55).
+#[tauri::command]
+fn paste_target(
+    window: tauri::WebviewWindow,
+    request: PasteTargetRequest,
+) -> Result<PasteTargetResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    let permitted = if request.request_permission {
+        paste::platform::request_permission()
+    } else {
+        paste::platform::permitted()
+    };
+    Ok(PasteTargetResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        target: paste::TRACKER.current().map(|target| PasteTargetView {
+            token: target.token,
+            app: format!("{}:{}", target.app.pid, target.app.window),
+            name: target.app.name,
+        }),
+        permitted,
+    })
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct PasteItemRequest {
+    protocol_version: u16,
+    id: String,
+    /// The target the user saw, from `paste_target`.
+    target: u64,
+    /// The item is from the private session.
+    private: bool,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PasteItemResponse {
+    protocol_version: u16,
+    /// Why nothing was pasted; `None` when the keystroke was sent.
+    problem: Option<paste::Problem>,
+    /// The item is on the clipboard.
+    copied: bool,
+}
+
+/// Paste an item's plain text into the app the user came from (#55).
+/// Runs off the main thread because it waits for that app.
+#[tauri::command(async)]
+fn paste_item(
+    window: tauri::WebviewWindow,
+    app: AppHandle,
+    history: State<'_, Arc<HistoryService>>,
+    runtime: State<'_, Arc<CaptureRuntime>>,
+    gate: State<'_, paste::PasteGate>,
+    request: PasteItemRequest,
+) -> Result<PasteItemResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !valid_item_id(&request.id) {
+        return Err("invalid item");
+    }
+    let _turn = gate.enter().ok_or("a paste is already running")?;
+    let text = if request.private {
+        runtime.private_text(request.id).ok_or("item is gone")?
+    } else {
+        item_text(&history, &request.id)?.ok_or("this item can't be pasted yet")?
+    };
+    let result = paste::deliver(
+        &paste::PlatformDesktop::new(&app),
+        &paste::TRACKER,
+        request.target,
+        paste::Timing::DEFAULT,
+        || runtime.copy(text),
+    );
+    let refusal = result.err();
+    if refusal.is_some_and(|refusal| refusal.left) {
+        // Atriveo is already out of the way, so come back to explain.
+        show_main(&app);
+    }
+    Ok(PasteItemResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        problem: refusal.map(|refusal| refusal.problem),
+        copied: refusal.is_none_or(|refusal| refusal.copied),
+    })
 }
 
 #[derive(Debug, Deserialize)]
@@ -1316,6 +1427,9 @@ const AUTOSTART_ARG: &str = "--autostart";
 struct BackgroundAvailable(bool);
 
 fn show_main(app: &AppHandle) {
+    // A paste hides the whole app on macOS, not just its window.
+    #[cfg(target_os = "macos")]
+    let _ = app.show();
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
         let _ = window.show();
@@ -1413,6 +1527,9 @@ pub fn run() {
                     eprintln!("Atriveo could not verify that it is the only running copy.");
                 }
             }
+            // Before the window shows, so the app in front now is remembered.
+            paste::platform::track();
+            app.manage(paste::PasteGate::default());
             app.manage(SettingsStore::open(data_dir.clone()));
             // Encrypted history: opened (or created) at launch. Nothing is
             // captured yet; this only provisions keys and checks integrity.
@@ -1490,6 +1607,8 @@ pub fn run() {
             list_private,
             read_private_text,
             copy_private,
+            paste_target,
+            paste_item,
             retention,
             set_pinned,
             item_thumbnail,

@@ -138,4 +138,10 @@ jobs:
       - run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
       - run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      # Pastes into a scratch TextEdit or Notepad document (runner only). On its
+      # own, because the clipboard tests above use the same clipboard.
+      - name: Paste into a real app
+        env:
+          ATRIVEO_PASTE_TESTS: '1'
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml --lib paste_reaches_a_real_app -- --nocapture
       - run: npm run desktop:build

@@ -4,6 +4,7 @@ import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, t
 import { formats as colorFormats, parseColor } from './colors';
 import { detectLanguage, lineCount, linkDetails } from './content';
 import { BackupSection } from './Backup';
+import { usePaste } from './Paste';
 import { createCollection, deleteCollection, listCollections, setInCollection, type Collection, deleteItems, pinItems, undoDelete, editItemText, itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings, type LayoutPreset, summonShortcut, launchAtLogin, shortcutFromEvent, shortcutLabel, type ShortcutState, type ShortcutProblem } from './foundation';
 
 const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
@@ -337,6 +338,16 @@ function App() {
 
   /** Arrow keys move between cards: up/down within a column, left/right
    *  across columns at the same position. ⌘C / Ctrl+C copies the card. */
+  const direct = usePaste(desktopHistory, capture?.private === true, historyEpoch, setNotice);
+
+  /** Paste the picked items one by one, in the order they were picked. */
+  function startQueue() {
+    const known = new Map([...items, ...results].map((item) => [item.id, item.title]));
+    direct.start([...picked].map((id) => ({ id, title: known.get(id) ?? 'Item' })));
+    setPicked(new Set());
+    setSelecting(false);
+  }
+
   function moveBetweenCards(event: ReactKeyboardEvent<HTMLDivElement>) {
     const card = (event.target as HTMLElement).closest<HTMLButtonElement>('.content-card');
     if (!card) return;
@@ -417,12 +428,13 @@ function App() {
     setMenu({ item, x: Math.min(x, window.innerWidth - 200), y: Math.min(y, window.innerHeight - 180) });
   }
 
-  function menuAction(action: 'open' | 'copy' | 'pin' | 'delete') {
+  function menuAction(action: 'open' | 'copy' | 'paste' | 'pin' | 'delete') {
     if (!menu) return;
     const { item } = menu;
     setMenu(null);
     if (action === 'open') setSelected(item);
     if (action === 'copy') (capture?.private ? copyPrivate(item.id) : copyItem(item.id)).then((ok) => setNotice(ok ? 'Copied.' : 'Couldn’t copy right now.')).catch(() => setNotice('Couldn’t copy right now.'));
+    if (action === 'paste') void direct.paste(item.id);
     if (action === 'pin') setPinned(item.id, !item.pinned).then(() => setNotice(item.pinned ? 'Unpinned.' : 'Pinned. This item is always kept.')).catch(() => setNotice('That didn’t work.'));
     if (action === 'delete') deleteItem(item.id).then(() => afterDelete([item.id], 1)).catch(() => setNotice('Couldn’t delete that item.'));
   }
@@ -510,7 +522,7 @@ function App() {
 
   const ThemeIcon = appearance === 'system' ? Monitor : dark ? Moon : Sun;
   return (
-    <main className="app-shell" aria-label="Atriveo workspace" onContextMenu={openMenu} onKeyDown={(event) => { if ((event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) && (event.target as HTMLElement).closest('.content-card')) { const box = (event.target as HTMLElement).getBoundingClientRect(); openMenu({ clientX: box.left + 16, clientY: box.top + 16, target: event.target, preventDefault: () => event.preventDefault() }); } }}>
+    <main className="app-shell" aria-label="Atriveo workspace" onContextMenu={openMenu} onKeyDown={(event) => { if (desktopHistory && !event.repeat && event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !selecting && !(event.target as HTMLElement).closest('input, textarea, select, [role="dialog"]')) { const id = (event.target as HTMLElement).closest<HTMLElement>('.content-card')?.dataset.itemId; if (id || direct.queueing) { event.preventDefault(); void (direct.queueing ? direct.pasteNext() : direct.paste(id!)); } } if ((event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) && (event.target as HTMLElement).closest('.content-card')) { const box = (event.target as HTMLElement).getBoundingClientRect(); openMenu({ clientX: box.left + 16, clientY: box.top + 16, target: event.target, preventDefault: () => event.preventDefault() }); } }}>
       <header className="app-chrome">
         <span className="brand"><span className="brand-mark" aria-hidden="true"><span /><span /></span>Atriveo</span>
         <span className="preview-label">Foundation preview</span>
@@ -531,8 +543,10 @@ function App() {
       {selecting && <section className="bulk-bar" aria-label="Selected items"><span>{picked.size} selected</span>
         <button type="button" className="subtle-button" disabled={picked.size === 0} onClick={() => bulkPin(true)}>Pin</button>
         <button type="button" className="subtle-button" disabled={picked.size === 0} onClick={() => bulkPin(false)}>Unpin</button>
+        <button type="button" className="subtle-button" disabled={picked.size === 0} onClick={startQueue}>Paste in order</button>
         <button type="button" className="subtle-button danger" disabled={picked.size === 0} onClick={bulkDelete}>Delete</button>
       </section>}
+      {direct.panels}
       {undoable && <section className="bulk-bar undo-bar" aria-label="Undo delete"><span>{undoable.length === 1 ? 'Item deleted.' : `${undoable.length} items deleted.`} You can undo this for 10 minutes.</span><button type="button" className="subtle-button" onClick={undoLastDelete}>Undo</button></section>}
       {capture?.state === 'storageFull' && <section className="capture-intro" aria-label="Storage full">
         <div><h2>History is full of pinned items</h2><p>New copies aren’t being saved because pinned items alone reach your history limit. Unpin or delete some items, or raise the limit in Settings → Keep history.</p></div>
@@ -593,6 +607,7 @@ function App() {
       }}>
         <button type="button" role="menuitem" onClick={() => menuAction('open')}>Open</button>
         <button type="button" role="menuitem" onClick={() => menuAction('copy')}>Copy</button>
+        {direct.target && <button type="button" role="menuitem" onClick={() => menuAction('paste')}>Paste into {direct.target.name}</button>}
         {!capture?.private && <button type="button" role="menuitem" onClick={() => menuAction('pin')}>{menu.item.pinned ? 'Unpin' : 'Pin'}</button>}
         {!capture?.private && <button type="button" role="menuitem" className="danger" onClick={() => menuAction('delete')}>Delete</button>}
       </div>}
@@ -602,6 +617,7 @@ function App() {
       {draft !== null ? <div className="edit-area"><textarea aria-label="Edit text" dir="auto" value={draft} onChange={(event) => setDraft(event.target.value)} rows={8} spellCheck={selected.category !== 'code'} /><div className="detail-actions"><button type="button" className="subtle-button" onClick={() => setDraft(null)}>Cancel</button><button type="button" className="subtle-button" disabled={!draft.trim()} onClick={saveDraft}>Save edit</button></div></div> : <pre dir="auto" className={`detail-content ${selected.category === 'code' ? 'code-content' : ''}`}>{desktopHistory ? (detail?.text ?? (detail ? 'This item has no text to show yet.' : 'Loading…')) : selected.content}</pre>}{desktopHistory ? <div className="detail-actions">
         {detail?.truncated && <p className="dialog-note">Showing the first 256 KB.</p>}
         <button type="button" className="subtle-button" disabled={!detail?.text} onClick={() => (capture?.private ? copyPrivate(selected.id) : copyItem(selected.id)).then((ok) => setNotice(ok ? 'Copied.' : 'Couldn’t copy right now.')).catch(() => setNotice('Couldn’t copy right now.'))}>Copy</button>
+        {direct.target && <button type="button" className="subtle-button" disabled={!detail?.text} onClick={() => { const { id } = selected; setSelected(null); void direct.paste(id); }}>Paste into {direct.target.name}</button>}
         {!capture?.private && draft === null && detail?.text && ['text', 'code', 'links', 'snippets', 'colors'].includes(selected.category) && <button type="button" className="subtle-button" onClick={() => setDraft(detail.text ?? '')}>Edit</button>}
         {!capture?.private && <fieldset className="item-collections"><legend>Collections</legend>
           {collectionList.map((c) => <label key={c.id}><input type="checkbox" checked={itemCollections.includes(c.id)} onChange={(event) => { const member = event.target.checked; setInCollection(c.id, [selected.id], member).then(() => { setItemCollections((current) => member ? [...current, c.id] : current.filter((id) => id !== c.id)); setNotice(member ? `Added to ${c.name}. Items in collections are always kept.` : `Removed from ${c.name}.`); }).catch(() => setNotice('That didn’t work.')); }} />{c.name}</label>)}

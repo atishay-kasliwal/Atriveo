@@ -23,6 +23,8 @@
     "allow-list-private",
     "allow-read-private-text",
     "allow-copy-private",
+    "allow-paste-target",
+    "allow-paste-item",
     "allow-retention",
     "allow-set-pinned",
     "allow-item-thumbnail",

@@ -18,10 +18,13 @@ flowchart TD
     I --> K[Build local search and previews]
     K --> J
     J --> L[Search, edit, pin or save a snippet]
-    L --> M[Copy or paste when you need it]
+    L --> M[Copy when you need it]
+    L --> P{Paste: is the named app back in front?}
+    P -->|Yes| Q[Paste once into that app]
+    P -->|No| R[Paste nothing and explain]
 ```
 
-In plain language: **copy → check privacy → organize locally → find it → reuse it**. Recognized secrets and excluded content never reach app persistence. Detection cannot identify every unmarked password. Private sessions must not write content to app databases, attachments, indexes, caches or logs; OS swap/crash-dump exposure and cleanup limitations need security review. Recopying an item must not create an endless capture loop.
+In plain language: **copy → check privacy → organize locally → find it → reuse it**. Recognized secrets and excluded content never reach app persistence. Detection cannot identify every unmarked password. Private sessions must not write content to app databases, attachments, indexes, caches or logs; OS swap/crash-dump exposure and cleanup limitations need security review. Recopying an item must not create an endless capture loop. Direct paste and the paste queue go only to the app named on the button; see [direct paste](../architecture/direct-paste.md).
 
 The seven categories are text, code, links, images, colors, files and snippets. Expanded categories stay in one horizontal row; hidden categories remain accessible in the bottom dock. Each expanded column scrolls vertically. Global search and category search use the same eligible local content.
 

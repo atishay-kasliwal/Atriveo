@@ -2,7 +2,7 @@
 
 Status: in progress for #76. This page maps each threat in the [threat model](threat-model.md) (T01–T15) to the automated tests that cover it today. It also lists what is not covered yet and why. Every test uses synthetic data only; none reads the real clipboard or key store unless CI opts in.
 
-CI runs everything listed here on **macOS 15** and **Windows Server 2025** (`cargo test`) and in Chromium (`npm test`). Tests marked *macOS* run only there. Tests marked *CI opt-in* need `ATRIVEO_KEYSTORE_TESTS=1` or `ATRIVEO_CLIPBOARD_TESTS=1`.
+CI runs everything listed here on **macOS 15** and **Windows Server 2025** (`cargo test`) and in Chromium (`npm test`). Tests marked *macOS* run only there. Tests marked *CI opt-in* need `ATRIVEO_KEYSTORE_TESTS=1`, `ATRIVEO_CLIPBOARD_TESTS=1` or `ATRIVEO_PASTE_TESTS=1`.
 
 ## Coverage by threat
 
@@ -21,7 +21,7 @@ CI runs everything listed here on **macOS 15** and **Windows Server 2025** (`car
 | **T11** Copy loops or exhaustion | `atriveos_own_writes_are_not_captured_but_other_copies_are`, `copying_the_same_content_again_refreshes_instead_of_duplicating`, `unstable_snapshots_are_retried_then_dropped_never_mixed`, `empty_unsupported_and_oversized_snapshots_are_skipped`, `denied_access_stops_capture_without_retry_loops` | Performance budgets (#75) |
 | **T12** Purge or retention destroys the wrong data | `retention_removes_oldest_unpinned_items_and_never_pinned_ones`, `retention_reports_over_quota_when_pinned_items_alone_exceed_it`, `collections_group_items_and_protect_them_from_retention`, `reconcile_removes_interrupted_and_unreferenced_files_only`, `delete_removes_item_search_entry_and_attachment_files` | Referenced files are never deleted; managed copies are not built (#47) |
 | **T13** Update or build supply chain | CI: license and advisory checks (`check-licenses.mjs`, `check-storage-deps.mjs`, `npm audit`, `cargo audit`), SQLCipher source hash check, 14-day version policy | Signing and update verification arrive with releases (#34/#69/#85) |
-| **T14** Paste targets the wrong window | Not applicable: Atriveo copies to the clipboard and never pastes into other apps | Relevant if direct paste is approved (#65/#66) |
+| **T14** Paste targets the wrong window | `paste`: `another_app_in_front_since_then_means_no_paste`, `never_pastes_when_another_app_comes_to_the_front`, `never_pastes_something_else_that_was_copied_meanwhile`, `refusals_before_anything_happens_leave_clipboard_and_windows_alone`, `waits_for_keys_and_reports_failed_steps`, `paste_reaches_a_real_app` (*CI opt-in*). Playwright: `a paste that did not happen is explained and never retried`, `a paste queue keeps the picked order, pauses when the app changes and can be skipped or cancelled` | Windows: focus can change between the last check and the keystroke (accepted). Administrator windows need a hands-on check (#79) |
 | **T15** Rollback revives deleted content | `deletions_can_be_undone_until_the_window_passes` (undo ends after 10 minutes and finalized deletions stay gone), `text_edits_keep_the_original_and_detect_conflicts`, `refuses_a_database_from_a_newer_app_without_touching_it` | Restoring an old backup brings back items deleted since (by design, documented). Restoring an old valid encrypted copy is unsolved without an external counter (accepted, documented in the threat model) |
 
 ## What changed in #76

@@ -233,3 +233,12 @@ kbd { display: inline-flex; align-items: center; justify-content: center; gap: 3
 .context-menu button.danger { color: var(--warning); }
 .summon-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 .summon-section { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.bulk-bar .subtle-button, .paste-actions .subtle-button { margin-top: 0; }
+.paste-actions { display: flex; flex-shrink: 0; gap: 8px; }
+.paste-queue { flex-wrap: wrap; align-items: flex-start; }
+.paste-list { flex: 1 1 260px; min-width: 0; }
+.paste-list strong { font-weight: 550; }
+.paste-list ol { margin: 4px 0 0; padding-left: 20px; list-style: decimal; color: var(--muted); }
+.paste-list li { overflow-wrap: anywhere; }
+.paste-list li[aria-current] { color: var(--text); }
+.paste-list p { margin: 6px 0 0; color: var(--warning); }

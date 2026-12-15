@@ -205,6 +205,29 @@ export async function otherHistory(action: 'switch-history' | 'remove-other-hist
   return verifyHistory(await invoke<unknown>('other_history', { request: { protocolVersion: 1, action } }));
 }
 
+const PASTE_PROBLEMS = ['permissionNeeded', 'noTarget', 'targetChanged', 'notAllowed', 'keysHeld', 'notInFront', 'clipboardChanged', 'failed'] as const;
+export type PasteProblem = (typeof PASTE_PROBLEMS)[number];
+
+/** The app in front before Atriveo. `token` changes when another app was used
+ *  since; `app` stays the same for the same app (on Windows, window). */
+export interface PasteTarget { token: number; app: string; name: string }
+export interface PasteStatus { target: PasteTarget | null; permitted: boolean }
+
+/** Which app a paste would go to, optionally asking for permission first. */
+export async function pasteTarget(requestPermission = false): Promise<PasteStatus> {
+  const result = (await invoke<unknown>('paste_target', { request: { protocolVersion: 1, requestPermission } })) as Record<string, unknown> | null;
+  const target = result?.target as Record<string, unknown> | null | undefined;
+  if (result?.protocolVersion !== 1 || typeof result.permitted !== 'boolean' || (target !== null && (!Number.isSafeInteger(target?.token) || typeof target?.app !== 'string' || typeof target.name !== 'string' || target.name === ''))) throw new Error('Paste target could not be verified.');
+  return { target: target as PasteTarget | null, permitted: result.permitted };
+}
+
+/** Paste an item's text into the target the user saw. Never retried. */
+export async function pasteItem(id: string, target: number, isPrivate: boolean): Promise<{ problem: PasteProblem | null; copied: boolean }> {
+  const result = (await invoke<unknown>('paste_item', { request: { protocolVersion: 1, id, target, private: isPrivate } })) as Record<string, unknown> | null;
+  if (result?.protocolVersion !== 1 || (result.problem !== null && !(PASTE_PROBLEMS as readonly unknown[]).includes(result.problem)) || typeof result.copied !== 'boolean') throw new Error('Paste result could not be verified.');
+  return { problem: result.problem as PasteProblem | null, copied: result.copied };
+}
+
 export type CaptureState = 'off' | 'on' | 'paused' | 'permissionNeeded' | 'historyUnavailable' | 'storageFull';
 
 export interface CaptureStatus {

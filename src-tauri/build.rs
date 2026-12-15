@@ -18,6 +18,8 @@ fn main() {
             "list_private",
             "read_private_text",
             "copy_private",
+            "paste_target",
+            "paste_item",
             "retention",
             "set_pinned",
             "item_thumbnail",

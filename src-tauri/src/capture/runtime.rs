@@ -10,7 +10,7 @@ use super::policy::CapturePolicy;
 use crate::storage::service::HistoryService;
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -58,7 +58,7 @@ pub struct PrivateView {
 }
 
 enum Request {
-    Copy(String, Sender<bool>),
+    Copy(String, Sender<Option<u64>>),
     PrivateItems(Sender<Vec<PrivateView>>),
     PrivateText(String, Sender<Option<String>>),
 }
@@ -172,15 +172,9 @@ impl CaptureRuntime {
     }
 
     /// Put text on the clipboard for the user without capturing it again.
-    pub fn copy(&self, text: String) -> bool {
-        let (reply, answer) = mpsc::channel();
-        let sent = self
-            .requests
-            .lock()
-            .unwrap_or_else(|p| p.into_inner())
-            .send(Request::Copy(text, reply))
-            .is_ok();
-        sent && answer.recv_timeout(Duration::from_secs(2)).unwrap_or(false)
+    /// Returns the clipboard's change counter afterwards.
+    pub fn copy(&self, text: String) -> Option<u64> {
+        self.ask(|reply| Request::Copy(text, reply)).flatten()
     }
 
     fn publish(&self, status: CaptureStatus) {
@@ -205,6 +199,7 @@ impl CaptureRuntime {
         let mut denied_ticks = 0u32;
         let mut storage_full = false;
         let mut last_retention = std::time::Instant::now();
+        let mut waiting: Option<Request> = None;
         loop {
             let mut changed = false;
             let due = last_retention.elapsed() >= Duration::from_secs(60);
@@ -220,10 +215,10 @@ impl CaptureRuntime {
                     }
                 }
             }
-            while let Ok(request) = requests.try_recv() {
+            while let Some(request) = waiting.take().or_else(|| requests.try_recv().ok()) {
                 match request {
                     Request::Copy(text, reply) => {
-                        let _ = reply.send(coordinator.write_text(&text).is_ok());
+                        let _ = reply.send(coordinator.write_text(&text).ok());
                     }
                     Request::PrivateItems(reply) => {
                         let items = coordinator
@@ -344,7 +339,12 @@ impl CaptureRuntime {
             } else {
                 (interval * 2).min(IDLE)
             };
-            std::thread::sleep(interval);
+            // Answer the user at once instead of after the polling pause.
+            match requests.recv_timeout(interval) {
+                Ok(request) => waiting = Some(request),
+                Err(RecvTimeoutError::Timeout) => {}
+                Err(RecvTimeoutError::Disconnected) => std::thread::sleep(interval),
+            }
         }
     }
 }

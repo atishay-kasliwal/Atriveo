@@ -161,14 +161,14 @@ impl<C: Clipboard> Coordinator<C> {
     }
 
     /// Write text for the user (for example "copy again") without
-    /// re-capturing it.
-    pub fn write_text(&mut self, text: &str) -> Result<(), ClipboardError> {
+    /// re-capturing it. Returns the clipboard's change counter afterwards.
+    pub fn write_text(&mut self, text: &str) -> Result<u64, ClipboardError> {
         let sequence = self.clipboard.write_text(text)?;
         self.own_writes.push(sequence);
         if self.own_writes.len() > 8 {
             self.own_writes.remove(0);
         }
-        Ok(())
+        Ok(sequence)
     }
 
     /// Check for one change and handle it. `now` is Unix milliseconds.

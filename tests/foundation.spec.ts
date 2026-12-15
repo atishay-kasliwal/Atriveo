@@ -236,6 +236,8 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
     let summon: string | null = null;
     let login = false;
     let otherHistory = false;
+    const paste = { target: { token: 3, app: '70:0', name: 'TextEdit' } as unknown, permitted: true, problem: null as string | null };
+    Object.assign(window, { __paste: paste });
     const settings: Record<string, unknown> = { appearance: 'system', expandedCategories: ['text', 'code', 'links', 'images'], keepRunningInBackground: true, captureEnabled: options.captureEnabled };
     const status = { protocolVersion: 1, mode: 'foundation', clipboardAccess: false, persistentPayloads: false, externalProcessing: false, appVersion: '0.1.0', platform: 'macos' };
     (window as unknown as { __capture: () => void }).__capture = () => {
@@ -357,6 +359,16 @@ async function mockCapture(page: import('@playwright/test').Page, options: { cap
         settings.appearance = 'dark';
         revision += 1; capture = { ...capture, historyRevision: revision };
         return answer(null, { items: 1, limitsLifted: true });
+      }
+      if (command === 'paste_target') {
+        if (request.requestPermission) { calls.push([command, request]); paste.permitted = true; }
+        return { protocolVersion: 1, target: paste.target, permitted: paste.permitted };
+      }
+      if (command === 'paste_item') {
+        calls.push([command, request]);
+        const problem = paste.problem;
+        paste.problem = null;
+        return { protocolVersion: 1, problem, copied: problem === null || problem === 'notInFront' };
       }
       if (command === 'other_history') {
         calls.push([command, request]);
@@ -943,4 +955,123 @@ test('restoring replaces what is shown, and the earlier history can be switched 
     ['other_history', { protocolVersion: 1, action: 'switch-history' }],
     ['other_history', { protocolVersion: 1, action: 'remove-other-history' }],
   ]);
+});
+
+/** Change what the pretend OS reports, as if the user had used other apps. */
+async function setPaste(page: Page, next: Record<string, unknown>) {
+  await page.evaluate(async (value) => {
+    Object.assign((window as unknown as { __paste: object }).__paste, value);
+    window.dispatchEvent(new Event('focus'));
+    // Let the app read the new target before the test acts on it.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }, next);
+}
+
+test('paste names its target, works from the menu, details and keyboard, and is sent once', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  const card = page.getByRole('button', { name: 'Preview Synthetic meeting note' });
+  const id = await card.getAttribute('data-item-id');
+  await card.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Paste into TextEdit' }).click();
+  await expect(page.locator('span[role="status"].sr-only')).toHaveText('Sent to TextEdit.');
+  await card.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Paste into TextEdit' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await card.focus();
+  await page.keyboard.press('ControlOrMeta+Enter');
+  await expect.poll(async () => (await calls(page) as unknown[]).length).toBe(3);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const request = { protocolVersion: 1, id, target: 3, private: false };
+  expect(await calls(page)).toEqual([['paste_item', request], ['paste_item', request], ['paste_item', request]]);
+});
+
+test('paste asks for permission only when chosen, and copying still works without it', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  await setPaste(page, { permitted: false });
+  const card = page.getByRole('button', { name: 'Preview Synthetic meeting note' });
+  await expect(page.getByRole('region', { name: 'Permission to paste' })).toHaveCount(0);
+  await card.focus();
+  await page.keyboard.press('ControlOrMeta+Enter');
+  const panel = page.getByRole('region', { name: 'Permission to paste' });
+  await expect(panel).toContainText('Copying works without it.');
+  expect(await calls(page)).toEqual([]);
+  await panel.getByRole('button', { name: 'Allow…' }).click();
+  await expect(panel).toHaveCount(0);
+  expect(await calls(page)).toEqual([['paste_target', { protocolVersion: 1, requestPermission: true }]]);
+});
+
+test('a paste that did not happen is explained and never retried', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  const card = page.getByRole('button', { name: 'Preview Synthetic meeting note' });
+  for (const [problem, text] of [
+    ['targetChanged', 'You used another app in the meantime, so nothing was pasted.'],
+    ['notInFront', 'TextEdit didn’t come to the front, so nothing was pasted. The item is on your clipboard.'],
+    ['notAllowed', 'Windows doesn’t let Atriveo type into TextEdit'],
+    ['clipboardChanged', 'Something else was copied at the same moment'],
+  ]) {
+    await setPaste(page, { problem });
+    await card.focus();
+    await page.keyboard.press('ControlOrMeta+Enter');
+    await expect(page.getByRole('alert')).toContainText(text!);
+  }
+  expect(await calls(page)).toHaveLength(4);
+  await page.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+
+  await setPaste(page, { target: null });
+  await card.focus();
+  await page.keyboard.press('ControlOrMeta+Enter');
+  await expect(page.getByRole('alert')).toContainText('Open the app you want to paste into');
+  expect(await calls(page)).toHaveLength(4);
+});
+
+test('a paste queue keeps the picked order, pauses when the app changes and can be skipped or cancelled', async ({ page }) => {
+  await mockCapture(page, { captureEnabled: true });
+  await page.goto('/');
+  const cards = page.locator('[data-item-id]');
+  await expect(cards).not.toHaveCount(0);
+  const ids = (await cards.evaluateAll((all) => all.map((card) => card.getAttribute('data-item-id')))).slice(0, 3);
+  expect(ids).toHaveLength(3);
+  const order = [ids[2]!, ids[0]!, ids[1]!];
+  const pick = async () => {
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
+    for (const id of order) await page.locator(`[data-item-id="${id}"]`).click();
+    await page.getByRole('button', { name: 'Paste in order' }).click();
+  };
+  await pick();
+  const queue = page.getByRole('region', { name: 'Paste queue' });
+  await expect(queue).toContainText('1 of 3');
+  expect(await calls(page)).toEqual([]);
+  await queue.getByRole('button', { name: 'Paste next into TextEdit' }).click();
+  await expect(queue).toContainText('2 of 3');
+
+  // Looking at another app and coming back is fine; a different app pauses it.
+  await setPaste(page, { target: { token: 5, app: '70:0', name: 'TextEdit' } });
+  await expect(queue.getByRole('button', { name: 'Paste next into TextEdit' })).toBeEnabled();
+  await setPaste(page, { target: { token: 6, app: '81:0', name: 'Mail' } });
+  await expect(queue).toContainText('Paused: this queue was going to TextEdit, but you were just in Mail.');
+  await expect(queue.getByRole('button', { name: /^Paste next/ })).toHaveCount(0);
+  await page.locator(`[data-item-id="${order[0]}"]`).focus();
+  await page.keyboard.press('ControlOrMeta+Enter');
+  expect(await calls(page)).toHaveLength(1);
+  await queue.getByRole('button', { name: 'Continue in Mail' }).click();
+
+  // A refused paste keeps the item at the front of the queue.
+  await setPaste(page, { problem: 'notInFront' });
+  await queue.getByRole('button', { name: 'Paste next into Mail' }).click();
+  await expect(page.getByRole('alert')).toContainText('Mail didn’t come to the front');
+  await expect(queue).toContainText('2 of 3');
+  await queue.getByRole('button', { name: 'Paste next into Mail' }).click();
+  await expect(queue).toContainText('3 of 3');
+  await queue.getByRole('button', { name: 'Skip' }).click();
+  await expect(queue).toHaveCount(0);
+  expect((await calls(page) as [string, { id: string; target: number }][]).map(([, request]) => [request.id, request.target])).toEqual([[order[0], 3], [order[1], 6], [order[1], 6]]);
+
+  await pick();
+  await queue.getByRole('button', { name: 'Cancel queue' }).click();
+  await expect(queue).toHaveCount(0);
+  expect(await calls(page)).toHaveLength(3);
 });
