@@ -1,10 +1,10 @@
 //! Encrypted local storage foundation (ADR 0003 and ADR 0004).
 //!
-//! This is the stage 2 build spike: an encrypted SQLCipher database,
-//! authenticated attachment streams and OS-protected key storage. It is
-//! exercised by tests only and is not yet wired into the running app. No
-//! clipboard content is captured or stored.
+//! An encrypted SQLCipher database, authenticated attachment streams,
+//! OS-protected key storage, and passphrase-protected backups (#59).
 
+pub mod active;
+pub mod backup;
 pub mod blob;
 pub mod blobstore;
 pub mod database;
@@ -55,6 +55,12 @@ pub enum StorageError {
     Superseded,
     #[error("the item changed since it was opened")]
     Conflict,
+    #[error("the backup passphrase is wrong or the backup header is damaged")]
+    WrongPassphrase,
+    #[error("the file is not an Atriveo backup")]
+    NotABackup,
+    #[error("another backup or restore is running")]
+    Busy,
 }
 
 pub type Result<T> = std::result::Result<T, StorageError>;

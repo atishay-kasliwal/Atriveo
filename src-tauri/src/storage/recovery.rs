@@ -47,7 +47,8 @@ pub fn full_check(connection: &Connection) -> Result<()> {
 }
 
 /// Write an encrypted copy of the open database to `destination` with
-/// SQLCipher's supported export (same key, never plaintext).
+/// SQLCipher's supported export. The copy is encrypted with `key`, never
+/// plaintext.
 pub fn export_copy(connection: &Connection, key: &SecretKey, destination: &Path) -> Result<()> {
     if destination.exists() {
         return Err(StorageError::InvalidInput);
@@ -68,6 +69,12 @@ pub fn export_copy(connection: &Connection, key: &SecretKey, destination: &Path)
     )?;
     let exported = connection
         .query_row("SELECT sqlcipher_export('safety_copy')", [], |_| Ok(()))
+        // The export does not carry the schema version, and a copy without
+        // it could not be opened again.
+        .and_then(|()| connection.query_row("PRAGMA main.user_version", [], |row| row.get(0)))
+        .and_then(|version: i64| {
+            connection.pragma_update(Some("safety_copy"), "user_version", version)
+        })
         .map_err(StorageError::from);
     let detached = connection.execute("DETACH DATABASE safety_copy", []);
     exported?;
@@ -118,6 +125,39 @@ pub fn migrate_safely(
 /// keys, damage): move every history file into `recovery-<time>/` so a new
 /// history can start, without deleting anything. Returns the folder name.
 pub fn set_aside(root: &Path) -> Result<PathBuf> {
+    set_aside_matching(root, |name| {
+        name.starts_with("history.") || name == "blobs" || name == "staging"
+    })
+}
+
+/// Keep a restored history that can't be opened (#59) as a recovery folder.
+/// The name keeps the history's ID, which is also the name of its stored key.
+pub fn set_aside_folder(root: &Path, folder: &Path, id: &str) -> Result<PathBuf> {
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis())
+        .unwrap_or_default();
+    let destination = root.join(format!("recovery-{stamp}-{id}"));
+    if destination.exists() {
+        return Err(StorageError::InvalidInput);
+    }
+    std::fs::rename(folder, &destination)?;
+    Ok(destination)
+}
+
+/// Like [`set_aside`], for when it is unknown which history is in use
+/// (#59): moves every history in `root` and the record of the active one.
+pub fn set_aside_everything(root: &Path) -> Result<PathBuf> {
+    set_aside_matching(root, |name| {
+        name.starts_with("history.")
+            || name == "blobs"
+            || name == "staging"
+            || name == super::active::POINTER_FILE
+            || super::active::generation_id(name).is_some()
+    })
+}
+
+fn set_aside_matching(root: &Path, is_history: impl Fn(&str) -> bool) -> Result<PathBuf> {
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|elapsed| elapsed.as_millis())
@@ -128,8 +168,7 @@ pub fn set_aside(root: &Path) -> Result<PathBuf> {
     for entry in std::fs::read_dir(root)? {
         let entry = entry?;
         let name = entry.file_name().to_string_lossy().into_owned();
-        let is_history = name.starts_with("history.") || name == "blobs" || name == "staging";
-        if is_history {
+        if is_history(&name) {
             std::fs::rename(entry.path(), folder.join(&name))?;
             moved += 1;
         }
@@ -237,6 +276,11 @@ mod tests {
         let bytes = fs::read(&copy).unwrap();
         assert!(!bytes.windows(20).any(|w| w == b"ATRIVEO-SYNTHETIC-EX"));
         let reopened = EncryptedDatabase::open(&copy, &keys.database).unwrap();
+        assert_eq!(
+            schema::version(reopened.connection()).unwrap(),
+            schema::CURRENT_VERSION,
+            "the copy keeps its schema version"
+        );
         let found: String = reopened
             .connection()
             .query_row("SELECT id FROM items", [], |row| row.get(0))

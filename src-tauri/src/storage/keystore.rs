@@ -34,19 +34,69 @@ impl KeyStore {
     /// keys are never silently replaced.
     pub fn create(&self, bundle: &KeyBundle) -> Result<()> {
         match self.load() {
-            Err(StorageError::KeyNotFound) => platform::store(self, &bundle.to_bytes()),
+            Err(StorageError::KeyNotFound) => {
+                #[cfg(test)]
+                if memory::applies(self) {
+                    return memory::store(self, &bundle.to_bytes());
+                }
+                platform::store(self, &bundle.to_bytes())
+            }
             Ok(_) => Err(StorageError::KeyAlreadyExists),
             Err(other) => Err(other),
         }
     }
 
     pub fn load(&self) -> Result<KeyBundle> {
+        #[cfg(test)]
+        if memory::applies(self) {
+            return KeyBundle::from_bytes(&memory::load(self)?);
+        }
         let bytes = platform::load(self)?;
         KeyBundle::from_bytes(&bytes)
     }
 
     pub fn delete(&self) -> Result<()> {
+        #[cfg(test)]
+        if memory::applies(self) {
+            memory::delete(self);
+            return Ok(());
+        }
         platform::delete(self)
+    }
+}
+
+/// Test-only key store for services named `memory:...`, so tests that are
+/// not about the OS key store never touch it.
+#[cfg(test)]
+mod memory {
+    use super::{KeyStore, Result, StorageError};
+    use std::collections::HashMap;
+    use std::sync::{LazyLock, Mutex, MutexGuard};
+
+    type Keys = HashMap<(String, String), Vec<u8>>;
+    static KEYS: LazyLock<Mutex<Keys>> = LazyLock::new(Mutex::default);
+
+    fn keys() -> MutexGuard<'static, Keys> {
+        KEYS.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+    fn name(store: &KeyStore) -> (String, String) {
+        (store.service.clone(), store.dataset.clone())
+    }
+    pub(super) fn applies(store: &KeyStore) -> bool {
+        store.service.starts_with("memory:")
+    }
+    pub(super) fn store(store: &KeyStore, bytes: &[u8]) -> Result<()> {
+        keys().insert(name(store), bytes.to_vec());
+        Ok(())
+    }
+    pub(super) fn load(store: &KeyStore) -> Result<Vec<u8>> {
+        keys()
+            .get(&name(store))
+            .cloned()
+            .ok_or(StorageError::KeyNotFound)
+    }
+    pub(super) fn delete(store: &KeyStore) {
+        keys().remove(&name(store));
     }
 }
 

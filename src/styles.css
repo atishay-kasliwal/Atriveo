@@ -154,6 +154,15 @@ kbd { display: inline-flex; align-items: center; justify-content: center; gap: 3
 .history-actions { display: flex; flex-shrink: 0; gap: 8px; }
 .history-warning { margin-top: 6px; color: var(--warning); }
 .subtle-button.danger { color: var(--warning); }
+.backup-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.backup-actions .subtle-button { margin-top: 0; }
+.backup-form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.backup-form label { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: var(--muted); }
+.backup-form input:not([type='checkbox']) { height: 30px; padding: 0 10px; border: 1px solid var(--input-line); border-radius: 8px; background: var(--input); color: var(--text); font-size: 12px; }
+.backup-form .backup-show { flex-direction: row; align-items: center; }
+.backup-form .backup-actions { justify-content: flex-end; margin-top: 2px; }
+.backup-section p[role='status']:not(:empty) { margin-top: 10px; }
+.backup-other { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .capture-intro { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 22px 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .capture-intro h2 { font-size: 13px; margin: 0 0 4px; }
 .capture-intro p { font-size: 12px; color: var(--muted); margin: 0; max-width: 680px; }

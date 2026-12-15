@@ -35,6 +35,9 @@
     "allow-collections",
     "allow-set-in-collection",
     "allow-summon-shortcut",
-    "allow-launch-at-login"
+    "allow-launch-at-login",
+    "allow-create-backup",
+    "allow-restore-backup",
+    "allow-other-history"
   ]
 }

@@ -61,3 +61,16 @@ Recorded 2026-12-13.
 - **Renderer authority:** neither plugin's permissions are granted to the window. Both default permission sets are empty or unused, and `check-foundation-boundary.mjs` still requires the exact command list.
 - **Not used:** the AppleScript login-item mode, which would send Apple Events to System Events and trigger an Automation prompt.
 
+## Backup passphrase hashing and file dialogs (#59)
+
+Recorded 2026-12-14.
+
+| Direct dependency | Version and release date | License | Why |
+|---|---|---|---|
+| `argon2` (RustCrypto) | 0.6.0, 2026-08-27 | MIT OR Apache-2.0 | Argon2id for backup passphrases. Default features off; only `alloc` and `zeroize` |
+| `rfd` | 0.18.0, 2026-11-07 | MIT | Native save and open dialogs, shown by the core so the window never handles a path. macOS and Windows builds only |
+
+- **Added packages:** seven. Besides the two above: `base64ct` 1.8.3, `blake2` 0.11.0, `password-hash` 0.6.1, `phc` 0.6.1 and `objc2-uniform-type-identifiers` 0.3.2. All are more than 14 days old, and all licenses are on the allowlist. Existing lockfile versions did not change.
+- **`argon2` has no published audit** that we know of. Two known-answer tests check it: the RFC 9106 Argon2id vector and a value computed with OpenSSL.
+- **Scope:** `argon2` is also proposed for the credential modules (#143). Using it for history backups decides nothing for the vault, whose parameters and review remain separate.
+- **Not used:** `tauri-plugin-dialog`, which would give the window its own dialog permission.

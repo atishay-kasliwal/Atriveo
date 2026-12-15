@@ -34,11 +34,16 @@ sha2 = { version = "=0.11.1", default-features = false }
 # Thumbnails are decoded only inside the restricted helper process.
 png = "=0.18.1"
 thiserror = "=2.0.21"
+# Backup passphrases (#59): Argon2id only, no PHC strings and no thread pool.
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc", "zeroize"] }
 
 # macOS: SQLCipher with Apple CommonCrypto; keys in the Keychain.
 [target.'cfg(target_os = "macos")'.dependencies]
 rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled-sqlcipher"] }
 security-framework = { version = "=3.7.0", default-features = false }
+# Native open and save dialogs for backups (#59), shown by the core so the
+# webview never sees or supplies a path.
+rfd = { version = "=0.18.0", default-features = false }
 # Clipboard capture (NSPasteboard); same versions Tauri already uses.
 objc2 = "=0.6.5"
 objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSString", "NSArray", "NSData"] }
@@ -46,12 +51,17 @@ objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std
 
 # Windows: SQLCipher with OpenSSL built from source; keys protected with DPAPI.
 [target.'cfg(windows)'.dependencies]
+rfd = { version = "=0.18.0", default-features = false }
 rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled-sqlcipher-vendored-openssl"] }
 windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 # Other targets (CI metadata and audits only): SQLCipher with vendored OpenSSL.
 [target.'cfg(not(any(target_os = "macos", windows)))'.dependencies]
 rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled-sqlcipher-vendored-openssl"] }
+
+# Passphrase hashing is slow by design, and much slower unoptimized.
+[profile.dev.package.argon2]
+opt-level = 3
 
 [dev-dependencies]
 hex-literal = "=1.1.0"

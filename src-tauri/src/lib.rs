@@ -1,3 +1,5 @@
+#[cfg(any(target_os = "macos", windows))]
+mod backup_files;
 pub mod capture;
 pub mod decoder;
 mod files;
@@ -99,6 +101,209 @@ fn set_aside_history(
         .set_aside_and_restart()
         .map(Into::into)
         .map_err(|_| "history could not be set aside")
+}
+
+/// A passphrase on its way from the webview. Wiped on drop, never printed.
+#[derive(Deserialize)]
+#[serde(from = "String")]
+struct Passphrase(zeroize::Zeroizing<String>);
+
+impl From<String> for Passphrase {
+    fn from(text: String) -> Self {
+        Self(zeroize::Zeroizing::new(text))
+    }
+}
+
+impl std::fmt::Debug for Passphrase {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("Passphrase(..)")
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct CreateBackupRequest {
+    protocol_version: u16,
+    passphrase: Passphrase,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RestoreBackupRequest {
+    protocol_version: u16,
+    /// Must be "replace-history".
+    confirmation: String,
+    passphrase: Passphrase,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct OtherHistoryRequest {
+    protocol_version: u16,
+    /// "switch-history" or "remove-other-history".
+    action: String,
+}
+
+/// Outcome of a backup or restore. Never a path, a name or content.
+#[derive(Debug, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct BackupResponse {
+    protocol_version: u16,
+    /// Why nothing was done: "cancelled", "busy", "weakPassphrase",
+    /// "wrongPassphrase", "notABackup", "newerVersion", "damaged",
+    /// "historyChanged" or "failed".
+    problem: Option<&'static str>,
+    items: u64,
+    /// Attachments that could not be included.
+    unavailable: u64,
+    /// Restore only: a history limit was lifted so items aren't removed.
+    limits_lifted: bool,
+}
+
+impl BackupResponse {
+    fn problem(problem: &'static str) -> Self {
+        Self {
+            protocol_version: status::PROTOCOL_VERSION,
+            problem: Some(problem),
+            ..Self::default()
+        }
+    }
+}
+
+fn backup_problem(error: &storage::StorageError) -> &'static str {
+    use storage::StorageError as E;
+    match error {
+        E::Busy => "busy",
+        E::WrongPassphrase => "wrongPassphrase",
+        E::NotABackup => "notABackup",
+        E::UnsupportedFormat | E::NewerSchema => "newerVersion",
+        E::Authentication | E::Framing | E::Damaged => "damaged",
+        E::Superseded => "historyChanged",
+        _ => "failed",
+    }
+}
+
+/// Save an encrypted backup where the user chooses (#59).
+#[tauri::command]
+async fn create_backup(
+    window: tauri::WebviewWindow,
+    app: AppHandle,
+    request: CreateBackupRequest,
+) -> Result<BackupResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if !storage::backup::passphrase_is_acceptable(&request.passphrase.0) {
+        return Ok(BackupResponse::problem("weakPassphrase"));
+    }
+    #[cfg(any(target_os = "macos", windows))]
+    let destination = backup_files::choose(&app, backup_files::Purpose::Save, now_ms()).await;
+    #[cfg(not(any(target_os = "macos", windows)))]
+    let destination: Option<std::path::PathBuf> = None;
+    let Some(destination) = destination else {
+        return Ok(BackupResponse::problem("cancelled"));
+    };
+    let history = Arc::clone(&app.state::<Arc<HistoryService>>());
+    let preferences = serde_json::to_value(app.state::<SettingsStore>().snapshot().0).ok();
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        history.back_up(&destination, &request.passphrase.0, preferences, now_ms())
+    })
+    .await
+    .map_err(|_| "backup failed")?;
+    Ok(match result {
+        Ok(report) => BackupResponse {
+            protocol_version: status::PROTOCOL_VERSION,
+            items: report.items,
+            unavailable: report.unavailable,
+            ..BackupResponse::default()
+        },
+        Err(error) => BackupResponse::problem(backup_problem(&error)),
+    })
+}
+
+/// Replace the current history with a backup the user chooses. The current
+/// history is kept and can be switched back to.
+#[tauri::command]
+async fn restore_backup(
+    window: tauri::WebviewWindow,
+    app: AppHandle,
+    request: RestoreBackupRequest,
+) -> Result<BackupResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    if request.confirmation != "replace-history" {
+        return Err("confirmation required");
+    }
+    #[cfg(any(target_os = "macos", windows))]
+    let source = backup_files::choose(&app, backup_files::Purpose::Open, now_ms()).await;
+    #[cfg(not(any(target_os = "macos", windows)))]
+    let source: Option<std::path::PathBuf> = None;
+    let Some(source) = source else {
+        return Ok(BackupResponse::problem("cancelled"));
+    };
+    let history = Arc::clone(&app.state::<Arc<HistoryService>>());
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        history.restore(&source, &request.passphrase.0, now_ms())
+    })
+    .await
+    .map_err(|_| "restore failed")?;
+    let restored = match result {
+        Ok(restored) => restored,
+        Err(error) => return Ok(BackupResponse::problem(backup_problem(&error))),
+    };
+    history_replaced(&app);
+    // Preferences are a convenience: one that isn't valid here is skipped.
+    if let Some(saved) = restored
+        .report
+        .preferences
+        .and_then(|value| serde_json::from_value::<Settings>(value).ok())
+    {
+        let store = app.state::<SettingsStore>();
+        let _ = store.update(store.snapshot().0.with_workspace_of(saved));
+    }
+    Ok(BackupResponse {
+        protocol_version: status::PROTOCOL_VERSION,
+        problem: None,
+        items: restored.report.items,
+        unavailable: restored.report.unavailable,
+        limits_lifted: restored.limits_lifted,
+    })
+}
+
+/// Capture must pick up the exclusions and limits of the new history.
+fn history_replaced(app: &AppHandle) {
+    if let Some(runtime) = app.try_state::<Arc<CaptureRuntime>>() {
+        runtime.exclusions_changed();
+        runtime.retention_changed();
+    }
+}
+
+/// Switch back to, or permanently delete, the history kept from before a
+/// restore.
+#[tauri::command]
+async fn other_history(
+    window: tauri::WebviewWindow,
+    app: AppHandle,
+    request: OtherHistoryRequest,
+) -> Result<HistoryStatusResponse, &'static str> {
+    status::authorize(window.label(), request.protocol_version)?;
+    let history = Arc::clone(&app.state::<Arc<HistoryService>>());
+    let switch = match request.action.as_str() {
+        "switch-history" => true,
+        "remove-other-history" => false,
+        _ => return Err("unknown action"),
+    };
+    let status = tauri::async_runtime::spawn_blocking(move || {
+        if switch {
+            history.switch_history()
+        } else {
+            history.remove_other_history()
+        }
+    })
+    .await
+    .map_err(|_| "history could not be changed")?
+    .map_err(|_| "history could not be changed")?;
+    if switch {
+        history_replaced(&app);
+    }
+    Ok(status.into())
 }
 
 #[derive(Debug, Deserialize)]
@@ -1297,7 +1502,10 @@ pub fn run() {
             collections,
             set_in_collection,
             summon_shortcut,
-            launch_at_login
+            launch_at_login,
+            create_backup,
+            restore_backup,
+            other_history
         ])
         .build(tauri::generate_context!())
         .expect("unable to start Atriveo")
@@ -1386,6 +1594,44 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn backup_requests_reject_paths_and_never_print_the_passphrase() {
+        let request: CreateBackupRequest =
+            serde_json::from_str(r#"{"protocolVersion":1,"passphrase":"synthetic passphrase"}"#)
+                .unwrap();
+        assert!(!format!("{request:?}").contains("synthetic"));
+        for input in [
+            r#"{"protocolVersion":1,"passphrase":"synthetic passphrase","path":"/x"}"#,
+            r#"{"protocolVersion":1}"#,
+            r#"{"protocolVersion":1,"passphrase":null}"#,
+        ] {
+            assert!(
+                serde_json::from_str::<CreateBackupRequest>(input).is_err(),
+                "{input}"
+            );
+        }
+        for input in [
+            r#"{"protocolVersion":1,"passphrase":"synthetic passphrase"}"#,
+            r#"{"protocolVersion":1,"passphrase":"x","confirmation":"replace-history","file":"/x"}"#,
+        ] {
+            assert!(
+                serde_json::from_str::<RestoreBackupRequest>(input).is_err(),
+                "{input}"
+            );
+        }
+    }
+
+    #[test]
+    fn backup_responses_are_counts_and_codes_only() {
+        let value = serde_json::to_value(BackupResponse::problem(backup_problem(
+            &storage::StorageError::Io(std::io::Error::other("/synthetic/path")),
+        )))
+        .unwrap();
+        assert_eq!(value["problem"], "failed");
+        assert_eq!(value.as_object().unwrap().len(), 5);
+        assert!(!value.to_string().contains("path"));
     }
 
     #[test]

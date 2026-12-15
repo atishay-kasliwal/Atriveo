@@ -3,6 +3,7 @@ import { Code, Command, FileText, Files, Image, Link, LockKeyhole, Minus, Monito
 import { CATEGORIES, CATEGORY_IDS, SAMPLE_ITEMS, searchItems, type Appearance, type CategoryId, type WorkspaceItem } from './model';
 import { formats as colorFormats, parseColor } from './colors';
 import { detectLanguage, lineCount, linkDetails } from './content';
+import { BackupSection } from './Backup';
 import { createCollection, deleteCollection, listCollections, setInCollection, type Collection, deleteItems, pinItems, undoDelete, editItemText, itemFiles, type FileReference, updateItem, itemThumbnail, type ThumbnailReason, readRetention, saveRetention, setPinned, type Retention, copyItem, copyPrivate, deleteAllHistory, deleteItem, listExclusions, listPrivate, readPrivateText, listHistory, setExclusion, type Exclusions, readCaptureStatus, readFoundationStatus, readHistoryStatus, readItemText, readSettings, saveSettings, setAsideHistory, setCapture, type CaptureStatus, type FoundationStatus, type HistoryItem, type HistoryStatus, type SettingsStorage, type WorkspaceSettings, type LayoutPreset, summonShortcut, launchAtLogin, shortcutFromEvent, shortcutLabel, type ShortcutState, type ShortcutProblem } from './foundation';
 
 const CAPTURE_LABELS: Record<CaptureStatus['state'], string> = {
@@ -43,7 +44,7 @@ function historyText(history: HistoryStatus): string {
     case 'ready':
     case 'created': {
       const count = history.itemCount ?? 0;
-      return `Encrypted on this device · ${count} ${count === 1 ? 'item' : 'items'}. Nothing is captured yet.`;
+      return `Encrypted on this device · ${count} ${count === 1 ? 'item' : 'items'}.`;
     }
     case 'keysMissing': return 'Saved history can’t be unlocked because its key is missing. It has not been changed.';
     case 'damaged': return 'Saved history can’t be read. It has not been changed.';
@@ -55,8 +56,8 @@ function historyText(history: HistoryStatus): string {
 
 const STORAGE_NOTES: Record<SettingsStorage, string> = {
   browser: 'Layout and appearance reset when this preview reloads.',
-  saved: 'Layout and appearance are saved on this device. Clipboard content is never saved by this build.',
-  firstRun: 'Layout and appearance are saved on this device. Clipboard content is never saved by this build.',
+  saved: 'Layout and appearance are saved on this device.',
+  firstRun: 'Layout and appearance are saved on this device.',
   recovered: 'Saved preferences could not be read, so defaults were restored. The unreadable file was kept aside, not deleted.',
   unavailable: 'Preferences cannot be saved on this device right now. Changes last until Atriveo quits.',
 };
@@ -182,11 +183,13 @@ function App() {
     readFoundationStatus().then((value) => { if (active) setStatus(value); }).catch(() => { if (active) setStatusFailed(true); });
     return () => { active = false; };
   }, []);
+  // Bumped when a restore or switch puts a different history in use.
+  const [historyEpoch, setHistoryEpoch] = useState(0);
   useEffect(() => {
     let active = true;
-    readHistoryStatus().then((value) => { if (active) setHistory(value); }).catch(() => { if (active) setHistory({ health: 'unavailable', encrypted: true, itemCount: null }); });
+    readHistoryStatus().then((value) => { if (active) setHistory(value); }).catch(() => { if (active) setHistory({ health: 'unavailable', encrypted: true, itemCount: null, otherHistory: false }); });
     return () => { active = false; };
-  }, []);
+  }, [historyEpoch]);
   useEffect(() => {
     let active = true;
     readSettings().then((result) => {
@@ -206,7 +209,7 @@ function App() {
       if (result.storage === 'unavailable') setNotice('Preferences cannot be saved on this device right now.');
     }).catch(() => { if (active) setStorage('unavailable'); });
     return () => { active = false; };
-  }, []);
+  }, [historyEpoch]);
   useEffect(() => {
     if (!settingsLoaded) return;
     const next: WorkspaceSettings = { appearance, expandedCategories: expanded, keepRunningInBackground: keepRunning, captureEnabled, columnWidths: widths, layoutPresets: presets, summonShortcut: summon };
@@ -264,7 +267,7 @@ function App() {
     summonShortcut().then((value) => { if (active) setShortcut(value); }).catch(() => { if (active) setShortcut(null); });
     launchAtLogin().then((value) => { if (active) setLogin(value); }).catch(() => { if (active) setLogin(null); });
     return () => { active = false; setRecording(false); };
-  }, [settingsOpen, desktopHistory]);
+  }, [settingsOpen, desktopHistory, historyEpoch]);
   function changeShortcut(next: string | null) {
     setRecording(false);
     summonShortcut({ shortcut: next }).then((value) => { setShortcut(value); setSummon(value.shortcut); }).catch(() => setNotice('The shortcut could not be changed.'));
@@ -637,13 +640,14 @@ function App() {
             action().then((value) => { setHistory(value); setNotice(done); }).catch(() => setNotice('That didn’t work. Nothing was changed.')).finally(() => { setHistoryBusy(false); setHistoryConfirm(false); });
           };
           return <section className="settings-section history-section" aria-label="History storage"><div><h3>History</h3><p>{historyText(history)}</p>
-            {historyConfirm && <p className="history-warning">{recoverable ? 'The unreadable history moves to a recovery folder. Nothing is deleted.' : 'Every saved item and attachment will be permanently deleted from this device.'}</p>}</div>
+            {historyConfirm && <p className="history-warning">{recoverable ? 'The unreadable history moves to a recovery folder. Nothing is deleted.' : `Every saved item and attachment will be permanently deleted from this device${history.otherHistory ? ', including the other history kept from before a restore' : ''}. Backup files you saved are not deleted.`}</p>}</div>
             {(deletable || recoverable) && <div className="history-actions">{historyConfirm ? <>
               <button type="button" className="subtle-button" onClick={() => setHistoryConfirm(false)} disabled={historyBusy}>Cancel</button>
               <button type="button" className="subtle-button danger" disabled={historyBusy} onClick={() => recoverable ? act(setAsideHistory, 'Old history set aside. A new history has started.') : act(deleteAllHistory, 'All history deleted.')}>{recoverable ? 'Set aside' : 'Delete everything'}</button>
             </> : <button type="button" className="subtle-button" onClick={() => setHistoryConfirm(true)}>{recoverable ? 'Set aside and start fresh' : 'Delete all history'}</button>}</div>}
           </section>;
         })()}
+        {history && <BackupSection history={history} onStatus={setHistory} onReplaced={() => { setSelected(null); setUndoable(null); setPicked(new Set()); setActiveCollection(null); setHistoryEpoch((epoch) => epoch + 1); }} />}
         {settingsLoaded && <section className="settings-section presets-section" aria-label="Layouts"><h3>Layouts</h3>
           <p>Save the current columns, their order and widths, and switch back any time.</p>
           {presets.length > 0 && <ul className="exclusion-list">{presets.map((preset) => <li key={preset.name}><span>{preset.name} <small>· {preset.expandedCategories.map((id) => CATEGORIES[id].label).join(', ')}</small></span>
@@ -673,7 +677,7 @@ function App() {
             <button type="submit" className="subtle-button">Exclude</button>
           </form>
         </section>}
-        <section className="foundation-note"><ShieldCheck size={18} strokeWidth={1.5} /><div><h3>Your clipboard is untouched</h3><p>This foundation uses optional sample content. Clipboard access and external processing are off. {STORAGE_NOTES[storage]}</p>{statusFailed && <p className="connection-note">Native status could not be verified. No additional access has been enabled.</p>}</div></section>
+        <section className="foundation-note"><ShieldCheck size={18} strokeWidth={1.5} /><div><h3>{desktopHistory ? 'Your history stays on this device' : 'Your clipboard is untouched'}</h3><p>{desktopHistory ? 'Copies are saved only while capture is on, always encrypted, and never sent anywhere.' : 'This foundation uses optional sample content. Clipboard access and external processing are off.'} {STORAGE_NOTES[storage]}</p>{statusFailed && <p className="connection-note">Native status could not be verified. No additional access has been enabled.</p>}</div></section>
         <div className="settings-footer"><span>Atriveo {status?.appVersion ?? '0.1.0'}</span><span>Foundation preview</span></div>
       </Dialog>}
     </main>

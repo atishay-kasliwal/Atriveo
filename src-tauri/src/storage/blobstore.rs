@@ -13,12 +13,44 @@ use std::collections::HashSet;
 use std::fs::{self, File, OpenOptions};
 use std::io::{BufReader, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 const ID_BYTES: usize = 16;
 
 pub struct BlobStore {
     blobs: PathBuf,
     staging: PathBuf,
+    leases: Mutex<Leases>,
+}
+
+/// While any lease is active, deleted attachment files stay on disk and are
+/// removed when the last lease ends.
+#[derive(Default)]
+struct Leases {
+    active: usize,
+    deferred: HashSet<String>,
+}
+
+/// Keeps the attachment files a backup snapshot refers to on disk until the
+/// backup has read them. A privacy purge does not wait for leases.
+pub struct BlobLease(Arc<BlobStore>);
+
+impl Drop for BlobLease {
+    fn drop(&mut self) {
+        let deferred = {
+            let mut leases = self.0.leases();
+            leases.active -= 1;
+            if leases.active > 0 {
+                return;
+            }
+            std::mem::take(&mut leases.deferred)
+        };
+        for id in deferred {
+            // A file that can't be removed now is unreferenced, so the next
+            // open removes it.
+            let _ = self.0.remove(&id);
+        }
+    }
 }
 
 /// A blob that is durably on disk but not yet referenced by the database.
@@ -36,7 +68,7 @@ pub fn new_id() -> Result<String> {
 
 /// IDs come from the database; reject anything that is not exactly our own
 /// format so an ID can never name a path outside the blob directory.
-fn validate_id(id: &str) -> Result<()> {
+pub(crate) fn validate_id(id: &str) -> Result<()> {
     if id.len() == ID_BYTES * 2
         && id
             .bytes()
@@ -52,7 +84,7 @@ fn context(id: &str) -> Vec<u8> {
     format!("atriveo-blob:{id}").into_bytes()
 }
 
-fn private_dir(path: &Path) -> Result<()> {
+pub(crate) fn private_dir(path: &Path) -> Result<()> {
     fs::create_dir_all(path)?;
     #[cfg(unix)]
     {
@@ -64,7 +96,7 @@ fn private_dir(path: &Path) -> Result<()> {
 
 /// Flush a directory entry so a completed rename survives power loss where
 /// the platform supports it (not available on Windows).
-fn sync_dir(path: &Path) {
+pub(crate) fn sync_dir(path: &Path) {
     #[cfg(unix)]
     if let Ok(directory) = File::open(path) {
         let _ = directory.sync_all();
@@ -78,10 +110,28 @@ impl BlobStore {
         let store = Self {
             blobs: root.join("blobs"),
             staging: root.join("staging"),
+            leases: Mutex::default(),
         };
         private_dir(&store.blobs)?;
         private_dir(&store.staging)?;
         Ok(store)
+    }
+
+    fn leases(&self) -> MutexGuard<'_, Leases> {
+        self.leases
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    pub fn lease(self: &Arc<Self>) -> BlobLease {
+        self.leases().active += 1;
+        BlobLease(Arc::clone(self))
+    }
+
+    /// A private file for a backup snapshot. Anything left in this folder
+    /// after a crash is removed on the next open.
+    pub(crate) fn snapshot_path(&self) -> Result<PathBuf> {
+        Ok(self.staging.join(format!("{}.snapshot", new_id()?)))
     }
 
     fn path(&self, id: &str) -> Result<PathBuf> {
@@ -131,7 +181,15 @@ impl BlobStore {
     }
 
     pub fn remove(&self, id: &str) -> Result<()> {
-        match fs::remove_file(self.path(id)?) {
+        let path = self.path(id)?;
+        {
+            let mut leases = self.leases();
+            if leases.active > 0 {
+                leases.deferred.insert(id.to_owned());
+                return Ok(());
+            }
+        }
+        match fs::remove_file(path) {
             Ok(()) => Ok(()),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
             Err(error) => Err(error.into()),
@@ -197,6 +255,29 @@ mod tests {
             store.read(&key, &staged.id, &mut Vec::new()),
             Err(StorageError::BlobMissing)
         ));
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_lease_defers_deletion_until_the_last_one_ends() {
+        let root = temp("lease");
+        let store = Arc::new(BlobStore::open(&root).unwrap());
+        let key = SecretKey::generate().unwrap();
+        let staged = store.stage(&key, &mut &b"synthetic"[..]).unwrap();
+        let (first, second) = (store.lease(), store.lease());
+        store.remove(&staged.id).unwrap();
+        assert!(store.exists(&staged.id));
+        drop(first);
+        assert!(store.exists(&staged.id));
+        drop(second);
+        assert!(!store.exists(&staged.id));
+
+        // A purge removes files even while a lease is active.
+        let staged = store.stage(&key, &mut &b"synthetic"[..]).unwrap();
+        let lease = store.lease();
+        store.reconcile(&HashSet::new()).unwrap();
+        assert!(!store.exists(&staged.id));
+        drop(lease);
         fs::remove_dir_all(&root).unwrap();
     }
 
