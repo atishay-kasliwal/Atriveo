@@ -8,6 +8,7 @@ The [end-to-end UI/UX research document](ui-ux-research.md) covers information a
 - [Side-by-side comparison sheet](experiments/overview.png)
 - [Research and source register](research/sources.md)
 - [Review checklist](review-checklist.md)
+- [Brand kit: logos, palette, type, icons and voice](../brand/README.md) (proposed, #222)
 - [Original structural layout study](concepts/layout-states.svg)
 
 Tracked under #22/#24, with related work in #23–#27. The selected pair is a starting direction; no final design, stack or application development is approved by these static studies.
