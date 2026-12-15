@@ -58,3 +58,47 @@ body{line-height:1.6}.wrap,.wide{width:min(1440px,calc(100% - 64px));margin-inli
   .preview-toolbar { gap: 8px; font-size: 12px; }
   .study-switch { flex-shrink: 0; }
 }
+
+/* Keep the preview and its controls together, with actions beside the copy. */
+.real-intro h1 span { color: var(--accent); }
+.real-intro .product-kicker { display: flex; align-items: center; gap: 9px; }
+.real-intro .product-kicker::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.real-intro .hero-description { max-width: 55ch; }
+.real-actions .button { gap: 10px; }
+.content-types { padding-block: 18px 30px; }
+.content-types li { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; color: var(--ink); }
+.content-types svg { color: var(--accent); }
+.sample-section .sample-heading h2, .section-heading h2 { font-size: clamp(24px, 2.4vw, 32px); text-wrap: balance; }
+.section-heading h2 { flex: 0 1 auto; }
+.sample-heading > p { font-size: 15px; max-width: 36ch; }
+.sample-results p { font-size: 14px; }
+.sample-results .sample-category { font-size: 12px; font-weight: 600; }
+.sample-input-wrap { border-color: #a9bdb7; }
+.sample-suggestions button { font-weight: 600; }
+.real-community nav a > span:last-child { color: var(--accent); }
+@media (min-width: 1001px) {
+  .real-intro { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .sample-section {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+    gap: 0 6%;
+    align-items: start;
+    padding-block: 56px;
+  }
+  .sample-heading { grid-column: 1; grid-row: 1 / span 3; display: block; margin: 0; }
+  .sample-heading h2 { max-width: 15ch; }
+  .sample-heading > p { margin-top: 16px; }
+  .sample-section > :not(.sample-heading) { grid-column: 2; }
+  .sample-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sample-results li { padding-block: 16px; }
+  .sample-suggestions { font-size: 13px; min-height: 46px; }
+  .sample-suggestions button, .sample-suggestions > p { font-size: 13px; }
+  .workflow-section, .layout-section, .real-community { padding-block: 64px; }
+}
+@media (max-width: 700px) {
+  .content-types { justify-content: center; gap: 14px 20px; }
+  .content-types li { font-size: 12px; gap: 5px; }
+  .content-types svg { width: 16px; }
+  .sample-heading > p { max-width: none; }
+  .real-intro .hero-description { line-height: 1.55; }
+}
