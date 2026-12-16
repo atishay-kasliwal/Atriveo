@@ -9,5 +9,6 @@ The [end-to-end UI/UX research document](ui-ux-research.md) covers information a
 - [Research and source register](research/sources.md)
 - [Review checklist](review-checklist.md)
 - [Original structural layout study](concepts/layout-states.svg)
+- [Credential UI studies: vault, password manager and developer secrets (proposed, Epic 7)](credential/README.md)
 
 Tracked under #22/#24, with related work in #23–#27. The selected pair is a starting direction; no final design, stack or application development is approved by these static studies.
